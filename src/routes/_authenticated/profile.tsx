@@ -53,6 +53,7 @@ import {
 } from "lucide-react";
 import { SocialConnectionsPanel } from "@/components/SocialConnectionsPanel";
 import { CommunicationFreedomCard } from "@/components/CommunicationFreedomCard";
+import { PassportVerificationCard } from "@/components/PassportVerificationCard";
 import { ProfileWall } from "@/components/ProfileWall";
 import { ReleaseSafetyControls } from "@/components/ReleaseSafetyControls";
 import { UserProfileActivityHistory } from "@/components/UserProfileActivityHistory";
@@ -742,6 +743,9 @@ function ProfilePage() {
                 ))}
               </div>
             </section>
+
+            {/* Zero-PII Passport & National ID Verification Standing */}
+            <PassportVerificationCard />
 
             {/* Communication Freedom Card (Consumer Mode) */}
             <CommunicationFreedomCard userId={user.id} isBrand={false} />

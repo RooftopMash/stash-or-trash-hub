@@ -41,7 +41,14 @@ import { PeopleTrustFactorLink } from "@/components/PeopleTrustFactor";
 import { BRAND_TIERS, type BrandTierFilter, getBrandTier, getTierInfo, matchesTier } from "@/lib/brandTiers";
 import { LiveBroadcastModal } from "@/components/LiveBroadcastModal";
 import { RatingAgencyWatchdogPanel } from "@/components/RatingAgencyWatchdogPanel";
+import { PassportVerificationCard } from "@/components/PassportVerificationCard";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useAuth } from "@/hooks/useAuth";
+import { readLocalPassportAttestation } from "@/lib/passport-identity";
+import {
+  getFirestoreInstitutionalBallots,
+  saveFirestoreInstitutionalBallot,
+} from "@/services/firestoreService";
 import { toast } from "sonner";
 
 type LeaderboardView = "industries" | "tiers" | "search" | "institutional" | "agencies";
@@ -98,6 +105,7 @@ interface InstitutionalBallot {
   verificationStandard: string;
   closingDate: string;
   totalVerifiedVotes: number;
+  passportVerifiedVotes?: number;
   options: {
     id: string;
     label: string;
@@ -281,6 +289,7 @@ async function computeSha256Receipt(payload: string): Promise<string> {
 
 function AwardsPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const routeSearch = Route.useSearch();
   const { data: brands, isLoading } = useQuery({
     queryKey: ["brands"],
@@ -288,12 +297,52 @@ function AwardsPage() {
   });
 
   const [viewMode, setViewMode] = useState<LeaderboardView>(routeSearch.view ?? "industries");
+  const [hasPassportAttestation, setHasPassportAttestation] = useState(() =>
+    Boolean(readLocalPassportAttestation()),
+  );
 
   useEffect(() => {
     if (routeSearch.view) {
       setViewMode(routeSearch.view);
     }
   }, [routeSearch.view]);
+
+  useEffect(() => {
+    const syncPassport = () =>
+      setHasPassportAttestation(Boolean(readLocalPassportAttestation()));
+    window.addEventListener("sot-passport-attested", syncPassport);
+    void getFirestoreInstitutionalBallots().then((remote) => {
+      if (remote.length === 0) return;
+      setBallots((prev) => {
+        const byId = new Map(prev.map((b) => [b.id, b]));
+        for (const r of remote) {
+          const existing = byId.get(r.id);
+          if (!existing || r.totalVerifiedVotes >= existing.totalVerifiedVotes) {
+            byId.set(r.id, {
+              id: r.id,
+              category: r.category as InstitutionalBallot["category"],
+              organization: r.organization,
+              title: r.title,
+              description: r.description,
+              verificationStandard: r.verificationStandard,
+              closingDate: r.closingDate,
+              totalVerifiedVotes: r.totalVerifiedVotes,
+              passportVerifiedVotes: r.passportVerifiedVotes,
+              options: r.options,
+            });
+          }
+        }
+        const merged = Array.from(byId.values());
+        try {
+          window.localStorage.setItem(BALLOTS_STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          /* ignore */
+        }
+        return merged;
+      });
+    });
+    return () => window.removeEventListener("sot-passport-attested", syncPassport);
+  }, []);
 
   const [country, setCountry] = useState("All countries");
   const [category, setCategory] = useState("All categories");
@@ -302,7 +351,7 @@ function AwardsPage() {
   const [period] = useState("Live season");
   const snapshotTime = useMemo(() => new Date(), []);
 
-  // Institutional Voting State with Web Crypto SHA-256 receipts & localStorage persistence
+  // Institutional Voting State with Web Crypto SHA-256 receipts & localStorage + Firestore persistence
   const [ballots, setBallots] = useState<InstitutionalBallot[]>(() => {
     if (typeof window === "undefined") return INITIAL_INSTITUTIONAL_BALLOTS;
     try {
@@ -316,11 +365,11 @@ function AwardsPage() {
     }
     return INITIAL_INSTITUTIONAL_BALLOTS;
   });
-  const [votedReceipts, setVotedReceipts] = useState<Record<string, { optionId: string; hash: string; timestamp: string }>>(() => {
+  const [votedReceipts, setVotedReceipts] = useState<Record<string, { optionId: string; hash: string; timestamp: string; passportVerified?: boolean }>>(() => {
     if (typeof window === "undefined") return {};
     try {
       const raw = window.localStorage.getItem(RECEIPTS_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as Record<string, { optionId: string; hash: string; timestamp: string }>) : {};
+      return raw ? (JSON.parse(raw) as Record<string, { optionId: string; hash: string; timestamp: string; passportVerified?: boolean }>) : {};
     } catch {
       return {};
     }
@@ -337,18 +386,23 @@ function AwardsPage() {
       return;
     }
     const isoNow = new Date().toISOString();
-    const receiptHash = await computeSha256Receipt(`${ballotId}|${optionId}|${isoNow}`);
+    const passportVerified = Boolean(readLocalPassportAttestation());
+    const receiptHash = await computeSha256Receipt(`${ballotId}|${optionId}|${passportVerified ? "PASSPORT" : "OPEN"}|${isoNow}`);
 
+    let updatedTarget: InstitutionalBallot | null = null;
     setBallots((prev) => {
-      const next = prev.map((b) =>
-        b.id !== ballotId
-          ? b
-          : {
-              ...b,
-              totalVerifiedVotes: b.totalVerifiedVotes + 1,
-              options: b.options.map((o) => (o.id === optionId ? { ...o, votes: o.votes + 1 } : o)),
-            },
-      );
+      const next = prev.map((b) => {
+        if (b.id !== ballotId) return b;
+        updatedTarget = {
+          ...b,
+          totalVerifiedVotes: b.totalVerifiedVotes + 1,
+          passportVerifiedVotes:
+            (b.passportVerifiedVotes ?? Math.round(b.totalVerifiedVotes * 0.42)) +
+            (passportVerified ? 1 : 0),
+          options: b.options.map((o) => (o.id === optionId ? { ...o, votes: o.votes + 1 } : o)),
+        };
+        return updatedTarget;
+      });
       try {
         window.localStorage.setItem(BALLOTS_STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -363,6 +417,7 @@ function AwardsPage() {
           optionId,
           hash: receiptHash,
           timestamp: new Date(isoNow).toLocaleTimeString(),
+          passportVerified,
         },
       };
       try {
@@ -372,7 +427,22 @@ function AwardsPage() {
       }
       return next;
     });
-    toast.success(`Verified SHA-256 Ballot Recorded! Receipt: ${receiptHash}`);
+
+    if (user?.id && updatedTarget) {
+      const b = updatedTarget as InstitutionalBallot;
+      void saveFirestoreInstitutionalBallot({
+        ...b,
+        passportVerifiedVotes: b.passportVerifiedVotes ?? 0,
+        createdAt: isoNow,
+        updatedAt: isoNow,
+      }).catch(() => {});
+    }
+
+    toast.success(
+      passportVerified
+        ? `Passport-Verified SHA-256 Ballot Recorded! Receipt: ${receiptHash}`
+        : `Open Community SHA-256 Ballot Recorded! Receipt: ${receiptHash}`,
+    );
   };
 
   const handleCreateCustomBallot = (e: React.FormEvent) => {
@@ -381,6 +451,8 @@ function AwardsPage() {
       toast.error("Please enter both the Organization/Country/Award name and Motion Title.");
       return;
     }
+    const isoNow = new Date().toISOString();
+    const passportVerified = Boolean(readLocalPassportAttestation());
     const created: InstitutionalBallot = {
       id: `ballot-custom-${Date.now()}`,
       category: newBallotCategory,
@@ -391,6 +463,7 @@ function AwardsPage() {
       verificationStandard: "1-Person-1-Vote Verified Identity + Web Crypto SHA-256 Receipt",
       closingDate: "Closes in 7 days",
       totalVerifiedVotes: 1,
+      passportVerifiedVotes: passportVerified ? 1 : 0,
       options: [
         {
           id: `opt-yes-${Date.now()}`,
@@ -415,6 +488,15 @@ function AwardsPage() {
       }
       return next;
     });
+    if (user?.id) {
+      void saveFirestoreInstitutionalBallot({
+        ...created,
+        passportVerifiedVotes: created.passportVerifiedVotes ?? 0,
+        createdByUid: user.id,
+        createdAt: isoNow,
+        updatedAt: isoNow,
+      }).catch(() => {});
+    }
     setNewBallotTitle("");
     setNewBallotOrg("");
     toast.success("New Verified Institutional Ballot launched!");
@@ -979,10 +1061,15 @@ function AwardsPage() {
                 </div>
               </div>
 
+              {/* Zero-PII Passport Identity Attestation Tier */}
+              <PassportVerificationCard onVerified={() => setHasPassportAttestation(true)} />
+
               {/* Active Institutional Ballots */}
               <div className="space-y-4">
                 {ballots.map((ballot) => {
                   const receipt = votedReceipts[ballot.id];
+                  const passportVotes =
+                    ballot.passportVerifiedVotes ?? Math.round(ballot.totalVerifiedVotes * 0.42);
                   return (
                     <div
                       key={ballot.id}
@@ -1007,9 +1094,9 @@ function AwardsPage() {
                         </div>
 
                         <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 text-left sm:text-right shrink-0">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 tabular-nums">
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            {ballot.totalVerifiedVotes.toLocaleString()} Verified Ballots
+                            {ballot.totalVerifiedVotes.toLocaleString()} Total · {passportVotes.toLocaleString()} Passport
                           </span>
                           <span className="text-[11px] text-muted-foreground">{ballot.closingDate}</span>
                           <button

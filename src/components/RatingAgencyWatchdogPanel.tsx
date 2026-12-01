@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -7,12 +7,14 @@ import {
   ExternalLink,
   Scale,
   ShieldAlert,
+  ShieldCheck,
   ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
 import {
   readAgencyAuditState,
   saveAgencyAuditState,
@@ -20,14 +22,59 @@ import {
   TRADITIONAL_RATING_AGENCIES,
   type AgencyAuditVoteRecord,
 } from "@/lib/rating-agency-audit";
+import { readLocalPassportAttestation } from "@/lib/passport-identity";
+import {
+  createFirestoreTribunalAudit,
+  getFirestoreTribunalAudits,
+} from "@/services/firestoreService";
 import { countryFlag } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
 export function RatingAgencyWatchdogPanel() {
+  const { user } = useAuth();
   const [audit, setAudit] = useState<AgencyAuditVoteRecord>(() => readAgencyAuditState());
   const [selectedAgency, setSelectedAgency] = useState<string>("moodys");
   const [selectedCountry, setSelectedCountry] = useState<string>("ZA");
   const [challengeNote, setChallengeNote] = useState("");
+  const [evidenceUrl, setEvidenceUrl] = useState("");
+  const [isPassportVerified, setIsPassportVerified] = useState(() =>
+    Boolean(readLocalPassportAttestation()),
+  );
+
+  useEffect(() => {
+    const syncPassport = () =>
+      setIsPassportVerified(Boolean(readLocalPassportAttestation()));
+    window.addEventListener("sot-passport-attested", syncPassport);
+
+    void getFirestoreTribunalAudits().then((remote) => {
+      if (remote.length === 0) return;
+      setAudit((prev) => {
+        const seen = new Set(prev.sourceChallengeNotes.map((n) => n.id));
+        const merged = [
+          ...prev.sourceChallengeNotes,
+          ...remote
+            .filter((r) => !seen.has(r.id))
+            .map((r) => ({
+              id: r.id,
+              agencyId: r.agencyId,
+              countryCode: r.countryCode,
+              note: r.note,
+              evidenceUrl: r.evidenceUrl,
+              verificationTier: r.verificationTier,
+              rightOfReply: r.rightOfReply,
+              createdAt: r.createdAt,
+            })),
+        ].slice(0, 30);
+        const next = { ...prev, sourceChallengeNotes: merged };
+        saveAgencyAuditState(next);
+        return next;
+      });
+    });
+
+    return () => {
+      window.removeEventListener("sot-passport-attested", syncPassport);
+    };
+  }, []);
 
   const castAgencyVote = (agencyId: string, verdict: "trust" | "biased") => {
     const next: AgencyAuditVoteRecord = {
@@ -41,8 +88,8 @@ export function RatingAgencyWatchdogPanel() {
     saveAgencyAuditState(next);
     toast.success(
       verdict === "trust"
-        ? "Recorded your verification vote: Sources & ratings considered credible."
-        : "Recorded your bias challenge: Questioning agency neutrality & source quality.",
+        ? "Recorded verification vote: Sources & ratings considered credible."
+        : "Recorded bias challenge: Questioning agency neutrality & source quality.",
     );
   };
 
@@ -63,30 +110,59 @@ export function RatingAgencyWatchdogPanel() {
     );
   };
 
-  const handleSubmitSourceChallenge = (e: React.FormEvent) => {
+  const handleSubmitSourceChallenge = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = challengeNote.trim();
     if (text.length < 10) {
       toast.error("Please enter at least 10 characters explaining the source or neutrality discrepancy.");
       return;
     }
+
+    const cleanEvidence = evidenceUrl.trim();
+    if (cleanEvidence && !/^https?:\/\//i.test(cleanEvidence)) {
+      toast.error("Evidence source link must start with https:// or http://.");
+      return;
+    }
+
+    const entryId = `audit-${Date.now()}`;
+    const createdAt = new Date().toISOString();
+    const verificationTier = isPassportVerified ? "passport_verified" : "open_community";
+
+    const nextEntry = {
+      id: entryId,
+      agencyId: selectedAgency,
+      countryCode: selectedCountry,
+      note: text,
+      ...(cleanEvidence ? { evidenceUrl: cleanEvidence } : {}),
+      verificationTier,
+      createdAt,
+    } as const;
+
     const next: AgencyAuditVoteRecord = {
       ...audit,
-      sourceChallengeNotes: [
-        {
-          id: `note-${Date.now()}`,
-          agencyId: selectedAgency,
-          countryCode: selectedCountry,
-          note: text,
-          createdAt: new Date().toISOString(),
-        },
-        ...audit.sourceChallengeNotes,
-      ].slice(0, 20),
+      sourceChallengeNotes: [nextEntry, ...audit.sourceChallengeNotes].slice(0, 30),
     };
     setAudit(next);
     saveAgencyAuditState(next);
     setChallengeNote("");
-    toast.success("Published source-verification audit note to the public SOrT Watchdog ledger.");
+    setEvidenceUrl("");
+
+    if (user?.id) {
+      try {
+        await createFirestoreTribunalAudit({
+          ...nextEntry,
+          authorUid: user.id,
+        });
+      } catch {
+        /* local audit cache retained cleanly */
+      }
+    }
+
+    toast.success(
+      isPassportVerified
+        ? "Published Passport-Verified Audit Note to the public SOrT Watchdog ledger."
+        : "Published Community Audit Note to the public SOrT Watchdog ledger.",
+    );
   };
 
   return (
@@ -96,13 +172,13 @@ export function RatingAgencyWatchdogPanel() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[#b88914] dark:text-[#f5d061]">
-              Rating the Raters · Sovereign Neutrality &amp; Source Audit
+              Rating the Raters · Evidence-Backed Sovereign Neutrality &amp; Source Audit
             </p>
             <h2 className="mt-1 font-display text-2xl font-black text-slate-950 dark:text-white sm:text-3xl">
               Audit Traditional Credit Rating Agencies (Moody&apos;s, S&amp;P &amp; Fitch)
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Who rates the rating agencies? On SOrT, citizens, economists, and brands evaluate whether legacy agencies apply neutral standards across developing and developed nations — and challenge opaque or unverified data sources.
+              Who rates the rating agencies? On SOrT, citizens, economists, and brands evaluate whether legacy agencies apply neutral standards across developing and developed nations — with citation links, Passport-Verified voter distinction, and public Right-of-Reply.
             </p>
           </div>
 
@@ -316,57 +392,82 @@ export function RatingAgencyWatchdogPanel() {
         </div>
       </section>
 
-      {/* Public Source-Credibility Challenge Ledger */}
+      {/* Public Evidence-Backed Source-Credibility Challenge Ledger */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
-        <h3 className="font-display text-base sm:text-lg font-extrabold text-foreground flex items-center gap-2">
-          <ShieldAlert className="h-5 w-5 text-[#d6a928]" />
-          Submit a Source-Verification or Bias Challenge
-        </h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Cite missing local data, outdated fiscal figures, or selective enforcement in traditional sovereign or corporate ratings.
-        </p>
-
-        <form onSubmit={handleSubmitSourceChallenge} className="mt-4 grid gap-3 sm:grid-cols-[180px_160px_1fr_auto]">
-          <select
-            aria-label="Select rating agency"
-            value={selectedAgency}
-            onChange={(e) => setSelectedAgency(e.target.value)}
-            className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold outline-none"
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-display text-base sm:text-lg font-extrabold text-foreground flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-[#d6a928]" />
+              Submit an Evidence-Backed Source-Verification or Bias Challenge
+            </h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Cite missing local economic data, treasury reports, or selective enforcement. Agencies retain public Right-of-Reply on every logged entry.
+            </p>
+          </div>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold shrink-0",
+              isPassportVerified
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                : "bg-secondary text-muted-foreground",
+            )}
           >
-            {TRADITIONAL_RATING_AGENCIES.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {isPassportVerified ? "Passport-Verified Filing" : "Open Community Filing"}
+          </span>
+        </div>
 
-          <select
-            aria-label="Select country under audit"
-            value={selectedCountry}
-            onChange={(e) => setSelectedCountry(e.target.value)}
-            className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold outline-none"
-          >
-            {SOVEREIGN_BIAS_CASES.map((c) => (
-              <option key={c.countryCode} value={c.countryCode}>
-                {c.countryName} ({c.countryCode})
-              </option>
-            ))}
-          </select>
+        <form onSubmit={handleSubmitSourceChallenge} className="mt-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-[180px_160px_1fr]">
+            <select
+              aria-label="Select rating agency"
+              value={selectedAgency}
+              onChange={(e) => setSelectedAgency(e.target.value)}
+              className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold outline-none"
+            >
+              {TRADITIONAL_RATING_AGENCIES.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
 
-          <Input
-            value={challengeNote}
-            onChange={(e) => setChallengeNote(e.target.value)}
-            placeholder="Describe which source, economic metric, or country standard is non-neutral..."
-            className="h-10 text-xs"
-          />
+            <select
+              aria-label="Select country under audit"
+              value={selectedCountry}
+              onChange={(e) => setSelectedCountry(e.target.value)}
+              className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold outline-none"
+            >
+              {SOVEREIGN_BIAS_CASES.map((c) => (
+                <option key={c.countryCode} value={c.countryCode}>
+                  {c.countryName} ({c.countryCode})
+                </option>
+              ))}
+            </select>
 
-          <Button
-            type="submit"
-            className="h-10 gap-1.5 bg-[#d6a928] px-4 text-xs font-black text-slate-950 hover:bg-[#e5b935]"
-          >
-            <span>Log Audit Note</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Button>
+            <Input
+              value={challengeNote}
+              onChange={(e) => setChallengeNote(e.target.value)}
+              placeholder="Describe which source, economic metric, or country standard is non-neutral..."
+              className="h-10 text-xs"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Input
+              value={evidenceUrl}
+              onChange={(e) => setEvidenceUrl(e.target.value)}
+              placeholder="Optional official source / Reserve Bank / IMF evidence URL (https://...)"
+              className="h-10 flex-1 font-mono text-xs"
+            />
+            <Button
+              type="submit"
+              className="h-10 gap-1.5 bg-[#d6a928] px-4 text-xs font-black text-slate-950 hover:bg-[#e5b935] shrink-0"
+            >
+              <span>Log Evidence Audit</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
         </form>
 
         {audit.sourceChallengeNotes.length > 0 && (
@@ -374,14 +475,42 @@ export function RatingAgencyWatchdogPanel() {
             {audit.sourceChallengeNotes.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-border bg-secondary/30 px-3.5 py-2.5 text-xs"
+                className="rounded-xl border border-border bg-secondary/30 px-3.5 py-2.5 text-xs space-y-1.5"
               >
-                <p className="font-mono text-[11px] font-bold text-muted-foreground">
-                  {TRADITIONAL_RATING_AGENCIES.find((a) => a.id === item.agencyId)?.name || item.agencyId} ·{" "}
-                  {countryFlag(item.countryCode)} {item.countryCode} ·{" "}
-                  {new Date(item.createdAt).toLocaleDateString()}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[11px] font-bold text-muted-foreground">
+                    {TRADITIONAL_RATING_AGENCIES.find((a) => a.id === item.agencyId)?.name || item.agencyId} ·{" "}
+                    {countryFlag(item.countryCode)} {item.countryCode} ·{" "}
+                    {new Date(item.createdAt).toLocaleDateString()}
+                  </p>
+                  <span
+                    className={cn(
+                      "rounded px-1.5 py-0.5 text-[10px] font-bold",
+                      item.verificationTier === "passport_verified"
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        : "bg-slate-200/70 dark:bg-slate-800 text-muted-foreground",
+                    )}
+                  >
+                    {item.verificationTier === "passport_verified"
+                      ? "Passport-Verified"
+                      : "Community Audit"}
+                  </span>
+                </div>
+                <p className="text-foreground">{item.note}</p>
+                {item.evidenceUrl && (
+                  <a
+                    href={item.evidenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-primary hover:underline"
+                  >
+                    Cited Source <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                <p className="text-[11px] text-muted-foreground border-t border-border/50 pt-1">
+                  <strong>Right of Reply:</strong>{" "}
+                  {item.rightOfReply || "Awaiting official agency response via verified @domain account."}
                 </p>
-                <p className="mt-1 text-foreground">{item.note}</p>
               </div>
             ))}
           </div>

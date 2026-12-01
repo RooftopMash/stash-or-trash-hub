@@ -12,7 +12,7 @@ import { LanguageCornerDropdown } from "@/components/LanguageSwitcher";
 import { ThemeModeToggle } from "@/components/ThemeModeToggle";
 import { UserProfile, getAccountPreferences } from "@/components/UserProfile";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
-import { Bell, Building2, Coins, Compass, Flame, Home, LayoutDashboard, Lightbulb, Menu, MessageCircle, PhoneCall, Plus, Shield, Scan, PhoneIncoming, PhoneOff, Trophy, User, X } from "lucide-react";
+import { Bell, Bot, Building2, Coins, Compass, Flame, Globe2, Home, LayoutDashboard, Lightbulb, Menu, MessageCircle, PhoneCall, Plus, Shield, Scan, PhoneIncoming, PhoneOff, Trophy, User, X } from "lucide-react";
 import { SotWordmark } from "@/components/SotWordmark";
 import { getRegisteredBrandIdentity } from "@/lib/brand-operators";
 import { supabase } from "@/integrations/supabase/client";
@@ -532,6 +532,43 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">
                       Discover brand releases &amp; townhalls near you
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/robots"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2 hover:bg-secondary"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <Bot className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-foreground">
+                      Global Robotics Registry
+                    </p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      Home Affairs for machines · OEM serials &amp; safety verdicts
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/brands"
+                  hash="web-authority-index"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2 hover:bg-secondary"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <Globe2 className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-foreground">
+                      Web &amp; AI Authority Index
+                    </p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      Global + country ranks for IG, TikTok, X, Google &amp; ChatGPT
                     </p>
                   </div>
                 </Link>

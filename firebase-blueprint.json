@@ -228,6 +228,83 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "itemId", "itemTitle", "brandId", "brandSlug", "brandName", "brandOwnerUid", "applicantUid", "applicantName", "kind", "pitch", "status", "createdAt"]
+    },
+    "PassportAttestation": {
+      "title": "PassportAttestation",
+      "description": "Zero-PII cryptographic human attestation badge (contains zero raw passport numbers)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "level": { "type": "string", "enum": ["open_community", "passport_verified"] },
+        "documentType": { "type": "string", "enum": ["icao_passport", "national_id"] },
+        "countryCode": { "type": "string", "maxLength": 3 },
+        "humanProofHash": { "type": "string", "maxLength": 128 },
+        "attestationSeal": { "type": "string", "maxLength": 128 },
+        "attestedAt": { "type": "string" }
+      },
+      "required": ["uid", "level", "documentType", "countryCode", "humanProofHash", "attestationSeal", "attestedAt"]
+    },
+    "InstitutionalBallot": {
+      "title": "InstitutionalBallot",
+      "description": "Cryptographic institutional, election, award, and sports governance ballot",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string", "maxLength": 100 },
+        "organization": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "verificationStandard": { "type": "string", "maxLength": 200 },
+        "closingDate": { "type": "string", "maxLength": 100 },
+        "totalVerifiedVotes": { "type": "number" },
+        "passportVerifiedVotes": { "type": "number" },
+        "options": { "type": "array" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "category", "organization", "title", "description", "verificationStandard", "closingDate", "totalVerifiedVotes", "options", "createdAt"]
+    },
+    "TribunalAudit": {
+      "title": "TribunalAudit",
+      "description": "Evidence-backed public audit note challenging or verifying rating agencies",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "agencyId": { "type": "string" },
+        "countryCode": { "type": "string", "maxLength": 3 },
+        "note": { "type": "string", "maxLength": 2000 },
+        "evidenceUrl": { "type": "string", "maxLength": 500 },
+        "verificationTier": { "type": "string", "enum": ["open_community", "passport_verified"] },
+        "rightOfReply": { "type": "string", "maxLength": 2000 },
+        "authorUid": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "agencyId", "countryCode", "note", "verificationTier", "authorUid", "createdAt"]
+    },
+    "RobotRegistryEntry": {
+      "title": "RobotRegistryEntry",
+      "description": "Global Robotics & Autonomous Systems registry record with OEM serial prefix and safety verdict",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "modelName": { "type": "string", "maxLength": 160 },
+        "manufacturer": { "type": "string", "maxLength": 160 },
+        "manufacturerSlug": { "type": "string", "maxLength": 160 },
+        "originCountry": { "type": "string", "maxLength": 3 },
+        "sector": { "type": "string", "enum": ["Humanoid", "Industrial", "Logistics", "Domestic", "AgriTech", "Medical"] },
+        "serialPrefix": { "type": "string", "maxLength": 64 },
+        "autonomyTier": { "type": "string", "enum": ["Supervised L2", "Conditional L3", "Autonomous L4"] },
+        "safetyFirmwareVersion": { "type": "string", "maxLength": 80 },
+        "safetyStatus": { "type": "string", "enum": ["Certified Active", "Firmware Patch Advisories", "Under Safety Review"] },
+        "deploymentCountEst": { "type": "string", "maxLength": 100 },
+        "stashVotes": { "type": "number" },
+        "trashVotes": { "type": "number" },
+        "incidentNotes": { "type": "string", "maxLength": 2000 },
+        "registeredByUid": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "modelName", "manufacturer", "manufacturerSlug", "originCountry", "sector", "serialPrefix", "autonomyTier", "safetyFirmwareVersion", "safetyStatus", "deploymentCountEst", "stashVotes", "trashVotes", "incidentNotes", "updatedAt"]
     }
   },
   "firestore": {
@@ -282,6 +359,22 @@
     "/test/{docId}": {
       "schema": "ConnectionTest",
       "description": "Firestore connection health probe"
+    },
+    "/passport_attestations/{userId}": {
+      "schema": "PassportAttestation",
+      "description": "Zero-PII cryptographic passport attestations keyed by user UID"
+    },
+    "/institutional_ballots/{ballotId}": {
+      "schema": "InstitutionalBallot",
+      "description": "Auditable civic, national award, and sports governance ballots"
+    },
+    "/tribunal_audits/{auditId}": {
+      "schema": "TribunalAudit",
+      "description": "Evidence-backed public audit submissions for rating agencies"
+    },
+    "/robotics_registry/{robotId}": {
+      "schema": "RobotRegistryEntry",
+      "description": "Global Robotics & Autonomous Systems OEM registry"
     }
   }
 }

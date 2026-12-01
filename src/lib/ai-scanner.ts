@@ -357,7 +357,7 @@ export function scanQrFromCanvas(canvas: HTMLCanvasElement): string | null {
  */
 export async function detectBarcodeOrQr(
   source: HTMLVideoElement | HTMLCanvasElement | ImageBitmap,
-  preferredMode: "barcode" | "qr_code" | "logo" | "full_product" = "barcode"
+  preferredMode: "barcode" | "qr_code" | "ar_overlay" | "logo" | "full_product" = "barcode"
 ): Promise<{ format: string; rawValue: string } | null> {
   const isQrMode = preferredMode === "qr_code";
 
@@ -989,7 +989,7 @@ export async function runAiScan(params: {
   barcode?: string;
   serialOrPartCode?: string;
   industrySector?: string;
-  inspectionMode?: "barcode" | "qr_code" | "logo" | "full_product" | "general";
+  inspectionMode?: "barcode" | "qr_code" | "ar_overlay" | "logo" | "full_product" | "general";
   mediaType?: "image" | "video_frame";
 }): Promise<AiScanResult> {
   const res = await fetch("/api/ai-scan", {

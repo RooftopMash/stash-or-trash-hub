@@ -2,12 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   BadgeCheck,
+  Bot,
   Calendar,
   Handshake,
   Lightbulb,
   Rocket,
   ShieldCheck,
   Sparkles,
+  Vote,
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { SeoHelmet } from "@/components/SeoHelmet";
@@ -83,6 +85,16 @@ function DiscoverEcosystemPage() {
               <Button asChild size="sm" variant="outline" className="min-h-[40px] justify-center gap-1.5 font-bold whitespace-nowrap">
                 <Link to="/scan">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" /> Verify Scan
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant="outline" className="min-h-[40px] justify-center gap-1.5 font-bold whitespace-nowrap">
+                <Link to="/robots">
+                  <Bot className="h-4 w-4 shrink-0 text-emerald-600" /> Robotics Registry
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant="outline" className="min-h-[40px] justify-center gap-1.5 font-bold whitespace-nowrap">
+                <Link to="/awards" search={{ view: "institutional" }}>
+                  <Vote className="h-4 w-4 shrink-0 text-amber-500" /> Civic Ballots
                 </Link>
               </Button>
               <Button asChild size="sm" className="min-h-[40px] justify-center gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935] whitespace-nowrap">

@@ -32,7 +32,10 @@ import {
   Coins,
   Globe,
   FileText,
+  Bot,
+  Cpu,
 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import {
   detectBarcodeOrQr,
   getGs1CountryPrefix,
@@ -53,10 +56,14 @@ import {
   verifyBatchAndLocationAgainstRegistry,
   type BatchVerificationVerdict,
 } from "@/lib/oem-registry";
+import {
+  SEEDED_ROBOTICS_REGISTRY,
+  lookupRobotBySerialPrefix,
+} from "@/lib/robotics-registry";
 import { detectDefaultRegionFromBrowser } from "@/lib/global-regions";
 import { toast } from "sonner";
 
-export type InspectionMode = "barcode" | "qr_code" | "logo" | "full_product";
+export type InspectionMode = "barcode" | "qr_code" | "ar_overlay" | "logo" | "full_product";
 
 export interface ProductCameraScannerProps {
   initialMode?: InspectionMode;
@@ -120,6 +127,7 @@ export function ProductAuthenticityCameraScanner({
   const [oemRegistryVerdict, setOemRegistryVerdict] = useState<BatchVerificationVerdict | null>(null);
   const [userVerdict, setUserVerdict] = useState<"stash" | "trash" | null>(null);
   const [showBrandDossierModal, setShowBrandDossierModal] = useState(false);
+  const [xrSupported, setXrSupported] = useState<boolean>(false);
 
   // Refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -128,6 +136,18 @@ export function ProductAuthenticityCameraScanner({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const isDetectingRef = useRef(false);
   const activeModeRef = useRef<InspectionMode>(initialMode);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && "xr" in navigator) {
+      const navXr = navigator as Navigator & {
+        xr?: { isSessionSupported?: (mode: string) => Promise<boolean> };
+      };
+      navXr.xr
+        ?.isSessionSupported?.("immersive-ar")
+        .then((supported) => setXrSupported(Boolean(supported)))
+        .catch(() => setXrSupported(false));
+    }
+  }, []);
 
   const handleModeChange = useCallback((mode: InspectionMode) => {
     setActiveMode(mode);
@@ -763,7 +783,7 @@ Verified on Stash Or Trash Brand Barometer`;
     <div className={`flex flex-col w-full bg-card rounded-2xl border border-border shadow-2xl overflow-hidden ${standalone ? "max-w-4xl mx-auto" : ""}`}>
       {/* Top Bar Header */}
       <div className="flex flex-col gap-3 px-4 sm:px-5 py-4 border-b border-border bg-muted/30">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shadow-inner shrink-0">
               {activeMode === "qr_code" ? <QrCode className="h-5 w-5" /> : <Scan className="h-5 w-5" />}
@@ -788,7 +808,7 @@ Verified on Stash Or Trash Brand Barometer`;
             <div
               role="tablist"
               aria-label="Scanner Inspection Mode"
-              className="grid grid-cols-2 sm:flex sm:items-center gap-1 bg-background/90 p-1 rounded-xl border border-border text-xs w-full lg:w-auto shrink-0"
+              className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-1 bg-background/90 p-1 rounded-xl border border-border text-xs w-full lg:w-auto shrink-0"
             >
               <button
                 type="button"
@@ -815,6 +835,19 @@ Verified on Stash Or Trash Brand Barometer`;
                 }`}
               >
                 <QrCode className="h-3.5 w-3.5 shrink-0" /> {t("scanner.modeQr", { defaultValue: "QR Code (GS1)" })}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeMode === "ar_overlay"}
+                onClick={() => handleModeChange("ar_overlay")}
+                className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                  activeMode === "ar_overlay"
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Cpu className="h-3.5 w-3.5 shrink-0" /> AR Live HUD
               </button>
               <button
                 type="button"
@@ -1031,7 +1064,55 @@ Verified on Stash Or Trash Brand Barometer`;
                 {activeMode === "full_product" && (
                   <div className="relative w-4/5 sm:w-3/4 h-3/4 border-2 border-dashed border-primary/70 rounded-3xl flex items-center justify-center">
                     <div className="absolute top-4 text-[10px] sm:text-[11px] font-semibold font-mono tracking-wider text-primary bg-black/60 px-2.5 sm:px-3 py-1 rounded-full backdrop-blur-sm border border-primary/30">
-                      FULL PRODUCT / SEAMS & MATERIALS
+                      FULL PRODUCT / SEAMS &amp; MATERIALS
+                    </div>
+                  </div>
+                )}
+
+                {/* Mode: AR Live Reality HUD Overlay */}
+                {activeMode === "ar_overlay" && (
+                  <div className="relative w-[88%] h-[78%] border border-emerald-400/60 rounded-2xl bg-emerald-950/10 flex flex-col justify-between p-3 sm:p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                      <span className="rounded-lg bg-black/75 border border-emerald-400/50 px-2.5 py-1 text-emerald-300 font-bold">
+                        AR HUD · {xrSupported ? "WebXR Spatial Ready" : "Live Camera Overlay"}
+                      </span>
+                      <span className="rounded-lg bg-black/75 border border-white/20 px-2.5 py-1 text-white/90">
+                        {detectedCode
+                          ? `LOCKED: ${detectedCode.format.toUpperCase()} · ${detectedCode.rawValue.slice(0, 22)}`
+                          : "OPTICAL TELEMETRY ACTIVE"}
+                      </span>
+                    </div>
+
+                    <div className="mx-auto my-auto flex flex-col items-center gap-2 text-center">
+                      <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full border border-emerald-400/50 flex items-center justify-center">
+                        <div className="h-14 w-14 rounded-full border border-dashed border-emerald-300/70 animate-spin" />
+                        <Cpu className="h-6 w-6 text-emerald-300 absolute" />
+                      </div>
+                      {detectedCode && (() => {
+                        const robotHit = lookupRobotBySerialPrefix(
+                          detectedCode.rawValue,
+                          SEEDED_ROBOTICS_REGISTRY,
+                        );
+                        return robotHit ? (
+                          <div className="rounded-xl bg-black/85 border border-emerald-400/60 px-3 py-2 text-xs text-white shadow-lg">
+                            <p className="font-bold text-emerald-300">
+                              Machine ID: {robotHit.manufacturer} {robotHit.modelName}
+                            </p>
+                            <p className="font-mono text-[10px] text-white/80">
+                              {robotHit.autonomyTier} · {robotHit.safetyStatus}
+                            </p>
+                          </div>
+                        ) : null;
+                      })()}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-emerald-200/90">
+                      <span className="rounded bg-black/70 px-2 py-1">
+                        Point at product label, storefront, or robot chassis QR
+                      </span>
+                      <span className="rounded bg-black/70 px-2 py-1">
+                        GS1 + OEM + Trust Score HUD
+                      </span>
                     </div>
                   </div>
                 )}
@@ -1042,6 +1123,7 @@ Verified on Stash Or Trash Brand Barometer`;
                   <span>
                     {activeMode === "barcode" && "Point at 1D UPC-A or EAN-13 barcode on retail box / can"}
                     {activeMode === "qr_code" && "Center QR code or GS1 Digital Link inside the square"}
+                    {activeMode === "ar_overlay" && "Aim live camera at a brand mark, box, or machine plate for HUD telemetry"}
                     {activeMode === "logo" && "Center the brand logo, metal badge, or neck tag"}
                     {activeMode === "full_product" && "Fit the entire garment, sneaker, bottle or accessory"}
                   </span>
@@ -1239,14 +1321,25 @@ Verified on Stash Or Trash Brand Barometer`;
               </Button>
             </div>
 
-            <div className="text-xs text-muted-foreground text-center sm:text-right">
-              {activeMode === "barcode"
-                ? `Mode: ${t("scanner.modeBarcode", { defaultValue: "Barcode Checksum" })}`
-                : activeMode === "qr_code"
-                ? `Mode: ${t("scanner.modeQr", { defaultValue: "QR Code & Digital Link" })}`
-                : activeMode === "logo"
-                ? `Mode: ${t("scanner.modeLogo", { defaultValue: "Luxury Logo Geometry" })}`
-                : `Mode: ${t("scanner.modeFullProduct", { defaultValue: "Full Garment & Package Analysis" })}`}
+            <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground text-center sm:text-right">
+              <Link
+                to="/robots"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-secondary/40 px-2.5 py-1 text-[11px] font-bold text-foreground hover:bg-secondary"
+              >
+                <Bot className="h-3.5 w-3.5 text-emerald-500" />
+                <span>Robotics Registry</span>
+              </Link>
+              <span>
+                {activeMode === "barcode"
+                  ? `Mode: ${t("scanner.modeBarcode", { defaultValue: "Barcode Checksum" })}`
+                  : activeMode === "qr_code"
+                  ? `Mode: ${t("scanner.modeQr", { defaultValue: "QR Code & Digital Link" })}`
+                  : activeMode === "ar_overlay"
+                  ? "Mode: AR Live Reality HUD"
+                  : activeMode === "logo"
+                  ? `Mode: ${t("scanner.modeLogo", { defaultValue: "Luxury Logo Geometry" })}`
+                  : `Mode: ${t("scanner.modeFullProduct", { defaultValue: "Full Garment & Package Analysis" })}`}
+              </span>
             </div>
           </div>
         )}

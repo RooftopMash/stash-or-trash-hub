@@ -151,6 +151,67 @@ service cloud.firestore {
         (!('bondTag' in data) || (data.bondTag is string && data.bondTag.size() <= 50));
     }
 
+    function isValidPassportAttestation(data, uid) {
+      return data.keys().hasAll(['uid', 'level', 'documentType', 'countryCode', 'humanProofHash', 'attestationSeal', 'attestedAt']) &&
+        data.keys().hasOnly(['uid', 'level', 'documentType', 'countryCode', 'humanProofHash', 'attestationSeal', 'attestedAt']) &&
+        data.uid == uid &&
+        (data.level in ['open_community', 'passport_verified']) &&
+        (data.documentType in ['icao_passport', 'national_id']) &&
+        data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 3 &&
+        data.humanProofHash is string && data.humanProofHash.matches('^SOT-ID-[A-F0-9]{16,64}$') &&
+        data.attestationSeal is string && data.attestationSeal.size() >= 10 && data.attestationSeal.size() <= 128 &&
+        data.attestedAt is string && data.attestedAt.size() <= 64;
+    }
+
+    function isValidInstitutionalBallot(data) {
+      return data.keys().hasAll(['id', 'category', 'organization', 'title', 'description', 'verificationStandard', 'closingDate', 'totalVerifiedVotes', 'options', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'category', 'organization', 'title', 'description', 'verificationStandard', 'closingDate', 'totalVerifiedVotes', 'passportVerifiedVotes', 'options', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.category is string && data.category.size() > 0 && data.category.size() <= 100 &&
+        data.organization is string && data.organization.size() > 0 && data.organization.size() <= 200 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 240 &&
+        data.description is string && data.description.size() <= 2000 &&
+        data.verificationStandard is string && data.verificationStandard.size() <= 200 &&
+        data.closingDate is string && data.closingDate.size() <= 100 &&
+        data.totalVerifiedVotes is number && data.totalVerifiedVotes >= 0 &&
+        (!('passportVerifiedVotes' in data) || (data.passportVerifiedVotes is number && data.passportVerifiedVotes >= 0)) &&
+        data.options is list && data.options.size() >= 2 && data.options.size() <= 20;
+    }
+
+    function isValidTribunalAudit(data) {
+      return data.keys().hasAll(['id', 'agencyId', 'countryCode', 'note', 'verificationTier', 'authorUid', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'agencyId', 'countryCode', 'note', 'evidenceUrl', 'verificationTier', 'rightOfReply', 'authorUid', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.agencyId is string && data.agencyId.size() > 0 && data.agencyId.size() <= 100 &&
+        data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 3 &&
+        data.note is string && data.note.size() >= 10 && data.note.size() <= 2000 &&
+        (!('evidenceUrl' in data) || (data.evidenceUrl is string && data.evidenceUrl.size() <= 500 && data.evidenceUrl.matches('^https?://.*'))) &&
+        (data.verificationTier in ['open_community', 'passport_verified']) &&
+        (!('rightOfReply' in data) || (data.rightOfReply is string && data.rightOfReply.size() <= 2000)) &&
+        data.authorUid is string && data.authorUid.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidRobotEntry(data) {
+      return data.keys().hasAll(['id', 'modelName', 'manufacturer', 'manufacturerSlug', 'originCountry', 'sector', 'serialPrefix', 'autonomyTier', 'safetyFirmwareVersion', 'safetyStatus', 'deploymentCountEst', 'stashVotes', 'trashVotes', 'incidentNotes', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'modelName', 'manufacturer', 'manufacturerSlug', 'originCountry', 'sector', 'serialPrefix', 'autonomyTier', 'safetyFirmwareVersion', 'safetyStatus', 'deploymentCountEst', 'stashVotes', 'trashVotes', 'incidentNotes', 'registeredByUid', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.modelName is string && data.modelName.size() > 0 && data.modelName.size() <= 160 &&
+        data.manufacturer is string && data.manufacturer.size() > 0 && data.manufacturer.size() <= 160 &&
+        data.manufacturerSlug is string && data.manufacturerSlug.size() > 0 && data.manufacturerSlug.size() <= 160 &&
+        data.originCountry is string && data.originCountry.size() >= 2 && data.originCountry.size() <= 3 &&
+        (data.sector in ['Humanoid', 'Industrial', 'Logistics', 'Domestic', 'AgriTech', 'Medical']) &&
+        data.serialPrefix is string && data.serialPrefix.size() > 0 && data.serialPrefix.size() <= 64 &&
+        (data.autonomyTier in ['Supervised L2', 'Conditional L3', 'Autonomous L4']) &&
+        data.safetyFirmwareVersion is string && data.safetyFirmwareVersion.size() <= 80 &&
+        (data.safetyStatus in ['Certified Active', 'Firmware Patch Advisories', 'Under Safety Review']) &&
+        data.deploymentCountEst is string && data.deploymentCountEst.size() <= 100 &&
+        data.stashVotes is number && data.stashVotes >= 0 &&
+        data.trashVotes is number && data.trashVotes >= 0 &&
+        data.incidentNotes is string && data.incidentNotes.size() <= 2000 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
     // Health / connection test rule
     match /test/{docId} {
       allow get: if true;
@@ -346,6 +407,65 @@ service cloud.firestore {
         existing().addresseeId == request.auth.uid ||
         isAdmin()
       );
+    }
+
+    // Zero-PII Passport / National ID Attestations (only salted humanProofHash stored; never raw IDs)
+    match /passport_attestations/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidPassportAttestation(incoming(), userId);
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Institutional Ballots (Elections, National Awards, Sports Parity, Corporate Votes)
+    match /institutional_ballots/{ballotId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() &&
+        isValidId(ballotId) &&
+        isValidInstitutionalBallot(incoming()) &&
+        (!('createdByUid' in incoming()) || incoming().createdByUid == request.auth.uid);
+      allow update: if isSignedIn() &&
+        isValidId(ballotId) &&
+        isValidInstitutionalBallot(incoming()) && (
+          isAdmin() || (
+            incoming().id == existing().id &&
+            incoming().title == existing().title &&
+            incoming().organization == existing().organization &&
+            incoming().totalVerifiedVotes >= existing().totalVerifiedVotes
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Evidence-Backed Rating Agency Tribunal Audits
+    match /tribunal_audits/{auditId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() &&
+        isValidId(auditId) &&
+        isValidTribunalAudit(incoming()) &&
+        incoming().authorUid == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isSignedIn() && (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    // Global Robotics & Autonomous Systems Registry ("Home Affairs for Machines")
+    match /robotics_registry/{robotId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() &&
+        isValidId(robotId) &&
+        isValidRobotEntry(incoming()) &&
+        (!('registeredByUid' in incoming()) || incoming().registeredByUid == request.auth.uid);
+      allow update: if isSignedIn() &&
+        isValidId(robotId) &&
+        isValidRobotEntry(incoming()) && (
+          isAdmin() ||
+          (existing().registeredByUid == request.auth.uid && incoming().registeredByUid == existing().registeredByUid) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['stashVotes', 'trashVotes', 'updatedAt'])
+        );
+      allow delete: if isAdmin();
     }
   }
 }

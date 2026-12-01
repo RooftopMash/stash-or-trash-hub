@@ -160,16 +160,21 @@ export const SOVEREIGN_BIAS_CASES: SovereignFairnessCase[] = [
   },
 ];
 
+export interface SourceChallengeNote {
+  id: string;
+  agencyId: string;
+  countryCode: string;
+  note: string;
+  evidenceUrl?: string;
+  verificationTier: "open_community" | "passport_verified";
+  rightOfReply?: string;
+  createdAt: string;
+}
+
 export interface AgencyAuditVoteRecord {
   agencyVotes: Record<string, "trust" | "biased">;
   sovereignVotes: Record<string, "agree" | "challenge">;
-  sourceChallengeNotes: Array<{
-    id: string;
-    agencyId: string;
-    countryCode: string;
-    note: string;
-    createdAt: string;
-  }>;
+  sourceChallengeNotes: SourceChallengeNote[];
 }
 
 const AGENCY_AUDIT_STORAGE_KEY = "sot-rating-agency-audit-v1";

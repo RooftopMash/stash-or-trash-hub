@@ -82,6 +82,7 @@ import {
   type BatchVerificationVerdict,
 } from "@/lib/oem-registry";
 import { detectDefaultRegionFromBrowser } from "@/lib/global-regions";
+import { resolveBusinessRegistry } from "@/lib/business-registries";
 
 export const Route = createFileRoute("/brands/$slug")({
   component: BrandPage,
@@ -598,13 +599,47 @@ function BrandPage() {
 
             <VerdictTally brandId={brand.id} brandName={brand.name} className="mt-4" />
 
-            <div className="mt-4">
+            <div className="mt-4 space-y-3">
               <BrandStockPerformanceCard
                 brandName={brand.name}
                 brandSlug={brand.slug}
                 sotTrustScore={Number(brand.trust_score) || 75}
                 compact
               />
+
+              {(() => {
+                const bizReg = resolveBusinessRegistry(brand.country);
+                return (
+                  <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="font-bold text-foreground">
+                        Official Business Registry: {bizReg.registryCode} ({bizReg.countryName})
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {bizReg.registryName} · {bizReg.lookupHint}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <a
+                        href={bizReg.portalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 text-xs font-bold text-foreground hover:border-[#d6a928]"
+                      >
+                        Verify on {bizReg.registryCode} <ExternalLink className="h-3 w-3" />
+                      </a>
+                      <a
+                        href={`/api/public-audit?slug=${encodeURIComponent(brand.slug)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 font-mono text-[11px] font-bold text-primary hover:border-primary"
+                      >
+                        Public Audit JSON ↗
+                      </a>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* SUPER APP SPECIAL FEATURES INTERFACE (Interactive Social Hub Tabs) */}

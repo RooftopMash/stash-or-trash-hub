@@ -26,14 +26,20 @@ import {
 import type { AiScanResult } from "@/lib/ai-scanner";
 
 type ScanSearch = {
-  mode?: "barcode" | "qr_code" | "logo" | "full_product";
+  mode?: "barcode" | "qr_code" | "ar_overlay" | "logo" | "full_product";
 };
 
 export const Route = createFileRoute("/scan")({
   ssr: false,
   validateSearch: (search: Record<string, unknown>): ScanSearch => {
     const m = search.mode;
-    if (m === "barcode" || m === "qr_code" || m === "logo" || m === "full_product") {
+    if (
+      m === "barcode" ||
+      m === "qr_code" ||
+      m === "ar_overlay" ||
+      m === "logo" ||
+      m === "full_product"
+    ) {
       return { mode: m };
     }
     return {};

@@ -639,3 +639,83 @@ export async function getFirestoreCollabApplications(
   }
 }
 
+// ----------------------------------------------------
+// INSTITUTIONAL BALLOTS & EVIDENCE-BACKED TRIBUNAL AUDITS
+// ----------------------------------------------------
+export interface FirestoreInstitutionalBallotDoc {
+  id: string;
+  category: string;
+  organization: string;
+  title: string;
+  description: string;
+  verificationStandard: string;
+  closingDate: string;
+  totalVerifiedVotes: number;
+  passportVerifiedVotes: number;
+  options: Array<{
+    id: string;
+    label: string;
+    subtitle: string;
+    votes: number;
+  }>;
+  createdByUid?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface FirestoreTribunalAuditDoc {
+  id: string;
+  agencyId: string;
+  countryCode: string;
+  note: string;
+  evidenceUrl?: string;
+  verificationTier: "open_community" | "passport_verified";
+  rightOfReply?: string;
+  authorUid: string;
+  createdAt: string;
+}
+
+export async function getFirestoreInstitutionalBallots(): Promise<FirestoreInstitutionalBallotDoc[]> {
+  const collectionPath = "institutional_ballots";
+  try {
+    const q = query(collection(db, collectionPath), orderBy("createdAt", "desc"), limit(50));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as FirestoreInstitutionalBallotDoc[];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveFirestoreInstitutionalBallot(
+  ballot: FirestoreInstitutionalBallotDoc,
+): Promise<void> {
+  const docPath = `institutional_ballots/${ballot.id}`;
+  try {
+    await setDoc(doc(db, "institutional_ballots", ballot.id), ballot, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, docPath);
+  }
+}
+
+export async function getFirestoreTribunalAudits(): Promise<FirestoreTribunalAuditDoc[]> {
+  const collectionPath = "tribunal_audits";
+  try {
+    const q = query(collection(db, collectionPath), orderBy("createdAt", "desc"), limit(60));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as FirestoreTribunalAuditDoc[];
+  } catch {
+    return [];
+  }
+}
+
+export async function createFirestoreTribunalAudit(
+  entry: FirestoreTribunalAuditDoc,
+): Promise<void> {
+  const docPath = `tribunal_audits/${entry.id}`;
+  try {
+    await setDoc(doc(db, "tribunal_audits", entry.id), entry);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, docPath);
+  }
+}
+

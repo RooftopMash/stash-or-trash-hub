@@ -226,7 +226,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
 
   return (
     <section className="flex flex-col gap-6 overflow-x-clip">
-      <WebsiteUrlRanker brands={brands} compact />
+      <WebsiteUrlRanker brands={brands} />
 
       <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

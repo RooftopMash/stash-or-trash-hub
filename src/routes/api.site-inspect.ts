@@ -25,6 +25,9 @@ export interface SiteInspectionPayload {
   httpsEnforced: boolean;
   hasHsts: boolean;
   dnsResolved: boolean;
+  webReachScore: number;
+  securityScore: number;
+  latencyGrade: "Fast" | "Moderate" | "Slow" | "Unreachable";
   crawledAt: string;
 }
 
@@ -499,6 +502,37 @@ export const Route = createFileRoute("/api/site-inspect")({
             registrableDomain,
           );
 
+          const httpsEnforced = finalUrl.startsWith("https://");
+          const isReachable = reachable || dnsResolved;
+          const securityScore =
+            (httpsEnforced ? 55 : 15) +
+            (hasHsts ? 25 : 0) +
+            (dnsResolved ? 20 : 0);
+          const latencyGrade: SiteInspectionPayload["latencyGrade"] =
+            !isReachable
+              ? "Unreachable"
+              : responseTimeMs !== null && responseTimeMs <= 900
+                ? "Fast"
+                : responseTimeMs !== null && responseTimeMs <= 2500
+                  ? "Moderate"
+                  : "Slow";
+          const knownHighReach = KNOWN_PLATFORM_CLASSIFICATIONS.some((g) =>
+            g.domains.some(
+              (d) =>
+                hostname.replace(/^www\./, "") === d ||
+                hostname.replace(/^www\./, "").endsWith(`.${d}`) ||
+                registrableDomain === d,
+            ),
+          );
+          const webReachScore = Math.min(
+            99,
+            (knownHighReach ? 48 : 26) +
+              (isReachable ? 25 : 0) +
+              (httpsEnforced ? 12 : 0) +
+              (hasHsts ? 8 : 0) +
+              (latencyGrade === "Fast" ? 6 : latencyGrade === "Moderate" ? 3 : 0),
+          );
+
           const payload: SiteInspectionPayload = {
             url: finalUrl,
             hostname: hostname.replace(/^www\./, ""),
@@ -510,12 +544,15 @@ export const Route = createFileRoute("/api/site-inspect")({
             ogImageUrl,
             category: classification.category,
             platformType: classification.platformType,
-            reachable: reachable || dnsResolved,
+            reachable: isReachable,
             httpStatus,
             responseTimeMs,
-            httpsEnforced: finalUrl.startsWith("https://"),
+            httpsEnforced,
             hasHsts,
             dnsResolved,
+            webReachScore,
+            securityScore,
+            latencyGrade,
             crawledAt: new Date().toISOString(),
           };
 
