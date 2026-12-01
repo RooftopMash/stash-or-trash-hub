@@ -54,7 +54,7 @@ function DiscoverEcosystemPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-950">
+    <div className="min-h-screen bg-slate-50/70 text-slate-950 dark:bg-[#090d16] dark:text-slate-100">
       <SeoHelmet
         title="Ecosystem Hub: Releases, Authenticity, Innovations & Collabs — SOrT"
         description="Explore new brand releases, verify product originality, pitch C2B innovations, RSVP to brand events, and collaborate on Stash Or Trash."
@@ -62,51 +62,51 @@ function DiscoverEcosystemPage() {
       />
       <Header />
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:py-10">
+      <main className="mx-auto flex max-w-6xl flex-col gap-5 sm:gap-8 px-3 py-5 sm:px-4 sm:py-10">
         {/* Clean Single-Elevation Hero */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-2.5 max-w-3xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6a928]/50 bg-slate-950 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-[#f5d061]">
-                <Sparkles className="h-3.5 w-3.5 text-[#d6a928]" />
-                Beyond Stash &amp; Trash · Full Brand Ecosystem
+        <section className="rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 sm:p-8 shadow-xs">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2 sm:space-y-2.5 max-w-3xl">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#d6a928]/50 bg-slate-950 px-3 py-1 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.14em] text-[#f5d061]">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
+                <span className="truncate">Beyond Stash &amp; Trash · Full Brand Ecosystem</span>
               </span>
-              <h1 className="font-display text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="font-display text-2xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
                 Releases, Originality, Innovations &amp; B2C Collaborations
               </h1>
-              <p className="text-sm font-medium leading-relaxed text-slate-600">
+              <p className="text-xs sm:text-sm font-medium leading-relaxed text-slate-600 dark:text-slate-300">
                 Discover verified product drops, confirm genuine brand origin, watch innovation presentations, submit your own C2B proposals, and connect directly with brands at live events.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button asChild size="sm" variant="outline" className="gap-1.5 font-bold whitespace-nowrap">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+              <Button asChild size="sm" variant="outline" className="min-h-[40px] justify-center gap-1.5 font-bold whitespace-nowrap">
                 <Link to="/scan">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> Verify Product Scan
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" /> Verify Scan
                 </Link>
               </Button>
-              <Button asChild size="sm" className="gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935] whitespace-nowrap">
+              <Button asChild size="sm" className="min-h-[40px] justify-center gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935] whitespace-nowrap">
                 <Link to="/brands">
-                  <BadgeCheck className="h-4 w-4" /> Browse All Brands
+                  <BadgeCheck className="h-4 w-4 shrink-0" /> Browse Brands
                 </Link>
               </Button>
             </div>
           </div>
 
           {/* 4 Interactive Pillar Quick-Jump Tiles */}
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 sm:mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
             <button
               type="button"
               onClick={() => selectPillarTab("releases")}
-              className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
+              className={`cursor-pointer rounded-xl sm:rounded-2xl border p-3 sm:p-4 text-left transition-all ${
                 activeTab === "releases"
                   ? "border-[#d6a928] bg-[#d6a928]/10 shadow-xs"
-                  : "border-slate-200 bg-slate-50/70 hover:border-[#d6a928]/50"
+                  : "border-slate-200 bg-slate-50/70 hover:border-[#d6a928]/50 dark:border-slate-800 dark:bg-slate-950/60"
               }`}
             >
-              <Rocket className="h-4 w-4 text-[#b88914]" />
-              <h2 className="mt-2 font-display text-sm font-black">New Releases</h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <Rocket className="h-4 w-4 text-[#b88914] dark:text-[#f5d061]" />
+              <h2 className="mt-2 font-display text-sm font-black dark:text-white">New Releases</h2>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Track upcoming drops, pre-orders, and official store launches.
               </p>
             </button>
@@ -116,13 +116,13 @@ function DiscoverEcosystemPage() {
               onClick={() => selectPillarTab("authenticity")}
               className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
                 activeTab === "authenticity"
-                  ? "border-emerald-500 bg-emerald-50/80 shadow-xs"
-                  : "border-slate-200 bg-slate-50/70 hover:border-emerald-400"
+                  ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/35 shadow-xs"
+                  : "border-slate-200 bg-slate-50/70 hover:border-emerald-400 dark:border-slate-800 dark:bg-slate-950/60"
               }`}
             >
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <h2 className="mt-2 font-display text-sm font-black">Authenticity &amp; Origin</h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="mt-2 font-display text-sm font-black dark:text-white">Authenticity &amp; Origin</h2>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Barcode verification &amp; corporate domain-matched brand ownership.
               </p>
             </button>
@@ -132,13 +132,13 @@ function DiscoverEcosystemPage() {
               onClick={() => selectPillarTab("innovations")}
               className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
                 activeTab === "innovations"
-                  ? "border-indigo-500 bg-indigo-50/80 shadow-xs"
-                  : "border-slate-200 bg-slate-50/70 hover:border-indigo-400"
+                  ? "border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/35 shadow-xs"
+                  : "border-slate-200 bg-slate-50/70 hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-950/60"
               }`}
             >
-              <Lightbulb className="h-4 w-4 text-indigo-600" />
-              <h2 className="mt-2 font-display text-sm font-black">Innovations &amp; Pitches</h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <Lightbulb className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="mt-2 font-display text-sm font-black dark:text-white">Innovations &amp; Pitches</h2>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 Brand R&amp;D showcases paired with community C2B proposals.
               </p>
             </button>
@@ -148,13 +148,13 @@ function DiscoverEcosystemPage() {
               onClick={() => selectPillarTab("events_collabs")}
               className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
                 activeTab === "events_collabs"
-                  ? "border-blue-500 bg-blue-50/80 shadow-xs"
-                  : "border-slate-200 bg-slate-50/70 hover:border-blue-400"
+                  ? "border-blue-500 bg-blue-50/80 dark:bg-blue-950/35 shadow-xs"
+                  : "border-slate-200 bg-slate-50/70 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-950/60"
               }`}
             >
-              <Handshake className="h-4 w-4 text-blue-600" />
-              <h2 className="mt-2 font-display text-sm font-black">Events &amp; Collabs</h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <Handshake className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <h2 className="mt-2 font-display text-sm font-black dark:text-white">Events &amp; Collabs</h2>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                 RSVP to brand townhalls and apply for B2C / C2B co-creation briefs.
               </p>
             </button>
@@ -164,14 +164,14 @@ function DiscoverEcosystemPage() {
         {/* Main Ecosystem Hub */}
         <section
           id="discover-ecosystem-hub"
-          className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs"
+          className="rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 sm:p-7 shadow-xs"
         >
           <BrandEcosystemHub brandsList={brands} initialTab={activeTab} />
         </section>
 
         {/* Auto-Sourced Brand Ownership Verification Callout */}
         {unclaimedWithDomain.length > 0 && (
-          <section className="rounded-3xl border border-[#d6a928]/50 bg-slate-950 p-6 text-white">
+          <section className="rounded-2xl sm:rounded-3xl border border-[#d6a928]/50 bg-slate-950 p-4 sm:p-6 text-white">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-wider text-[#f5d061]">

@@ -1,0 +1,356 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  ArrowRight,
+  Bot,
+  Coins,
+  Globe2,
+  Link2,
+  Loader2,
+  Lock,
+  MessageSquare,
+  Recycle,
+  Search,
+  Sparkles,
+  Trophy,
+  CheckCircle2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/BrandLogo";
+import { useAuth } from "@/hooks/useAuth";
+import { useCountry } from "@/hooks/useCountry";
+import { countryFlag, countryName } from "@/lib/geo";
+import {
+  computeLocalizedSiteRanking,
+  inspectAndAutoIndexWebsite,
+  voteOnInspectedSite,
+  type InspectedBrandResult,
+} from "@/lib/site-rater";
+import type { Brand } from "@/lib/brands";
+import { playCoinSpinSound, playTrashSound } from "@/lib/verdict-sounds";
+import { cn } from "@/lib/utils";
+
+const QUICK_PLATFORM_EXAMPLES = [
+  { label: "ChatGPT", url: "chatgpt.com", kind: "AI" },
+  { label: "Gemini", url: "gemini.google.com", kind: "AI" },
+  { label: "Claude", url: "claude.ai", kind: "AI" },
+  { label: "Perplexity", url: "perplexity.ai", kind: "AI" },
+  { label: "Google", url: "google.com", kind: "Search" },
+  { label: "DuckDuckGo", url: "duckduckgo.com", kind: "Search" },
+  { label: "TikTok", url: "tiktok.com", kind: "Social" },
+  { label: "YouTube", url: "youtube.com", kind: "Video" },
+  { label: "WhatsApp", url: "whatsapp.com", kind: "Messaging" },
+];
+
+export function WebsiteUrlRanker({
+  brands,
+  compact = false,
+}: {
+  brands: Brand[];
+  compact?: boolean;
+}) {
+  const { user } = useAuth();
+  const visitorCountry = useCountry();
+  const queryClient = useQueryClient();
+  const activeCountry = (visitorCountry || "ZA").toUpperCase();
+
+  const [urlInput, setUrlInput] = useState("");
+  const [inspecting, setInspecting] = useState(false);
+  const [result, setResult] = useState<InspectedBrandResult | null>(null);
+  const [voting, setVoting] = useState(false);
+  const [, setTick] = useState(0);
+
+  const handleInspect = async (overrideUrl?: string) => {
+    const target = (overrideUrl ?? urlInput).trim();
+    if (!target) {
+      toast.error("Paste any website URL or platform address first (e.g. chatgpt.com).");
+      return;
+    }
+    if (overrideUrl) setUrlInput(overrideUrl);
+
+    setInspecting(true);
+    try {
+      const inspected = await inspectAndAutoIndexWebsite({
+        rawUrlOrName: target,
+        countryCode: activeCountry,
+        userId: user?.id,
+      });
+      setResult(inspected);
+      await queryClient.invalidateQueries({ queryKey: ["brands"] });
+      await queryClient.invalidateQueries({ queryKey: ["local-brands"] });
+      toast.success(
+        inspected.newlyIndexed
+          ? `Crawled & indexed ${inspected.brand.name} — ready to rate and rank internationally.`
+          : `Loaded ${inspected.brand.name} with live website verification.`,
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not crawl that web address.");
+    } finally {
+      setInspecting(false);
+    }
+  };
+
+  const handleVote = async (verdict: "stash" | "trash") => {
+    if (!result) return;
+    setVoting(true);
+    try {
+      await voteOnInspectedSite({
+        brand: result.brand,
+        verdict,
+        countryCode: activeCountry,
+        userId: user?.id,
+      });
+      if (verdict === "stash") {
+        playCoinSpinSound();
+      } else {
+        playTrashSound();
+      }
+      setTick((v) => v + 1);
+      await queryClient.invalidateQueries({ queryKey: ["brands"] });
+      toast.success(
+        verdict === "stash"
+          ? `Stashed ${result.brand.name} — Global & ${countryName(activeCountry)} ranks updated.`
+          : `Trashed ${result.brand.name} — public accountability score updated.`,
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not submit verdict.");
+    } finally {
+      setVoting(false);
+    }
+  };
+
+  const ranking = result
+    ? computeLocalizedSiteRanking(
+        result.brand,
+        brands.some((b) => b.id === result.brand.id || b.slug === result.brand.slug)
+          ? brands
+          : [result.brand, ...brands],
+        activeCountry,
+      )
+    : null;
+
+  return (
+    <section
+      aria-label="Rate and rank any website, AI platform, search engine or social network"
+      className={cn(
+        "rounded-2xl sm:rounded-3xl border border-border bg-card text-card-foreground shadow-sm",
+        compact ? "p-4 sm:p-5" : "p-4 sm:p-7",
+      )}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.15em] text-[#b88914] dark:text-[#f5d061]">
+            <Globe2 className="h-3.5 w-3.5 shrink-0" />
+            <span>Universal Link Rater &amp; Crawler · {countryFlag(activeCountry)} {countryName(activeCountry) || activeCountry}</span>
+          </div>
+          <h2 className="mt-1 font-display text-lg sm:text-2xl font-black text-foreground">
+            Paste Any Link to Rate &amp; Rank Websites, Social Media, Search &amp; AI
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+            Never miss a brand or website you use every day. Paste any web address and SOrT crawls it live, adds it if missing, and ranks it both internationally and locally.
+          </p>
+        </div>
+
+        <Link
+          to="/brands"
+          className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary/60 px-3 py-1.5 text-xs font-bold text-foreground hover:bg-secondary whitespace-nowrap"
+        >
+          <span>Full Directory</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+
+      {/* URL Paste Bar */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleInspect();
+        }}
+        className="mt-4 flex flex-col gap-2 sm:flex-row"
+      >
+        <label className="flex min-h-[44px] flex-1 items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:border-[#d6a928] focus-within:ring-2 focus-within:ring-[#d6a928]/20">
+          <Link2 className="h-4 w-4 shrink-0 text-[#d6a928]" />
+          <span className="sr-only">Paste website URL or platform domain</span>
+          <input
+            type="text"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            placeholder="Paste link or domain (e.g. https://chatgpt.com, tiktok.com, google.com)..."
+            className="min-w-0 flex-1 bg-transparent text-base sm:text-sm text-foreground outline-none placeholder:text-muted-foreground"
+          />
+        </label>
+        <Button
+          type="submit"
+          disabled={inspecting}
+          className="min-h-[44px] shrink-0 gap-1.5 bg-[#d6a928] px-5 text-xs sm:text-sm font-black text-slate-950 hover:bg-[#e5b935]"
+        >
+          {inspecting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Crawling Site...</span>
+            </>
+          ) : (
+            <>
+              <Search className="h-4 w-4" />
+              <span>Crawl &amp; Rate Site</span>
+            </>
+          )}
+        </Button>
+      </form>
+
+      {/* Quick-Test Digital Platform Buttons */}
+      <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <span className="shrink-0 text-[11px] font-bold text-muted-foreground mr-1">
+          Popular daily sites:
+        </span>
+        {QUICK_PLATFORM_EXAMPLES.map((item) => (
+          <button
+            key={item.url}
+            type="button"
+            disabled={inspecting}
+            onClick={() => void handleInspect(item.url)}
+            className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 text-[11px] font-bold text-foreground transition-colors hover:border-[#d6a928] hover:bg-secondary cursor-pointer whitespace-nowrap"
+          >
+            {item.kind === "AI" ? (
+              <Bot className="h-3 w-3 text-violet-500" />
+            ) : item.kind === "Search" ? (
+              <Search className="h-3 w-3 text-blue-500" />
+            ) : (
+              <MessageSquare className="h-3 w-3 text-sky-500" />
+            )}
+            <span translate="no" className="notranslate">{item.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Live Crawled Result + Localized International Ranking Card */}
+      {result && ranking && (
+        <div className="mt-4 rounded-2xl border border-[#d6a928]/50 bg-secondary/30 p-4 sm:p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-3 min-w-0">
+              <BrandLogo
+                name={result.brand.name}
+                url={result.inspection.faviconUrl || result.brand.signedLogoUrl}
+                className="size-12 sm:size-14 shrink-0 rounded-2xl"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <h3 translate="no" className="notranslate font-display text-base sm:text-lg font-black text-foreground">
+                    {result.brand.name}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold text-blue-700 dark:text-blue-300">
+                    {result.inspection.platformType}
+                  </span>
+                  {result.newlyIndexed && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                      <Sparkles className="h-3 w-3" /> Newly Crawled &amp; Indexed
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
+                  {result.inspection.hostname}
+                  {result.inspection.httpsEnforced ? " · HTTPS Secure" : ""}
+                  {result.inspection.responseTimeMs ? ` · ${result.inspection.responseTimeMs}ms` : ""}
+                </p>
+
+                <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2">
+                  {result.inspection.description}
+                </p>
+              </div>
+            </div>
+
+            {/* Instant Stash / Trash Actions */}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                disabled={voting}
+                onClick={() => void handleVote("stash")}
+                className={cn(
+                  "min-h-[42px] flex-1 sm:flex-initial gap-1.5 font-black text-xs",
+                  ranking.myVerdict === "stash"
+                    ? "bg-[#d6a928] text-slate-950 ring-2 ring-[#d6a928]/40"
+                    : "bg-[#d6a928]/90 text-slate-950 hover:bg-[#e5b935]",
+                )}
+              >
+                <Coins className="h-4 w-4" />
+                <span>Stash ({ranking.stashCount})</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={voting}
+                onClick={() => void handleVote("trash")}
+                className={cn(
+                  "min-h-[42px] flex-1 sm:flex-initial gap-1.5 font-black text-xs border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10",
+                  ranking.myVerdict === "trash" && "bg-rose-600 text-white hover:bg-rose-700 dark:text-white",
+                )}
+              >
+                <Recycle className="h-4 w-4" />
+                <span>Trash ({ranking.trashCount})</span>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="min-h-[42px] text-xs font-bold">
+                <Link to="/brands/$slug" params={{ slug: result.brand.slug }}>
+                  Open Hub →
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* International + Localized Country Ranking Strip */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 border-t border-border/70 pt-3">
+            <div className="rounded-xl border border-border bg-card p-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                International Rank
+              </p>
+              <p className="mt-0.5 font-display text-base font-black text-foreground tabular-nums">
+                #{ranking.globalRank}{" "}
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  / {ranking.globalTotal}
+                </span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {countryFlag(ranking.countryCode)} {ranking.countryLabel} Rank
+              </p>
+              <p className="mt-0.5 font-display text-base font-black text-[#b88914] dark:text-[#f5d061] tabular-nums">
+                #{ranking.localRank}{" "}
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  / {ranking.localTotal}
+                </span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Category Standing
+              </p>
+              <p className="mt-0.5 font-display text-base font-black text-foreground tabular-nums">
+                <Trophy className="mr-1 inline h-3.5 w-3.5 text-[#d6a928]" />#
+                {ranking.categoryRank}{" "}
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  / {ranking.categoryTotal}
+                </span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                SOrT Trust Signal
+              </p>
+              <p className="mt-0.5 flex items-center gap-1 font-display text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                {result.inspection.httpsEnforced ? (
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{ranking.trustScore}% Trust</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -69,6 +69,7 @@ import {
   type MessengerCallSession,
 } from "@/components/MessengerPrivateCallModal";
 import { BrandMoodyRatingCard } from "@/components/BrandMoodyRatingCard";
+import { BrandStockPerformanceCard } from "@/components/BrandStockPerformanceCard";
 import { BrandOwnershipClaimModal } from "@/components/BrandOwnershipClaimModal";
 import { BrandEcosystemHub } from "@/components/BrandEcosystemHub";
 import {
@@ -343,9 +344,9 @@ function BrandPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50/70 via-white to-slate-50 text-slate-900 pb-16">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50/70 via-white to-slate-50 text-slate-900 dark:from-[#091020] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100 pb-16">
       <Header onPosted={() => refetch()} />
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="mx-auto max-w-3xl px-3 py-5 sm:px-4 sm:py-8">
         {isLoading ? (
           <Skeleton className="h-40 w-full rounded-2xl" />
         ) : !brand ? (
@@ -368,13 +369,13 @@ function BrandPage() {
               }}
             />
             {/* Brand Core Header Card */}
-            <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row shadow-sm">
+            <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-6 sm:flex-row shadow-sm">
               <BrandLogo
                 name={brand.name}
                 url={brand.signedLogoUrl}
-                className="h-20 w-20 rounded-2xl border border-border text-2xl"
+                className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl border border-border text-xl sm:text-2xl"
               />
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 translate="no" className="notranslate font-display text-2xl font-extrabold">{brand.name}</h1>
                   {brand.verified && <BadgeCheck className="h-5 w-5 text-primary" />}
@@ -567,14 +568,14 @@ function BrandPage() {
 
                 {/* Unclaimed Auto-Sourced Brand Domain Claim Callout */}
                 {isBrandClaimable(brand, user?.id) && (
-                  <div className="mt-4 flex flex-col gap-2 rounded-xl border border-[#d6a928]/50 bg-amber-50/70 p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+                  <div className="mt-4 flex flex-col gap-2 rounded-xl border border-[#d6a928]/50 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-0.5">
-                      <p className="font-bold text-slate-950">
+                      <p className="font-bold text-slate-950 dark:text-white">
                         {isBrandAutoSourced(brand)
                           ? "Auto-Sourced Brand Profile · Unclaimed by Corporate Owner"
                           : "Brand Ownership Verification Available"}
                       </p>
-                      <p className="text-[11px] text-slate-700">
+                      <p className="text-[11px] text-slate-700 dark:text-slate-300">
                         {extractRegistrableDomain(brand.website)
                           ? `Represent ${brand.name}? Verify instantly using an official @${extractRegistrableDomain(brand.website)} corporate email address.`
                           : `Represent ${brand.name}? Submit your official corporate email for ownership verification.`}
@@ -584,7 +585,7 @@ function BrandPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => setClaimModalOpen(true)}
-                      className="shrink-0 whitespace-nowrap border-slate-950 bg-white font-bold text-slate-950 hover:bg-slate-100 text-xs"
+                      className="w-full sm:w-auto min-h-[38px] shrink-0 whitespace-nowrap border-slate-950 bg-white font-bold text-slate-950 hover:bg-slate-100 dark:border-[#d6a928] dark:bg-slate-900 dark:text-[#f5d061] dark:hover:bg-slate-800 text-xs"
                     >
                       Verify via Official Domain →
                     </Button>
@@ -597,14 +598,21 @@ function BrandPage() {
 
             <VerdictTally brandId={brand.id} brandName={brand.name} className="mt-4" />
 
-
+            <div className="mt-4">
+              <BrandStockPerformanceCard
+                brandName={brand.name}
+                brandSlug={brand.slug}
+                sotTrustScore={Number(brand.trust_score) || 75}
+                compact
+              />
+            </div>
 
             {/* SUPER APP SPECIAL FEATURES INTERFACE (Interactive Social Hub Tabs) */}
             <section className="mt-6 rounded-2xl border border-border bg-card p-1 shadow-sm overflow-hidden">
               <div className="flex overflow-x-auto bg-secondary/40 p-1 rounded-xl gap-1 no-scrollbar">
                 <button
                   onClick={() => setActiveTab("feed")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "feed" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -612,7 +620,7 @@ function BrandPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("releases")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "releases" ? "bg-slate-950 text-[#f5d061] shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -620,7 +628,7 @@ function BrandPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("verifier")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "verifier" ? "bg-slate-950 text-[#d6a928] shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -628,7 +636,7 @@ function BrandPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("innovations")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "innovations" ? "bg-slate-950 text-[#f5d061] shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -636,7 +644,7 @@ function BrandPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("events_collabs")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "events_collabs" ? "bg-slate-950 text-[#f5d061] shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -644,7 +652,7 @@ function BrandPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("rewards")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "rewards" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -652,7 +660,7 @@ function BrandPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab("people")}
-                  className={`flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  className={`flex min-h-[38px] shrink-0 whitespace-nowrap items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === "people" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -734,14 +742,14 @@ function BrandPage() {
                           For active raters who voted "Stash" on {brand.name}. Shows that loyalty deserves real rewards.
                         </p>
                       </div>
-                      <div className="mt-4 border-t border-border/50 pt-3 flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold bg-secondary px-2 py-1 rounded select-all">
+                      <div className="mt-4 border-t border-border/50 pt-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="truncate max-w-full text-xs font-mono font-bold bg-secondary px-2 py-1 rounded select-all">
                           SOT_LOYAL_{brand.name.toUpperCase().slice(0, 4)}_20
                         </span>
                         <Button
                           size="sm"
                           onClick={() => claimCoupon(`SOT_LOYAL_${brand.name.toUpperCase().slice(0, 4)}_20`)}
-                          className="gap-1"
+                          className="gap-1 min-h-[36px] shrink-0"
                         >
                           {claimedCoupons[`SOT_LOYAL_${brand.name.toUpperCase().slice(0, 4)}_20`] ? (
                             <>
@@ -772,15 +780,15 @@ function BrandPage() {
                           A customer care signal to rebuild relationships. Available for clients who shared constructive feedback.
                         </p>
                       </div>
-                      <div className="mt-4 border-t border-border/50 pt-3 flex items-center justify-between">
-                        <span className="text-xs font-mono font-bold bg-secondary px-2 py-1 rounded select-all">
+                      <div className="mt-4 border-t border-border/50 pt-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="truncate max-w-full text-xs font-mono font-bold bg-secondary px-2 py-1 rounded select-all">
                           SOT_CARE_${brand.name.toUpperCase().slice(0, 4)}_10
                         </span>
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => claimCoupon(`SOT_CARE_${brand.name.toUpperCase().slice(0, 4)}_10`)}
-                          className="gap-1 border-primary text-primary hover:bg-primary/10"
+                          className="gap-1 min-h-[36px] shrink-0 border-primary text-primary hover:bg-primary/10"
                         >
                           {claimedCoupons[`SOT_CARE_${brand.name.toUpperCase().slice(0, 4)}_10`] ? (
                             <>
@@ -959,13 +967,13 @@ function BrandPage() {
                         value={batchCodeInput}
                         onChange={(e) => setBatchCodeInput(e.target.value)}
                         placeholder={`Enter ${brand.name} SKU, VIN, OEM part, or barcode (e.g. CW2288-111, 90915-YZZD2, 126610LN)`}
-                        className="h-10 rounded-xl border border-border bg-background px-3 text-xs outline-none"
+                        className="h-11 sm:h-10 rounded-xl border border-border bg-background px-3 text-base sm:text-xs outline-none"
                       />
                       <input
                         value={retailerInput}
                         onChange={(e) => setRetailerInput(e.target.value)}
                         placeholder="City / Store / Dealer (for grey-market geo verification)"
-                        className="h-10 rounded-xl border border-border bg-background px-3 text-xs outline-none"
+                        className="h-11 sm:h-10 rounded-xl border border-border bg-background px-3 text-base sm:text-xs outline-none"
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1117,7 +1125,7 @@ function BrandPage() {
             </p>
 
             {/* Simulated Live Camera view box */}
-            <div className="relative aspect-video rounded-xl bg-black border-2 border-indigo-500/20 flex flex-col items-center justify-center overflow-hidden">
+            <div className="relative min-h-[200px] aspect-video rounded-xl bg-black border-2 border-indigo-500/20 flex flex-col items-center justify-center overflow-hidden">
               {scanning ? (
                 <>
                   {/* Dynamic laser scan lines */}
@@ -1150,7 +1158,7 @@ function BrandPage() {
             {/* Decoded Campaign Ticket */}
             {scannedBillboard && (
               <div className="rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 p-4 space-y-2 animate-fade-in">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-500 flex items-center gap-1">
                     <Ticket className="h-3.5 w-3.5" /> {scannedBillboard.type}
                   </span>
@@ -1161,10 +1169,10 @@ function BrandPage() {
                 <h5 className="font-bold text-sm text-foreground">{scannedBillboard.title}</h5>
                 <p className="text-xs text-muted-foreground leading-relaxed">{scannedBillboard.perk}</p>
 
-                <div className="pt-2 flex gap-2">
+                <div className="pt-2 flex flex-col sm:flex-row gap-2">
                   <Button
                     size="sm"
-                    className="flex-1 font-bold gap-1 bg-amber-500 hover:bg-amber-600 text-black"
+                    className="flex-1 min-h-[38px] font-bold gap-1 bg-amber-500 hover:bg-amber-600 text-black"
                     onClick={() => claimCoupon(scannedBillboard.couponCode)}
                   >
                     <Copy className="h-3.5 w-3.5" /> Claim Reward
@@ -1172,7 +1180,7 @@ function BrandPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="gap-1 font-bold"
+                    className="min-h-[38px] gap-1 font-bold"
                     asChild
                   >
                     <a href={scannedBillboard.targetUrl} target="_blank" rel="noopener noreferrer">

@@ -269,12 +269,12 @@ export function BrandEcosystemHub({
       {/* Top Controls */}
       {showTabs && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
-          <div className="flex flex-wrap gap-1.5 rounded-xl bg-secondary/60 p-1">
+          <div className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-xl bg-secondary/60 p-1 sm:flex-wrap">
             <button
               type="button"
               onClick={() => setActiveTab("releases")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
+                "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
                 activeTab === "releases"
                   ? "bg-slate-950 text-[#f5d061] shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -287,7 +287,7 @@ export function BrandEcosystemHub({
               type="button"
               onClick={() => setActiveTab("innovations")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
+                "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
                 activeTab === "innovations"
                   ? "bg-slate-950 text-[#f5d061] shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -300,7 +300,7 @@ export function BrandEcosystemHub({
               type="button"
               onClick={() => setActiveTab("events_collabs")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
+                "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
                 activeTab === "events_collabs"
                   ? "bg-slate-950 text-[#f5d061] shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -314,7 +314,7 @@ export function BrandEcosystemHub({
                 type="button"
                 onClick={() => setActiveTab("authenticity")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
+                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer",
                   activeTab === "authenticity"
                     ? "bg-slate-950 text-[#f5d061] shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
@@ -392,7 +392,7 @@ export function BrandEcosystemHub({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={`Search ${activeTab === "releases" ? "new releases & product drops" : activeTab === "innovations" ? "innovation decks & C2B pitches" : "brand events & collaborations"}...`}
-            className="h-10 bg-background text-sm"
+            className="h-11 sm:h-10 bg-background text-base sm:text-sm"
           />
         </div>
       )}
@@ -481,7 +481,7 @@ export function BrandEcosystemHub({
             return (
               <article
                 key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 sm:p-5 transition-colors hover:border-primary/40"
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">

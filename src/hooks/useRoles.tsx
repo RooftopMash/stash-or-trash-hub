@@ -33,54 +33,58 @@ export function setStoredAccountPersona(persona: ActiveAccountPersona) {
 }
 
 export function useRoles() {
-  const { user } = useAuth();
+  const { user, firebaseUser } = useAuth();
+  const isVerifiedFirebaseSession = Boolean(firebaseUser && firebaseUser.uid === user?.id);
+
   const query = useQuery({
-    queryKey: ["roles", user?.id ?? "anon", user?.email ?? "no-email"],
+    queryKey: ["roles", user?.id ?? "anon", user?.email ?? "no-email", isVerifiedFirebaseSession],
     enabled: !!user,
     queryFn: async (): Promise<AppRole[]> => {
       if (!user) return [];
       const rolesSet = new Set<AppRole>();
 
-      // 1. Direct owner/admin email check (matches firestore.rules)
+      // 1. Direct owner/admin email check (strictly requires verified Firebase session)
       const userEmail = (user.email || "").toLowerCase().trim();
-      if (KNOWN_ADMIN_EMAILS.includes(userEmail)) {
+      if (isVerifiedFirebaseSession && KNOWN_ADMIN_EMAILS.includes(userEmail)) {
         rolesSet.add("admin");
       }
 
-      // 2. Check Firestore "admins" and "users" collection
-      try {
-        const adminDocRef = doc(db, "admins", user.id);
-        const adminDocSnap = await getDoc(adminDocRef);
-        if (adminDocSnap.exists()) {
-          rolesSet.add("admin");
-        }
-
-        const userDocRef = doc(db, "users", user.id);
-        const userDocSnap = await getDoc(userDocRef);
-        if (userDocSnap.exists()) {
-          const udata = userDocSnap.data();
-          if (udata?.role === "admin" || udata?.isAdmin === true) {
+      // 2. Check Firestore "admins" and "users" collection (only for verified Firebase sessions)
+      if (isVerifiedFirebaseSession) {
+        try {
+          const adminDocRef = doc(db, "admins", user.id);
+          const adminDocSnap = await getDoc(adminDocRef);
+          if (adminDocSnap.exists()) {
             rolesSet.add("admin");
           }
-          if (udata?.role === "brand" || udata?.isBrand === true) {
-            rolesSet.add("brand");
-          }
-        }
-      } catch {
-        // Firestore read error ignored if offline or rule restricted
-      }
 
-      // 3. Fallback to Supabase user_roles table if present
-      try {
-        const { data } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id);
-        if (data) {
-          data.forEach((r) => rolesSet.add(r.role as AppRole));
+          const userDocRef = doc(db, "users", user.id);
+          const userDocSnap = await getDoc(userDocRef);
+          if (userDocSnap.exists()) {
+            const udata = userDocSnap.data();
+            if (udata?.role === "admin" || udata?.isAdmin === true) {
+              rolesSet.add("admin");
+            }
+            if (udata?.role === "brand" || udata?.isBrand === true) {
+              rolesSet.add("brand");
+            }
+          }
+        } catch {
+          // Firestore read error ignored if offline or rule restricted
         }
-      } catch {
-        // Supabase error ignored
+
+        // 3. Fallback to Supabase user_roles table if present
+        try {
+          const { data } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", user.id);
+          if (data) {
+            data.forEach((r) => rolesSet.add(r.role as AppRole));
+          }
+        } catch {
+          // Supabase error ignored
+        }
       }
 
       if (rolesSet.size === 0) {
@@ -92,10 +96,13 @@ export function useRoles() {
   });
 
   const roles = useMemo(() => query.data ?? [], [query.data]);
-  const isOwnerEmail = !!user?.email && KNOWN_ADMIN_EMAILS.includes(user.email.toLowerCase().trim());
-  const isAdmin = isOwnerEmail || roles.includes("admin");
-  // Developer mode is strictly reserved for the platform creator/developer
-  const isDeveloper = isOwnerEmail || isAdmin;
+  const isOwnerEmail =
+    isVerifiedFirebaseSession &&
+    !!user?.email &&
+    KNOWN_ADMIN_EMAILS.includes(user.email.toLowerCase().trim());
+  const isAdmin = isVerifiedFirebaseSession && (isOwnerEmail || roles.includes("admin"));
+  // Developer mode is strictly reserved for the verified platform creator/developer
+  const isDeveloper = isVerifiedFirebaseSession && (isOwnerEmail || isAdmin);
   const hasBrandRole = roles.includes("brand") || isAdmin;
 
   const [persona, setPersonaState] = useState<ActiveAccountPersona>("consumer");

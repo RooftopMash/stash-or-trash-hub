@@ -29,7 +29,7 @@ export function MobileTaskBar() {
     <nav
       aria-label="Mobile Navigation Bar"
       className={cn(
-        "fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-xl border-t shadow-[0_-4px_24px_rgba(0,0,0,0.08)] transition-colors duration-300",
+        "fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-t shadow-[0_-4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.45)] transition-colors duration-300",
         theme.mobileDockBorderClass,
       )}
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
@@ -37,34 +37,34 @@ export function MobileTaskBar() {
       {/* Top 2px glowing color-coded accent line reflecting the page theme */}
       <div
         className={cn(
-          "h-[2.5px] w-full transition-all duration-300",
+          "h-[2px] w-full transition-all duration-300",
           theme.topBarGlow,
         )}
       />
 
-      <div className="flex h-15 items-center justify-around px-2">
-        {/* 1. HOME: Pure White / Neutral Theme */}
+      <div className="flex h-12 items-center justify-around px-1">
+        {/* 1. HOME */}
         <Link
           to="/"
           className={cn(
-            "flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition-all",
+            "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-0.5 text-[10px] font-bold transition-all",
             isHome
-              ? "text-slate-950 font-black scale-105"
-              : "text-slate-600 hover:text-slate-900",
+              ? "text-slate-950 dark:text-[#f5d061] font-black"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
           )}
         >
           <div
             className={cn(
-              "flex h-7 w-7 items-center justify-center rounded-full transition-all",
-              isHome ? "bg-slate-950 text-white shadow-xs" : "bg-transparent",
+              "flex h-6 w-6 items-center justify-center rounded-full transition-all",
+              isHome ? "bg-slate-950 text-white dark:bg-[#d6a928] dark:text-slate-950 shadow-xs" : "bg-transparent",
             )}
           >
-            <Home className="h-4 w-4" />
+            <Home className="h-3.5 w-3.5" />
           </div>
           <span>{t("nav.home", { defaultValue: "Home" })}</span>
         </Link>
 
-        {/* 2. FEED: Stashes (Gold) or Trashes (Red) or All */}
+        {/* 2. FEED */}
         <Link
           to="/feed"
           search={
@@ -75,17 +75,17 @@ export function MobileTaskBar() {
                 : undefined
           }
           className={cn(
-            "flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition-all",
+            "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-0.5 text-[10px] font-bold transition-all",
             isFeed
               ? filter === "trash"
-                ? "text-[#c92a2a] font-black scale-105"
-                : "text-amber-900 font-black scale-105"
-              : "text-slate-600 hover:text-slate-900",
+                ? "text-[#c92a2a] dark:text-rose-400 font-black"
+                : "text-amber-900 dark:text-[#f5d061] font-black"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
           )}
         >
           <div
             className={cn(
-              "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+              "flex h-6 w-6 items-center justify-center rounded-full transition-all",
               isFeed
                 ? filter === "trash"
                   ? "bg-[#e34b4b] text-white shadow-xs"
@@ -94,78 +94,78 @@ export function MobileTaskBar() {
             )}
           >
             {filter === "trash" ? (
-              <Recycle className="h-4 w-4" />
+              <Recycle className="h-3.5 w-3.5" />
             ) : filter === "stash" ? (
-              <Coins className="h-4 w-4" />
+              <Coins className="h-3.5 w-3.5" />
             ) : (
-              <Flame className="h-4 w-4" />
+              <Flame className="h-3.5 w-3.5" />
             )}
           </div>
           <span>{filter === "trash" ? t("vote.trash", { defaultValue: "Trash" }) : filter === "stash" ? t("vote.stash", { defaultValue: "Stash" }) : t("nav.feed", { defaultValue: "Feed" })}</span>
         </Link>
 
-        {/* 3. SCAN: Center Cyber Emerald Forensic Barcode Action Button */}
+        {/* 3. SCAN */}
         <Link
           to="/scan"
           aria-label="Scan Product Barcode"
-          className="relative -top-3 flex flex-col items-center justify-center focus:outline-none"
+          className="relative -top-2 flex min-h-[44px] flex-1 flex-col items-center justify-center focus:outline-none"
         >
           <div
             className={cn(
-              "flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/30 transition-transform active:scale-95",
-              isScan && "ring-2 ring-emerald-500 ring-offset-2 scale-105",
+              "flex h-10 w-10 items-center justify-center rounded-full border-2 border-white dark:border-slate-950 bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-600/30 transition-transform active:scale-95",
+              isScan && "ring-2 ring-emerald-500 ring-offset-1 scale-105",
             )}
           >
-            <Scan className="h-5 w-5 animate-pulse" />
+            <Scan className="h-4 w-4" />
           </div>
           <span
             className={cn(
-              "mt-0.5 text-[9px] font-black uppercase tracking-wider",
-              isScan ? "text-emerald-700" : "text-slate-600",
+              "text-[9px] font-black uppercase tracking-wider leading-none mt-0.5",
+              isScan ? "text-emerald-700 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400",
             )}
           >
             {t("nav.scan", { defaultValue: "Scan" })}
           </span>
         </Link>
 
-        {/* 4. BRANDS: Electric Blue (The 'T' in SOrT) */}
+        {/* 4. BRANDS & WEB */}
         <Link
           to="/brands"
           className={cn(
-            "flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition-all",
+            "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-0.5 text-[10px] font-bold transition-all",
             isBrands
-              ? "text-[#2563eb] font-black scale-105"
-              : "text-slate-600 hover:text-slate-900",
+              ? "text-[#2563eb] dark:text-blue-400 font-black"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
           )}
         >
           <div
             className={cn(
-              "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+              "flex h-6 w-6 items-center justify-center rounded-full transition-all",
               isBrands ? "bg-[#2563eb] text-white shadow-xs" : "bg-transparent",
             )}
           >
-            <Building2 className="h-4 w-4" />
+            <Building2 className="h-3.5 w-3.5" />
           </div>
           <span>{t("nav.brands", { defaultValue: "Brands" })}</span>
         </Link>
 
-        {/* 5. AWARDS: Podium Gold */}
+        {/* 5. AWARDS */}
         <Link
           to="/awards"
           className={cn(
-            "flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition-all",
+            "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-0.5 text-[10px] font-bold transition-all",
             isAwards
-              ? "text-amber-700 font-black scale-105"
-              : "text-slate-600 hover:text-slate-900",
+              ? "text-amber-700 dark:text-amber-400 font-black"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
           )}
         >
           <div
             className={cn(
-              "flex h-7 w-7 items-center justify-center rounded-full transition-all",
+              "flex h-6 w-6 items-center justify-center rounded-full transition-all",
               isAwards ? "bg-amber-500 text-slate-950 shadow-xs" : "bg-transparent",
             )}
           >
-            <Trophy className="h-4 w-4" />
+            <Trophy className="h-3.5 w-3.5" />
           </div>
           <span>{t("nav.awards", { defaultValue: "Awards" })}</span>
         </Link>
@@ -174,19 +174,19 @@ export function MobileTaskBar() {
         <Link
           to={user ? "/dashboard" : "/auth"}
           className={cn(
-            "flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition-all",
+            "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-0.5 text-[10px] font-bold transition-all",
             isDashboard
-              ? "text-slate-950 font-black scale-105"
-              : "text-slate-600 hover:text-slate-900",
+              ? "text-slate-950 dark:text-[#f5d061] font-black"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
           )}
         >
           <div
             className={cn(
-              "flex h-7 w-7 items-center justify-center rounded-full transition-all",
-              isDashboard ? "bg-slate-900 text-[#f5d061] shadow-xs" : "bg-transparent",
+              "flex h-6 w-6 items-center justify-center rounded-full transition-all",
+              isDashboard ? "bg-slate-900 text-[#f5d061] dark:bg-[#d6a928] dark:text-slate-950 shadow-xs" : "bg-transparent",
             )}
           >
-            <User className="h-4 w-4" />
+            <User className="h-3.5 w-3.5" />
           </div>
           <span>{user ? "Hub" : "Sign In"}</span>
         </Link>

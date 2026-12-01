@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, RTL_LANGUAGES } from "@/lib/i18n";
-import { APP_SUPPORTED_LOCALES, APP_CORE_LOCALES } from "@/lib/locale-app";
+import { APP_CORE_LOCALES } from "@/lib/locale-app";
 import { COUNTRY_LANGUAGE_DIRECTORY } from "@/lib/country-languages";
 import {
   DropdownMenu,
@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Check, ChevronDown, Globe, MapPin } from "lucide-react";
+import { Check, ChevronDown, Globe, MapPin, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -25,36 +25,39 @@ export async function switchAppLanguage(
     document.documentElement.lang = code;
     document.documentElement.dir = RTL_LANGUAGES.includes(code) ? "rtl" : "ltr";
   }
-  // Layer 2: Trigger Google DOM Translation sweep so 100% of the visible page translates
   try {
     const { applyGoogleDomTranslation } = await import("@/lib/google-translate");
     applyGoogleDomTranslation(code);
   } catch {
-    // Non-blocking fallback
+    /* Non-blocking fallback */
   }
 }
 
 const FEATURED_CODES = new Set<string>(APP_CORE_LOCALES.map((l) => l.code));
 
 /**
- * Single unified top-of-screen language bar for the 8 core locales in src/lib/locale-app.ts
- * plus a "Country -> Local Languages" directory (1–2+ accurate flagship languages per country)
- * and a searchable "More" menu for all 52 languages.
+ * Compact top-corner Language & Country dropdown so mobile and desktop stay
+ * clean without a second full-width strip pushing content down.
  */
-export function TopLanguageStrip() {
+export function LanguageCornerDropdown({ className }: { className?: string }) {
   const { i18n } = useTranslation();
+  const [tab, setTab] = useState<"quick" | "country" | "all">("quick");
   const [query, setQuery] = useState("");
   const [countryQuery, setCountryQuery] = useState("");
-  const rawLang = i18n.language || "en";
-  const activeCode = LANGUAGES.some((l) => l.code.toLowerCase() === rawLang.toLowerCase())
-    ? LANGUAGES.find((l) => l.code.toLowerCase() === rawLang.toLowerCase())!.code
-    : rawLang.split("-")[0].toLowerCase();
 
-  const extraLanguages = useMemo(() => {
-    const others = LANGUAGES.filter((l) => !FEATURED_CODES.has(l.code));
+  const rawLang = i18n.language || "en";
+  const matchedLang = LANGUAGES.find(
+    (l) =>
+      l.code.toLowerCase() === rawLang.toLowerCase() ||
+      l.code.toLowerCase() === rawLang.split("-")[0].toLowerCase(),
+  );
+  const activeCode = matchedLang?.code ?? rawLang.split("-")[0].toLowerCase();
+  const shortCode = activeCode.split("-")[0].toUpperCase();
+
+  const filteredLanguages = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return others;
-    return others.filter((l) =>
+    if (!normalized) return LANGUAGES;
+    return LANGUAGES.filter((l) =>
       `${l.label} ${l.native ?? ""} ${l.code}`.toLowerCase().includes(normalized),
     );
   }, [query]);
@@ -69,172 +72,222 @@ export function TopLanguageStrip() {
     );
   }, [countryQuery]);
 
-  const activeExtra = !FEATURED_CODES.has(activeCode)
-    ? LANGUAGES.find((l) => l.code === activeCode || l.code.startsWith(activeCode))
-    : null;
-
   return (
-    <div
-      role="region"
-      aria-label="Language switcher"
-      suppressHydrationWarning
-      className="w-full overflow-hidden border-b border-[#d6a928]/25 bg-slate-950 text-white"
-    >
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-1 sm:px-6 lg:px-8">
-        <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#d6a928]">
-          <Globe className="h-3 w-3 shrink-0 text-[#d6a928]" aria-hidden="true" />
-          <span className="hidden sm:inline">Language</span>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          translate="no"
+          aria-label={`Change language or region (Current: ${matchedLang?.label ?? shortCode})`}
+          title={`Language & Country (${matchedLang?.label ?? shortCode})`}
+          className={cn(
+            "notranslate inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-border/80 bg-background/80 px-2 text-xs font-extrabold text-foreground transition-colors hover:bg-secondary cursor-pointer whitespace-nowrap",
+            className,
+          )}
+        >
+          <Globe className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" aria-hidden="true" />
+          <span>{shortCode}</span>
+          <ChevronDown className="h-3 w-3 opacity-70" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent
+        align="end"
+        className="w-[min(21rem,calc(100vw-1rem))] p-2.5"
+      >
+        <div className="flex items-center justify-between border-b border-border pb-2">
+          <div>
+            <p className="text-xs font-extrabold text-foreground">
+              Language &amp; Local Country
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              Active:{" "}
+              <span translate="no" className="notranslate font-bold text-[#b88914] dark:text-[#f5d061]">
+                {matchedLang?.label ?? shortCode}
+              </span>
+            </p>
+          </div>
+          <div className="flex gap-1 rounded-lg bg-secondary p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setTab("quick")}
+              className={cn(
+                "rounded-md px-2 py-1 cursor-pointer transition-colors",
+                tab === "quick"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Core
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("country")}
+              className={cn(
+                "rounded-md px-2 py-1 cursor-pointer transition-colors",
+                tab === "country"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Country
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("all")}
+              className={cn(
+                "rounded-md px-2 py-1 cursor-pointer transition-colors",
+                tab === "all"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              52 All
+            </button>
+          </div>
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto no-scrollbar sm:flex-initial">
-          {APP_CORE_LOCALES.map((locale) => {
-            const isActive = activeCode === locale.code;
-            return (
-              <button
-                key={locale.code}
-                type="button"
-                translate="no"
-                onClick={() => void switchAppLanguage(i18n, locale.code)}
-                aria-pressed={isActive}
-                aria-label={`Switch language to ${locale.label}`}
-                data-lang={locale.code}
-                className={cn(
-                  "notranslate inline-flex shrink-0 items-center rounded-md px-2.5 py-0.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer",
-                  isActive
-                    ? "bg-[#d6a928] text-slate-950 shadow-xs"
-                    : "text-slate-300 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                {locale.label}
-              </button>
-            );
-          })}
-
-          {/* Country -> Flagship Local Languages Picker */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="Languages by Country"
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#d6a928]/40 bg-[#d6a928]/15 px-2 py-0.5 text-[11px] font-bold text-[#f5d061] whitespace-nowrap transition-colors hover:bg-[#d6a928]/25 cursor-pointer"
-              >
-                <MapPin className="h-3 w-3 text-[#d6a928]" />
-                <span>By Country</span>
-                <ChevronDown className="h-3 w-3" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-72 p-2">
-              <div className="border-b border-border px-2 pb-1.5">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#b88914]">
-                  🌍 Country → Flagship Local Languages
-                </p>
-                <input
-                  value={countryQuery}
-                  onChange={(e) => setCountryQuery(e.target.value)}
-                  placeholder="Search country or language..."
-                  aria-label="Search country languages"
-                  className="mt-1 h-7 w-full rounded border border-border bg-background px-2 text-xs outline-none placeholder:text-muted-foreground"
-                />
-              </div>
-              <div className="max-h-72 overflow-y-auto pt-1 space-y-1.5">
-                {filteredCountries.map((country) => (
-                  <div
-                    key={country.countryCode}
-                    className="rounded-lg border border-border/60 bg-secondary/30 p-2"
-                  >
-                    <p className="text-xs font-extrabold text-foreground">
-                      {country.flag} {country.countryName}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {country.languages.map((lang) => {
-                        const selected =
-                          activeCode === lang.code || i18n.language === lang.code;
-                        return (
-                          <button
-                            key={`${country.countryCode}-${lang.code}`}
-                            type="button"
-                            translate="no"
-                            onClick={() => {
-                              void switchAppLanguage(i18n, lang.code);
-                              toast.success(
-                                `${country.flag} Switched to ${lang.nativeName} (${lang.englishName}) for ${country.countryName}`,
-                              );
-                            }}
-                            className={cn(
-                              "notranslate rounded-md px-2 py-0.5 text-[11px] font-bold transition cursor-pointer",
-                              selected
-                                ? "bg-[#d6a928] text-slate-950"
-                                : "bg-background text-foreground border border-border hover:bg-secondary",
-                            )}
-                          >
-                            {lang.nativeName} ({lang.englishName})
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="More languages"
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer",
-                  activeExtra
-                    ? "bg-[#d6a928] text-slate-950 font-bold"
-                    : "text-slate-300 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <span translate="no" className="notranslate">
-                  {activeExtra ? activeExtra.label : "More"}
-                </span>
-                <ChevronDown className="h-3 w-3" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 p-2">
-              <div className="border-b border-border px-2 pb-1.5">
-                <input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search all 52 languages..."
-                  aria-label="Search languages"
-                  className="h-7 w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
-                />
-              </div>
-              <div className="max-h-56 overflow-y-auto pt-1">
-                {extraLanguages.map((l) => (
-                  <DropdownMenuItem
-                    key={l.code}
+        {tab === "quick" && (
+          <div className="mt-2.5 space-y-2.5">
+            <div className="grid grid-cols-2 gap-1.5">
+              {APP_CORE_LOCALES.map((locale) => {
+                const isActive = activeCode === locale.code;
+                return (
+                  <button
+                    key={locale.code}
+                    type="button"
                     translate="no"
-                    onClick={() => void switchAppLanguage(i18n, l.code)}
-                    className={
-                      l.code === activeCode
-                        ? "notranslate justify-between font-semibold text-primary"
-                        : "notranslate justify-between"
-                    }
-                    dir={RTL_LANGUAGES.includes(l.code) ? "rtl" : "ltr"}
+                    onClick={() => {
+                      void switchAppLanguage(i18n, locale.code);
+                      toast.success(`Language switched to ${locale.label}`);
+                    }}
+                    className={cn(
+                      "notranslate flex min-h-[36px] items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer",
+                      isActive
+                        ? "border-[#d6a928] bg-[#d6a928] text-slate-950"
+                        : "border-border bg-secondary/40 text-foreground hover:bg-secondary",
+                    )}
                   >
-                    <span translate="no" className="notranslate">{l.label}</span>
-                    {l.code === activeCode && <Check className="h-3.5 w-3.5" />}
-                  </DropdownMenuItem>
-                ))}
-                {extraLanguages.length === 0 && (
-                  <p className="px-2 py-3 text-xs text-muted-foreground">No matching language.</p>
-                )}
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-    </div>
+                    <span className="truncate">{locale.label}</span>
+                    {isActive && <Check className="h-3.5 w-3.5 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setTab("country")}
+              className="flex w-full min-h-[34px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#d6a928]/50 bg-[#d6a928]/10 px-2.5 py-1.5 text-xs font-bold text-[#9a720c] dark:text-[#f5d061] hover:bg-[#d6a928]/20 cursor-pointer"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Pick by Country Local Language →</span>
+            </button>
+          </div>
+        )}
+
+        {tab === "country" && (
+          <div className="mt-2.5 space-y-2">
+            <label className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5">
+              <Search className="h-3.5 w-3.5 text-muted-foreground" />
+              <input
+                value={countryQuery}
+                onChange={(e) => setCountryQuery(e.target.value)}
+                placeholder="Search country or local language..."
+                aria-label="Search country languages"
+                className="min-w-0 flex-1 bg-transparent text-sm sm:text-xs outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-0.5">
+              {filteredCountries.map((country) => (
+                <div
+                  key={country.countryCode}
+                  className="rounded-lg border border-border/70 bg-secondary/30 p-2"
+                >
+                  <p className="text-xs font-extrabold text-foreground">
+                    {country.flag} {country.countryName}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {country.languages.map((lang) => {
+                      const selected =
+                        activeCode === lang.code || i18n.language === lang.code;
+                      return (
+                        <button
+                          key={`${country.countryCode}-${lang.code}`}
+                          type="button"
+                          translate="no"
+                          onClick={() => {
+                            void switchAppLanguage(i18n, lang.code);
+                            toast.success(
+                              `${country.flag} Switched to ${lang.nativeName} (${lang.englishName}) for ${country.countryName}`,
+                            );
+                          }}
+                          className={cn(
+                            "notranslate rounded-md px-2 py-1 text-[11px] font-bold transition cursor-pointer",
+                            selected
+                              ? "bg-[#d6a928] text-slate-950"
+                              : "bg-background text-foreground border border-border hover:bg-secondary",
+                          )}
+                        >
+                          {lang.nativeName} ({lang.englishName})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "all" && (
+          <div className="mt-2.5 space-y-2">
+            <label className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5">
+              <Search className="h-3.5 w-3.5 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search all 52 languages..."
+                aria-label="Search languages"
+                className="min-w-0 flex-1 bg-transparent text-sm sm:text-xs outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <div className="max-h-60 overflow-y-auto pr-0.5">
+              {filteredLanguages.map((l) => (
+                <DropdownMenuItem
+                  key={l.code}
+                  translate="no"
+                  onClick={() => {
+                    void switchAppLanguage(i18n, l.code);
+                    toast.success(`Language switched to ${l.label}`);
+                  }}
+                  className={cn(
+                    "notranslate min-h-[36px] cursor-pointer justify-between rounded-lg",
+                    l.code === activeCode && "bg-secondary font-bold text-[#b88914] dark:text-[#f5d061]",
+                  )}
+                  dir={RTL_LANGUAGES.includes(l.code) ? "rtl" : "ltr"}
+                >
+                  <span translate="no" className="notranslate text-xs">
+                    {l.label}
+                    {FEATURED_CODES.has(l.code) ? " ★" : ""}
+                  </span>
+                  {l.code === activeCode && <Check className="h-3.5 w-3.5" />}
+                </DropdownMenuItem>
+              ))}
+              {filteredLanguages.length === 0 && (
+                <p className="px-2 py-3 text-xs text-muted-foreground">No matching language.</p>
+              )}
+            </div>
+          </div>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
+export function TopLanguageStrip() {
+  return <LanguageCornerDropdown />;
+}
+
 export function LanguageSwitcher() {
-  return <TopLanguageStrip />;
+  return <LanguageCornerDropdown />;
 }

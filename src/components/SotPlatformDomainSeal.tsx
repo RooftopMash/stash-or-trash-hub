@@ -79,13 +79,15 @@ function SecuredDomainLabel({
     <span
       translate="no"
       data-sot-branded-domain={domainInfo.displayDomain}
-      className="notranslate inline-flex items-center gap-2 font-mono text-[11px] font-bold text-white"
+      className="notranslate inline-flex max-w-full min-w-0 items-center gap-1.5 sm:gap-2 font-mono text-[11px] font-bold text-white overflow-hidden"
     >
-      <ExclusiveSotLetters dotSizeClass={dotSizeClass} textClass={textClass} />
-      <span className="text-slate-500" aria-hidden="true">
+      <span className="shrink-0">
+        <ExclusiveSotLetters dotSizeClass={dotSizeClass} textClass={textClass} />
+      </span>
+      <span className="shrink-0 text-slate-500" aria-hidden="true">
         ·
       </span>
-      <span className="truncate">{domainInfo.displayDomain}</span>
+      <span className="min-w-0 truncate">{domainInfo.displayDomain}</span>
     </span>
   );
 }
@@ -114,13 +116,13 @@ export function SotPlatformDomainSeal({
       <div
         data-sot-exclusive-domain-seal="true"
         className={cn(
-          "inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-950 px-3 py-1 text-xs text-white shadow-xs",
+          "inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-slate-800 bg-slate-950 px-3 py-1 text-xs text-white shadow-xs overflow-hidden",
           className,
         )}
       >
         <Lock className="h-3 w-3 shrink-0 text-[#4ade80]" aria-hidden="true" />
         <SecuredDomainLabel domainInfo={domainInfo} dotSizeClass="size-1.5" textClass="text-xs" />
-        <span className="hidden text-[10px] font-bold uppercase tracking-wider text-emerald-400 sm:inline">
+        <span className="hidden shrink-0 text-[10px] font-bold uppercase tracking-wider text-emerald-400 sm:inline">
           Official Site
         </span>
       </div>
@@ -132,17 +134,17 @@ export function SotPlatformDomainSeal({
       <div
         data-sot-exclusive-domain-seal="true"
         className={cn(
-          "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300/80 bg-slate-950 px-3 py-2 text-xs text-white shadow-xs",
+          "flex w-full max-w-full flex-wrap items-center justify-between gap-2 overflow-hidden rounded-xl border border-slate-300/80 bg-slate-950 px-2.5 py-2 text-xs text-white shadow-xs sm:px-3",
           className,
         )}
       >
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-0.5">
+        <div className="flex max-w-full min-w-0 items-center gap-2">
+          <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-lg border border-white/15 bg-white/5 px-2 py-0.5 sm:px-2.5">
             <Lock className="h-3 w-3 shrink-0 text-[#4ade80]" aria-hidden="true" />
             <SecuredDomainLabel domainInfo={domainInfo} dotSizeClass="size-1.5" textClass="text-xs" />
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           Official SOrT Only
         </span>
@@ -154,11 +156,11 @@ export function SotPlatformDomainSeal({
     <div
       data-sot-exclusive-domain-seal="true"
       className={cn(
-        "mx-auto flex max-w-2xl flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-950 px-5 py-3.5 text-center text-white shadow-sm sm:flex-row sm:gap-4",
+        "mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 px-3 py-3 text-center text-white shadow-sm sm:flex-row sm:gap-4 sm:px-5 sm:py-3.5",
         className,
       )}
     >
-      <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-1">
+      <div className="inline-flex max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-white/15 bg-white/5 px-3 py-1 sm:px-3.5">
         <Lock className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" aria-hidden="true" />
         <SecuredDomainLabel
           domainInfo={domainInfo}
@@ -167,7 +169,7 @@ export function SotPlatformDomainSeal({
         />
       </div>
 
-      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] sm:text-xs font-bold text-emerald-400">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
         Exclusive Official Platform Domain
       </span>

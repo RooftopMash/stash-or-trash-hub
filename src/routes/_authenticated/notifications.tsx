@@ -114,12 +114,12 @@ function NotificationsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
       <Header />
-      <main className="mx-auto max-w-3xl px-4 py-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold">
-            <Bell className="h-7 w-7" /> {t("social.notifications")}
+      <main className="mx-auto max-w-3xl px-3 py-5 sm:px-4 sm:py-8">
+        <div className="mb-5 flex items-center justify-between">
+          <h1 className="flex items-center gap-2 font-display text-2xl sm:text-3xl font-extrabold">
+            <Bell className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" /> {t("social.notifications")}
             {unreadCount ? (
               <Badge variant="destructive" className="ml-1">
                 {unreadCount}
@@ -128,13 +128,14 @@ function NotificationsPage() {
           </h1>
         </div>
 
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-5 flex overflow-x-auto no-scrollbar gap-2 pb-1">
           {filters.map((f) => (
             <Button
               key={f.key}
               variant={filter === f.key ? "default" : "outline"}
               size="sm"
               onClick={() => setFilter(f.key)}
+              className="min-h-[38px] shrink-0 whitespace-nowrap"
             >
               {f.label}
             </Button>

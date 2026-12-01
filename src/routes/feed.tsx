@@ -328,29 +328,29 @@ function Feed() {
       className={cn(
         "min-h-screen overflow-x-clip transition-colors duration-300",
         verdictFilter === "stash"
-          ? "bg-gradient-to-b from-[#fefce8] via-white to-[#fffbeb] text-slate-900"
+          ? "bg-gradient-to-b from-[#fefce8] via-white to-[#fffbeb] text-slate-900 dark:from-[#151206] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100"
           : verdictFilter === "trash"
-            ? "bg-gradient-to-b from-[#fff1f2] via-white to-[#fef2f2] text-slate-900"
-            : "bg-gradient-to-b from-slate-50 via-white to-amber-50/20 text-slate-900",
+            ? "bg-gradient-to-b from-[#fff1f2] via-white to-[#fef2f2] text-slate-900 dark:from-[#180a0d] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100"
+            : "bg-gradient-to-b from-slate-50 via-white to-amber-50/20 text-slate-900 dark:from-slate-950 dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100",
       )}
     >
       <Header onPosted={() => void refetch()} />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-3 py-5 sm:px-4 sm:py-8">
         {/* Dynamic Page Header & Banner Uniform to Logo Color Codes */}
         {verdictFilter === "stash" ? (
-          <div className="mb-6 rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-100/90 via-yellow-50/80 to-white p-6 shadow-sm">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="mb-4 sm:mb-6 rounded-2xl sm:rounded-3xl border-2 border-amber-300/80 dark:border-[#d6a928]/50 bg-gradient-to-r from-amber-100/90 via-yellow-50/80 to-white dark:from-[#1d1706] dark:via-slate-900 dark:to-slate-900/90 p-4 sm:p-6 shadow-sm">
+            <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d6a928] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-slate-950 shadow-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d6a928] px-3 py-1 text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-950 shadow-xs">
                     <Coins className="h-3.5 w-3.5" />
                     Stashes of the Day · Gold Standard Ratings
                   </span>
                 </div>
-                <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                   What's Getting Stashed — Loved &amp; Recommended Brands
                 </h1>
-                <p className="mt-1.5 max-w-3xl text-sm font-semibold leading-relaxed text-amber-950/80 sm:text-base">
+                <p className="mt-1.5 max-w-3xl text-xs sm:text-base font-semibold leading-relaxed text-amber-950/80 dark:text-amber-200/85">
                   Authentic positive community verdicts. Products, services, and local businesses
                   that consumers endorse and recommend.
                 </p>
@@ -358,19 +358,19 @@ function Feed() {
             </div>
           </div>
         ) : verdictFilter === "trash" ? (
-          <div className="mb-6 rounded-3xl border-2 border-red-300/80 bg-gradient-to-r from-rose-100/90 via-red-50/80 to-white p-6 shadow-sm">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="mb-4 sm:mb-6 rounded-2xl sm:rounded-3xl border-2 border-red-300/80 dark:border-red-500/40 bg-gradient-to-r from-rose-100/90 via-red-50/80 to-white dark:from-[#1f0a0f] dark:via-slate-900 dark:to-slate-900/90 p-4 sm:p-6 shadow-sm">
+            <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e34b4b] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e34b4b] px-3 py-1 text-[11px] sm:text-xs font-black uppercase tracking-wider text-white shadow-xs">
                     <Recycle className="h-3.5 w-3.5" />
                     Trashes of the Day · Public Callouts &amp; Boycotts
                   </span>
                 </div>
-                <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                   What's Getting Trashed — Consumer Gripes &amp; Demands for Better
                 </h1>
-                <p className="mt-1.5 max-w-3xl text-sm font-semibold leading-relaxed text-red-950/80 sm:text-base">
+                <p className="mt-1.5 max-w-3xl text-xs sm:text-base font-semibold leading-relaxed text-red-950/80 dark:text-rose-200/85">
                   Public brand accountability with real-world proof. Real experiences helping brands
                   rectify failures and consumers stay protected.
                 </p>
@@ -378,19 +378,19 @@ function Feed() {
             </div>
           </div>
         ) : (
-          <div className="mb-6 rounded-3xl border border-slate-200 bg-gradient-to-r from-amber-50/70 via-white to-red-50/50 p-6 shadow-sm">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="mb-4 sm:mb-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-amber-50/70 via-white to-red-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900/80 p-4 sm:p-6 shadow-sm">
+            <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">
-                    <Coins className="h-3.5 w-3.5 text-[#d6a928]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 dark:bg-[#d6a928] px-3 py-1 text-[11px] sm:text-xs font-black uppercase tracking-wider text-white dark:text-slate-950 shadow-xs">
+                    <Coins className="h-3.5 w-3.5 text-[#d6a928] dark:text-slate-950" />
                     The Brand Barometer · Community Pulse
                   </span>
                 </div>
-                <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                   Live Brand Barometer &amp; Public Verdicts
                 </h1>
-                <p className="mt-1.5 max-w-3xl text-sm font-semibold leading-relaxed text-slate-700 sm:text-base">
+                <p className="mt-1.5 max-w-3xl text-xs sm:text-base font-semibold leading-relaxed text-slate-700 dark:text-slate-300">
                   {t("feed.subtitle", {
                     defaultValue:
                       "The Brand Barometer. Post anything about a brand and let the community deliver its verdict in real time — the CX & PR signal that matters.",
@@ -401,8 +401,8 @@ function Feed() {
           </div>
         )}
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <div className="mb-4 sm:mb-6 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             {verdictFilter === "stash"
               ? "Showing Verified Stashes"
               : verdictFilter === "trash"
@@ -410,17 +410,17 @@ function Feed() {
                 : "Showing All Live Verdicts"}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap w-full lg:w-auto items-center gap-2">
             <Button
               size="sm"
               onClick={() => {
                 setFeedBroadcastPersona("brand_owner");
                 setFeedBroadcastOpen(true);
               }}
-              className="gap-1.5 bg-slate-950 text-[#d6a928] border border-[#d6a928]/60 hover:bg-slate-900 font-black shadow-sm"
+              className="min-h-[40px] w-full sm:w-auto justify-center gap-1.5 bg-slate-950 text-[#d6a928] border border-[#d6a928]/60 hover:bg-slate-900 font-black shadow-sm text-xs"
             >
-              <Rocket className="h-4 w-4 text-[#d6a928]" />
-              Brand Launch / Relaunch Live
+              <Rocket className="h-4 w-4 shrink-0 text-[#d6a928]" />
+              <span>Brand Launch / Relaunch Live</span>
             </Button>
             <Button
               size="sm"
@@ -428,34 +428,34 @@ function Feed() {
                 setFeedBroadcastPersona("consumer");
                 setFeedBroadcastOpen(true);
               }}
-              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 font-bold shadow-sm"
+              className="min-h-[40px] w-full sm:w-auto justify-center gap-1.5 bg-rose-600 text-white hover:bg-rose-700 font-bold shadow-sm text-xs"
             >
-              <Video className="h-4 w-4" />
-              <Radio className="h-3.5 w-3.5 animate-pulse" />
-              Consumer Situation Cam
+              <Video className="h-4 w-4 shrink-0" />
+              <Radio className="h-3.5 w-3.5 shrink-0 animate-pulse" />
+              <span>Consumer Situation Cam</span>
             </Button>
             <Button
               size="sm"
               variant="outline"
               asChild
-              className="gap-1.5 border-emerald-500/40 bg-emerald-500/10 font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400"
+              className="min-h-[40px] w-full sm:w-auto justify-center gap-1.5 border-emerald-500/40 bg-emerald-500/10 font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400 text-xs"
             >
               <Link to="/messages">
-                <Phone className="h-3.5 w-3.5" /> Call Users / Brands (Messages)
+                <Phone className="h-3.5 w-3.5 shrink-0" /> Call Users / Brands (Messages)
               </Link>
             </Button>
           </div>
         </div>
 
         {/* LIVE BRAND LAUNCHES, RELAUNCHES & CONSUMER BROADCAST STAGE IN FEED */}
-        <div className="mb-6">
+        <div className="mb-4 sm:mb-6">
           <LiveStageSection compact />
         </div>
 
         {/* PROMINENT REAL-TIME SEARCH BAR AT THE TOP OF THE FEED */}
         <section
           aria-label="Real-time brand and post search"
-          className="mb-6 rounded-2xl border-2 border-border bg-card p-4 shadow-sm transition-colors focus-within:border-foreground/50"
+          className="mb-5 sm:mb-6 rounded-2xl border-2 border-border bg-card p-3.5 sm:p-4 shadow-sm transition-colors focus-within:border-foreground/50"
         >
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
@@ -471,7 +471,7 @@ function Feed() {
                 aria-label={t("feed.searchPlaceholder", {
                   defaultValue: "Search posts or brands",
                 })}
-                className="h-12 w-full rounded-xl border border-border bg-background pr-24 pl-11 text-sm font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground"
+                className="h-11 sm:h-12 w-full rounded-xl border border-border bg-background pr-20 pl-11 text-base sm:text-sm font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground"
               />
               <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1.5">
                 {query ? (
@@ -493,12 +493,12 @@ function Feed() {
             </div>
 
             {/* Real-time Result Scope Tabs (All / Brands / Posts) */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => setResultScope("all")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition",
+                  "inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition",
                   resultScope === "all"
                     ? "bg-foreground text-background shadow-xs"
                     : "bg-secondary text-muted-foreground hover:text-foreground",
@@ -514,7 +514,7 @@ function Feed() {
                 type="button"
                 onClick={() => setResultScope("brands")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition",
+                  "inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition",
                   resultScope === "brands"
                     ? "bg-foreground text-background shadow-xs"
                     : "bg-secondary text-muted-foreground hover:text-foreground",
@@ -530,7 +530,7 @@ function Feed() {
                 type="button"
                 onClick={() => setResultScope("posts")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition",
+                  "inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition",
                   resultScope === "posts"
                     ? "bg-foreground text-background shadow-xs"
                     : "bg-secondary text-muted-foreground hover:text-foreground",
@@ -622,7 +622,7 @@ function Feed() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0">
             {/* Country, Category & Verdict Filter Controls */}
-            <section className="mb-5 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <section className="mb-5 rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-sm">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <LocationAwareFeed
                   selectedCountry={selectedCountry}
@@ -641,14 +641,14 @@ function Feed() {
                 </div>
               </div>
 
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+              <div className="mt-4 flex gap-2 overflow-x-auto no-scrollbar pr-3 pb-1">
                 {categories.map((category) => (
                   <button
                     key={category}
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     className={cn(
-                      "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                       selectedCategory === category
                         ? "bg-foreground text-background"
                         : "bg-secondary text-muted-foreground hover:text-foreground",
@@ -659,13 +659,13 @@ function Feed() {
                 ))}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 pt-3">
+                <div className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar pr-3 pb-1">
                   <button
                     type="button"
                     onClick={() => handleFilterChange("all")}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
+                      "flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
                       verdictFilter === "all"
                         ? "bg-foreground text-background shadow-xs"
                         : "bg-secondary text-muted-foreground hover:text-foreground",
@@ -678,10 +678,10 @@ function Feed() {
                     type="button"
                     onClick={() => handleFilterChange("stash")}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
+                      "flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
                       verdictFilter === "stash"
                         ? "bg-[#d6a928] text-slate-950 font-black shadow-xs ring-2 ring-[#d6a928]/40"
-                        : "bg-amber-100/60 text-amber-900 hover:bg-amber-100",
+                        : "bg-amber-100/60 text-amber-900 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60",
                     )}
                   >
                     <Coins className="h-3.5 w-3.5" />
@@ -692,10 +692,10 @@ function Feed() {
                     type="button"
                     onClick={() => handleFilterChange("trash")}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
+                      "flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all",
                       verdictFilter === "trash"
                         ? "bg-[#e34b4b] text-white font-black shadow-xs ring-2 ring-[#e34b4b]/40"
-                        : "bg-red-100/60 text-red-900 hover:bg-red-100",
+                        : "bg-red-100/60 text-red-900 hover:bg-red-100 dark:bg-red-950/60 dark:text-red-300 dark:hover:bg-red-900/60",
                     )}
                   >
                     <Recycle className="h-3.5 w-3.5" />

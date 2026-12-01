@@ -166,8 +166,8 @@ export function ItemCard({
         </Link>
       ) : null}
 
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-2.5 sm:gap-3">
           <div>
             {(item.brandName || item.category) && (
               <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -329,7 +329,7 @@ export function ItemCard({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
           <Button
             variant="stash"
             size="lg"
@@ -339,7 +339,7 @@ export function ItemCard({
               void vote("stash");
             }}
             className={cn(
-              "gap-2",
+              "min-h-[44px] gap-1.5 sm:gap-2 px-2.5 sm:px-6 text-xs sm:text-sm",
               item.myVerdict === "stash" && "verdict-picked",
               item.myVerdict === "trash" && "verdict-dimmed",
             )}
@@ -355,7 +355,7 @@ export function ItemCard({
               void vote("trash");
             }}
             className={cn(
-              "gap-2",
+              "min-h-[44px] gap-1.5 sm:gap-2 px-2.5 sm:px-6 text-xs sm:text-sm",
               item.myVerdict === "trash" && "verdict-picked",
               item.myVerdict === "stash" && "verdict-dimmed",
             )}

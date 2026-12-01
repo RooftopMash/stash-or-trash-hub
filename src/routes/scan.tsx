@@ -72,7 +72,7 @@ function ScanPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/30 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/30 text-slate-900 dark:from-[#081310] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100 flex flex-col">
       <SeoHelmet
         title="AI Product & Counterfeit Verifier — SOT Brand Barometer"
         description="Scan product packaging, barcodes, luxury logos, and care tags to verify genuine origin, detect counterfeits, and check brand trust ratings."
@@ -80,16 +80,17 @@ function ScanPage() {
       />
       <Header />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 py-5 sm:px-4 sm:py-8 space-y-5 sm:space-y-8">
         {/* Hero Section */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 shadow-xs">
-            <QrCode className="h-3.5 w-3.5 text-emerald-600" /> {t("scanner.badge", { defaultValue: "AI QR & Product Authenticity Scanner" })}
+        <div className="text-center space-y-2.5 sm:space-y-3">
+          <div className="inline-flex max-w-full items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-200 dark:border-emerald-500/30 shadow-xs">
+            <QrCode className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span className="truncate">{t("scanner.badge", { defaultValue: "AI QR & Product Authenticity Scanner" })}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-slate-950">
+          <h1 className="text-2xl sm:text-4xl font-extrabold font-display tracking-tight text-slate-950 dark:text-white">
             {t("scanner.title", { defaultValue: "Scan QR Codes & Barcodes to Identify Products & Brand Dossiers" })}
           </h1>
-          <p className="text-slate-600 font-medium text-sm sm:text-base max-w-2xl mx-auto">
+          <p className="text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-base max-w-2xl mx-auto">
             {t("scanner.subtitle", { defaultValue: "Scan any product QR code, GS1 Digital Link, barcode, or luxury hallmark. Instantly identify corporate ownership, verify authentic origins, and inspect complete brand dossiers." })}
           </p>
         </div>
@@ -102,7 +103,7 @@ function ScanPage() {
         />
 
         {/* Fashion & Industry Legitimacy Section */}
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-8 space-y-5 sm:space-y-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider">
               <ShoppingBag className="h-4 w-4" /> {t("scanner.fashionTitle", { defaultValue: "Fashion & Retail Anti-Counterfeit Verification" })}

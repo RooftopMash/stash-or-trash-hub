@@ -96,6 +96,7 @@ import {
   BrandB2BPricingAndCheckoutPanel,
   BrandInboundContactSettingsPanel,
 } from "@/components/BrandExecutiveSuitePanels";
+import { BrandStockPerformanceCard } from "@/components/BrandStockPerformanceCard";
 import {
   MessengerPrivateCallModal,
   type MessengerCallSession,
@@ -498,18 +499,18 @@ function DashboardPage() {
         "min-h-screen transition-colors duration-300",
         persona === "brand_owner"
           ? "bg-gradient-to-b from-slate-950 via-[#0a1128] to-slate-950 text-white"
-          : "bg-gradient-to-b from-amber-50/60 via-white to-slate-50 text-slate-900",
+          : "bg-gradient-to-b from-amber-50/60 via-white to-slate-50 text-slate-900 dark:from-[#120f07] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100",
       )}
     >
       <Header />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-8">
         {/* =====================================================================
             DEVELOPER-ONLY INSPECTION BAR (HIDDEN FROM ALL REGULAR USERS & BRANDS)
            ===================================================================== */}
         {isDeveloper && (
-          <section className="mb-6 rounded-2xl border border-dashed border-[#d6a928] bg-card p-3 shadow-xs">
+          <section className="mb-5 rounded-2xl border border-dashed border-[#d6a928] bg-card p-3 shadow-xs">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs">
+              <div className="text-xs min-w-0">
                 <span className="font-black uppercase tracking-wider text-[#b88914]">
                   🛠️ Developer-Only Inspection Toggle (Hidden from Users &amp; Brands):
                 </span>{" "}
@@ -517,32 +518,32 @@ function DashboardPage() {
                   Regular Personal Users and Brand Owners only ever see their own isolated account type and never see this toggle.
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 rounded-xl bg-secondary p-1 shrink-0">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl bg-secondary p-1 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setPersona("consumer")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
+                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
                     persona === "consumer"
                       ? "bg-[#d6a928] text-slate-950 shadow-xs"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <Coins className="h-3.5 w-3.5" />
-                  DEV Preview: Personal User
+                  DEV: Personal User
                 </button>
                 <button
                   type="button"
                   onClick={() => setPersona("brand_owner")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
+                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
                     persona === "brand_owner"
                       ? "bg-slate-950 text-[#f5d061] shadow-xs"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <Building2 className="h-3.5 w-3.5 text-[#d6a928]" />
-                  DEV Preview: Brand ({activeBrand.name})
+                  DEV: Brand ({activeBrand.name})
                 </button>
               </div>
             </div>
@@ -553,68 +554,68 @@ function DashboardPage() {
             MODE A: PERSONAL CONSUMER HUB (100% ISOLATED CONSUMER VIEW)
            ===================================================================== */}
         {persona === "consumer" ? (
-          <div className="space-y-6">
-            <section className="rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-100/90 via-yellow-50/80 to-white p-6 text-slate-950 shadow-sm sm:p-8">
+          <div className="space-y-5 sm:space-y-6">
+            <section className="rounded-2xl sm:rounded-3xl border-2 border-amber-300/80 dark:border-[#d6a928]/45 bg-gradient-to-r from-amber-100/90 via-yellow-50/80 to-white dark:from-[#1b1507] dark:via-slate-900 dark:to-slate-900/95 p-4 sm:p-8 text-slate-950 dark:text-slate-100 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d6a928] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-slate-950 shadow-xs">
-                    <Coins className="h-3.5 w-3.5" />
-                    Personal Member Rewards Hub · 100% Free Forever
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d6a928] px-3 py-1 text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-950 shadow-xs">
+                    <Coins className="h-3.5 w-3.5 shrink-0" />
+                    Personal Member Hub · 100% Free
                   </span>
-                  <h1 className="mt-3 font-display text-3xl font-black text-slate-950 sm:text-4xl">
+                  <h1 className="mt-3 font-display text-2xl font-black text-slate-950 dark:text-white sm:text-4xl">
                     {user?.displayName || user?.email?.split("@")[0] || "Personal Member"} — Member Hub
                   </h1>
-                  <p className="mt-1 max-w-2xl text-sm font-semibold text-slate-700">
+                  <p className="mt-1 max-w-2xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                     Track your personal Stash/Trash verdicts, connect with mutual Friends, and claim verified launch vouchers — completely distinct from any corporate brand portal.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                   <Button
                     onClick={() => navigate({ to: "/profile" })}
-                    className="gap-1.5 bg-slate-950 font-black text-[#f5d061] hover:bg-slate-900"
+                    className="min-h-[42px] gap-1.5 bg-slate-950 font-black text-[#f5d061] hover:bg-slate-900"
                   >
                     <Users className="h-4 w-4" /> Open Full Profile &amp; Friends
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => navigate({ to: "/scan" })}
-                    className="gap-1.5 border-emerald-500/40 bg-emerald-50 text-emerald-800 font-bold hover:bg-emerald-100"
+                    className="min-h-[42px] gap-1.5 border-emerald-500/40 bg-emerald-50 text-emerald-800 font-bold hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
                   >
-                    <ScanBarcode className="h-4 w-4 text-emerald-600" /> Scan Product Barcode
+                    <ScanBarcode className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Scan Product Barcode
                   </Button>
                 </div>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-xs">
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                <div className="rounded-2xl border border-amber-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 p-4 shadow-xs">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#f5d061]">
                     My Personal Votes
                   </p>
-                  <p className="mt-1 font-display text-2xl font-black text-slate-950 tabular-nums">
+                  <p className="mt-1 font-display text-2xl font-black text-slate-950 dark:text-white tabular-nums">
                     {(consumerStats?.stashVotes ?? 0) + (consumerStats?.trashVotes ?? 0)} Verdicts
                   </p>
                 </div>
-                <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-xs">
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                <div className="rounded-2xl border border-amber-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 p-4 shadow-xs">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#f5d061]">
                     Mutual Friends
                   </p>
-                  <p className="mt-1 font-display text-2xl font-black text-[#b88c1b] tabular-nums">
+                  <p className="mt-1 font-display text-2xl font-black text-[#b88c1b] dark:text-[#f5d061] tabular-nums">
                     {consumerFriends.filter((f) => f.status === "accepted").length} Connected
                   </p>
                 </div>
-                <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-xs">
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                <div className="rounded-2xl border border-amber-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 p-4 shadow-xs">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#f5d061]">
                     Pending Friend Requests
                   </p>
-                  <p className="mt-1 font-display text-2xl font-black text-slate-950 tabular-nums">
+                  <p className="mt-1 font-display text-2xl font-black text-slate-950 dark:text-white tabular-nums">
                     {consumerFriends.filter((f) => f.status === "pending").length} Pending
                   </p>
                 </div>
-                <div className="rounded-2xl border border-amber-200 bg-white p-4 shadow-xs">
-                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                <div className="rounded-2xl border border-amber-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 p-4 shadow-xs">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
                     Claimed Launch Vouchers
                   </p>
-                  <p className="mt-1 font-display text-2xl font-black text-emerald-600 tabular-nums">
+                  <p className="mt-1 font-display text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {claimedPerks.length} Active Perks
                   </p>
                 </div>
@@ -711,21 +712,21 @@ function DashboardPage() {
              ===================================================================== */
           <>
             {/* Top Executive Header — Exclusively for the Registered Brand + Active Payment Tier */}
-            <div className="rounded-3xl border-2 border-[#d6a928] bg-slate-950 p-6 text-white shadow-lg sm:p-8">
+            <div className="rounded-2xl sm:rounded-3xl border-2 border-[#d6a928] bg-slate-950 p-4 text-white shadow-lg sm:p-8">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d6a928]/50 bg-[#d6a928]/15 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-[#f5d061]">
-                      <Building2 className="h-3.5 w-3.5 text-[#d6a928]" />
-                      Official Registered Brand Suite · Single-Brand Dedicated View
+                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-[#d6a928]/50 bg-[#d6a928]/15 px-2.5 py-1 text-[10px] sm:text-xs font-black uppercase tracking-[0.12em] text-[#f5d061]">
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
+                      <span className="truncate">Official Brand Suite · Dedicated View</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/20 px-2.5 py-1 text-xs font-black text-emerald-300">
-                      <CreditCard className="h-3.5 w-3.5" />
+                      <CreditCard className="h-3.5 w-3.5 shrink-0" />
                       Active Tier: {activePlan.name} (
                       {formatRegionalCurrency(activePlan.priceUsdMonthly, regionCode, false)}/mo)
                     </span>
-                    <label className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200">
-                      <Globe className="h-3.5 w-3.5 text-[#d6a928]" />
+                    <label className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200">
+                      <Globe className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
                       <select
                         aria-label="Active Global Market & Currency"
                         value={regionCode}
@@ -734,7 +735,7 @@ function DashboardPage() {
                           setRegionCode(next);
                           setActiveRegionPreference(next);
                         }}
-                        className="bg-transparent text-xs font-bold text-white outline-none cursor-pointer"
+                        className="min-w-0 max-w-full bg-transparent text-xs font-bold text-white outline-none cursor-pointer"
                       >
                         {Object.values(GLOBAL_REGIONS).map((reg) => (
                           <option key={reg.code} value={reg.code} className="bg-slate-950 text-white">
@@ -745,51 +746,51 @@ function DashboardPage() {
                     </label>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-4xl">
+                  <div className="mt-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-4xl">
                       {activeBrand.name} — Brand Command Center
                     </h1>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => setEditingBrand((v) => !v)}
-                      className="h-8 gap-1.5 border-slate-700 bg-slate-900 text-xs font-bold text-[#f5d061] hover:bg-slate-800"
+                      className="min-h-[36px] gap-1.5 border-slate-700 bg-slate-900 text-xs font-bold text-[#f5d061] hover:bg-slate-800"
                     >
-                      <Pencil className="h-3 w-3" /> Change / Edit My Registered Brand
+                      <Pencil className="h-3 w-3" /> Edit Registered Brand
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => setClaimModalOpen(true)}
                       className={cn(
-                        "h-8 gap-1.5 text-xs font-bold",
+                        "min-h-[36px] gap-1.5 text-xs font-bold",
                         deskAccess.allowed
                           ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/60"
                           : "border-rose-500/60 bg-rose-950/70 text-rose-200 hover:bg-rose-900/70",
                       )}
                     >
-                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                       {deskAccess.allowed
                         ? `Corporate Gate Verified (${deskAccess.emailHost || "Sandbox"})`
                         : "Verify Corporate Domain / DNS TXT"}
                     </Button>
                   </div>
 
-                  <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
+                  <p className="mt-1.5 max-w-2xl text-xs sm:text-sm text-slate-300">
                     All analytics, barcode scans, branch telemetry, client calls, and CX turnarounds on this dashboard belong <strong>100% exclusively to {activeBrand.name}</strong> — governed by your active <strong>{activePlan.name}</strong> subscription tier.
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
                   <Button
                     disabled={!deskAccess.allowed}
                     onClick={() => {
                       setStudioCategory("product_launch");
                       setStudioModalOpen(true);
                     }}
-                    className="gap-1.5 border-2 border-[#d6a928] bg-[#d6a928] font-black text-slate-950 hover:bg-[#e3b634]"
+                    className="min-h-[42px] gap-1.5 border-2 border-[#d6a928] bg-[#d6a928] font-black text-slate-950 hover:bg-[#e3b634]"
                   >
-                    <Rocket className="h-4 w-4" /> Launch / Relaunch {activeBrand.name} Live
+                    <Rocket className="h-4 w-4 shrink-0" /> Launch / Relaunch {activeBrand.name} Live
                   </Button>
                   <Button
                     variant="outline"
@@ -801,9 +802,9 @@ function DashboardPage() {
                         document.getElementById("b2b-pricing-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
                       }, 150);
                     }}
-                    className="gap-1.5 border-[#d6a928]/60 bg-slate-900 font-bold text-[#f5d061] hover:bg-slate-800"
+                    className="min-h-[42px] gap-1.5 border-[#d6a928]/60 bg-slate-900 font-bold text-[#f5d061] hover:bg-slate-800"
                   >
-                    <CreditCard className="h-4 w-4 text-[#d6a928]" /> Manage Tier / Billing
+                    <CreditCard className="h-4 w-4 text-[#d6a928] shrink-0" /> Manage Tier / Billing
                   </Button>
                 </div>
               </div>
@@ -938,8 +939,8 @@ function DashboardPage() {
               )}
 
               {/* Active Payment Tier & Entitlements Bar */}
-              <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 lg:flex-row lg:items-center lg:justify-between">
-                <div>
+              <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="min-w-0">
                   <span className="text-[11px] font-black uppercase tracking-wider text-[#f5d061]">
                     💳 Active Payment Level &amp; Data Entitlements for {activeBrand.name}
                   </span>
@@ -948,7 +949,7 @@ function DashboardPage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 md:flex-wrap pb-0.5 md:pb-0">
                   {B2B_BRAND_PLANS.map((plan) => {
                     const isCurrent = subState.activePlanId === plan.id;
                     return (
@@ -957,7 +958,7 @@ function DashboardPage() {
                         type="button"
                         onClick={() => handleSwitchTier(plan.id)}
                         className={cn(
-                          "rounded-xl border px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
+                          "min-h-[38px] shrink-0 rounded-xl border px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
                           isCurrent
                             ? "border-[#d6a928] bg-[#d6a928] text-slate-950 shadow-xs"
                             : "border-slate-700 bg-slate-950 text-slate-300 hover:border-[#d6a928]/50 hover:text-white",
@@ -985,7 +986,7 @@ function DashboardPage() {
             </div>
 
             {/* EXECUTIVE WORKSPACE NAVIGATION BAR */}
-            <div className="mt-5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-xs">
+            <div className="mt-5 flex overflow-x-auto no-scrollbar items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-xs md:flex-wrap">
               {(
                 [
                   ["command", `📊 ${activeBrand.name} Intelligence & Barometer`],
@@ -1009,7 +1010,7 @@ function DashboardPage() {
                   type="button"
                   onClick={() => setActiveTab(tabKey as DashboardTab)}
                   className={cn(
-                    "rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer whitespace-nowrap",
+                    "min-h-[40px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer whitespace-nowrap",
                     activeTab === tabKey
                       ? "bg-slate-950 text-[#f5d061] shadow-xs"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -1045,6 +1046,15 @@ function DashboardPage() {
                     setStudioCategory(cat);
                     setStudioModalOpen(true);
                   }}
+                  onUpgradeTier={() => setActiveTab("b2b_pricing")}
+                />
+
+                {/* Exchange-Listed Equity Telemetry & Tier-Gated Market Performance */}
+                <BrandStockPerformanceCard
+                  brandName={activeBrand.name}
+                  brandSlug={activeBrand.slug}
+                  sotTrustScore={Number(activeBrand.trust_score) || 75}
+                  activePlanId={subState.activePlanId}
                   onUpgradeTier={() => setActiveTab("b2b_pricing")}
                 />
 
@@ -1118,7 +1128,7 @@ function DashboardPage() {
                ===================================================================== */}
             {activeTab === "launch_studio" && (
               <div className="mt-6 space-y-6">
-                <section className="rounded-3xl border-2 border-[#d6a928] bg-card p-6 shadow-sm">
+                <section className="rounded-2xl sm:rounded-3xl border-2 border-[#d6a928] bg-card p-4 sm:p-6 shadow-sm">
                   <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -1453,34 +1463,34 @@ function DashboardPage() {
                 TAB 6: ADMIN-ONLY GLOBAL BRAND SOURCING MASTER SUITE
                ===================================================================== */}
             {activeTab === "admin_sourcing" && hasAdminView && (
-              <section className="mt-6 space-y-6 rounded-3xl border-2 border-[#d6a928]/50 bg-card p-6 shadow-md sm:p-8">
+              <section className="mt-6 space-y-6 rounded-2xl sm:rounded-3xl border-2 border-[#d6a928]/50 bg-card p-4 shadow-md sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                  <div>
+                  <div className="min-w-0">
                     <div className="inline-flex items-center gap-1.5 rounded-md bg-slate-950 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#d6a928]">
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Platform Admin Only · Global Directory Sourcing</span>
                     </div>
-                    <h2 className="mt-2 font-display text-2xl font-black">
+                    <h2 className="mt-2 font-display text-xl sm:text-2xl font-black">
                       Global Country Brand Sourcing (Wikidata + Country Atlas)
                     </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
                       Admin tool to populate the public <code>/brands</code> directory. Individual Brand Owners never see other brands on their dashboard.
                     </p>
                   </div>
-                  <Button asChild variant="outline" size="sm" className="gap-1.5">
+                  <Button asChild variant="outline" size="sm" className="gap-1.5 min-h-[38px]">
                     <Link to="/brands">
                       <Globe className="h-4 w-4 text-[#d6a928]" /> Browse Public Directory
                     </Link>
                   </Button>
                 </div>
 
-                <div className="grid gap-3 rounded-2xl border border-border bg-background/60 p-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-3 rounded-2xl border border-border bg-background/60 p-3 sm:p-4 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="flex flex-col text-xs font-semibold">
                     <span className="mb-1 text-muted-foreground">Select Country (240+ Supported)</span>
                     <select
                       value={importCountry}
                       onChange={(e) => setImportCountry(e.target.value)}
-                      className="h-10 rounded-lg border border-border bg-background px-2.5 text-sm font-medium"
+                      className="h-11 sm:h-10 rounded-lg border border-border bg-background px-2.5 text-base sm:text-sm font-medium"
                     >
                       <optgroup label="Featured Markets">
                         {SUPPORTED_IMPORT_COUNTRIES.map(([c, l]) => (
@@ -1509,6 +1519,7 @@ function DashboardPage() {
                       value={importKeyword}
                       onChange={(e) => setImportKeyword(e.target.value)}
                       placeholder="e.g. bank, telecom, airline, retail..."
+                      className="h-11 sm:h-10 text-base sm:text-sm"
                     />
                   </label>
 
@@ -1520,6 +1531,7 @@ function DashboardPage() {
                       max={200}
                       value={importLimit}
                       onChange={(e) => setImportLimit(Number(e.target.value))}
+                      className="h-11 sm:h-10 text-base sm:text-sm"
                     />
                   </label>
 
@@ -1840,7 +1852,7 @@ function BrandRow({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border-2 border-[#d6a928]/40 bg-card p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl sm:rounded-3xl border-2 border-[#d6a928]/40 bg-card p-4 shadow-sm sm:p-8">
         <div className="flex flex-col gap-6">
           {/* Top Brand Identity & Action Bar */}
           <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
@@ -2014,7 +2026,7 @@ function BrandRow({
       </div>
 
       {/* TIER 2+ EXCLUSIVE: REGIONAL BRANCH & STORE PERFORMANCE FOR THIS BRAND */}
-      <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+      <section className="rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">

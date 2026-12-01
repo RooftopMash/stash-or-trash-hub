@@ -147,6 +147,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     displayName?: string;
   }): AuthUser => {
     const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail === "borulelo@gmail.com") {
+      throw new Error("Privileged accounts require verified Firebase authentication.");
+    }
     const safeSlug = cleanEmail.replace(/[^a-z0-9]/g, "_").slice(0, 48) || "member";
     const resolvedName =
       displayName?.trim() || cleanEmail.split("@")[0] || "Verified SOT Member";

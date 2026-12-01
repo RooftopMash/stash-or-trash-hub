@@ -96,7 +96,10 @@ function AuthPage() {
   const [activeTab, setActiveTab] = useState<"signin" | "signup">("signin");
   const [showDomainGuide, setShowDomainGuide] = useState(false);
 
-  const currentHostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const [currentHostname, setCurrentHostname] = useState("");
+  useEffect(() => {
+    setCurrentHostname(window.location.hostname);
+  }, []);
   const isPreviewDomain =
     currentHostname.includes(".run.app") ||
     currentHostname.includes("localhost") ||
@@ -205,28 +208,22 @@ function AuthPage() {
     }
   };
 
-  const handleInstantSignIn = (role: "personal" | "developer") => {
+  const handleInstantSignIn = () => {
     setBusy(true);
     try {
-      if (role === "developer") {
-        setAccountDoor("consumer");
-        signInWithLocalFallback({
-          email: "Borulelo@gmail.com",
-          displayName: "Borulelo (Developer Admin)",
-        });
-        toast.success("Signed in as Borulelo@gmail.com with Developer Admin privileges!");
-        finalizePortalRouting("Borulelo@gmail.com");
-      } else {
-        setAccountDoor("consumer");
-        const cleanEmail = email.trim() || "member@stashortrash.app";
-        const cleanName = displayName.trim() || "Verified Voter";
-        signInWithLocalFallback({
-          email: cleanEmail,
-          displayName: cleanName,
-        });
-        toast.success(`Signed in as ${cleanName}!`);
-        finalizePortalRouting(cleanEmail);
-      }
+      setAccountDoor("consumer");
+      const rawEmail = email.trim().toLowerCase();
+      const cleanEmail =
+        rawEmail && rawEmail !== "borulelo@gmail.com" ? rawEmail : "member@stashortrash.app";
+      const cleanName = displayName.trim() || "Verified Voter";
+      signInWithLocalFallback({
+        email: cleanEmail,
+        displayName: cleanName,
+      });
+      toast.success(`Signed in as ${cleanName}!`);
+      finalizePortalRouting(cleanEmail);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not sign in.");
     } finally {
       setBusy(false);
     }
@@ -493,14 +490,14 @@ function AuthPage() {
   return (
     <div
       className={cn(
-        "flex min-h-screen items-center justify-center px-4 py-8 transition-colors duration-300",
+        "flex min-h-screen items-center justify-center px-3 py-6 sm:px-4 sm:py-8 transition-colors duration-300",
         accountDoor === "brand_owner"
           ? "bg-gradient-to-b from-slate-950 via-[#0a1128] to-slate-950 text-white"
-          : "bg-gradient-to-b from-amber-50/60 via-white to-slate-50 text-slate-900",
+          : "bg-gradient-to-b from-amber-50/60 via-white to-slate-50 text-slate-900 dark:from-slate-950 dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100",
       )}
     >
-      <div className="w-full max-w-lg">
-        <Link to="/" className="mb-5 flex items-center justify-center gap-2">
+      <div className="w-full max-w-lg min-w-0">
+        <Link to="/" className="mb-4 sm:mb-5 flex items-center justify-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Recycle className="h-5 w-5" />
           </span>
@@ -511,28 +508,28 @@ function AuthPage() {
         </Link>
 
         {/* SEPARATE LOGIN DOORS: PERSONAL MEMBER vs OFFICIAL BRAND ACCOUNT */}
-        <div className="mb-4 grid grid-cols-2 gap-2 rounded-2xl border-2 border-[#d6a928]/60 bg-card p-1.5 shadow-xs">
+        <div className="mb-4 grid grid-cols-2 gap-1.5 sm:gap-2 rounded-2xl border-2 border-[#d6a928]/60 bg-card p-1.5 shadow-xs">
           <button
             type="button"
             onClick={() => setAccountDoor("consumer")}
             className={cn(
-              "flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition cursor-pointer",
+              "flex min-h-[54px] flex-col items-start rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-left transition cursor-pointer",
               accountDoor === "consumer"
                 ? "bg-[#d6a928] text-slate-950 shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span className="flex items-center gap-1.5 text-xs font-black">
-              <Coins className="h-3.5 w-3.5" />
-              👤 Personal Member Login
+            <span className="flex items-center gap-1 text-[11px] sm:text-xs font-black leading-tight">
+              <Coins className="h-3.5 w-3.5 shrink-0" />
+              <span>Personal Login</span>
             </span>
             <span
               className={cn(
-                "mt-0.5 text-[10px] font-semibold",
+                "mt-0.5 text-[10px] font-semibold leading-tight",
                 accountDoor === "consumer" ? "text-slate-900" : "text-muted-foreground",
               )}
             >
-              100% Free Forever · Personal Identity
+              100% Free Forever
             </span>
           </button>
 
@@ -540,30 +537,30 @@ function AuthPage() {
             type="button"
             onClick={() => setAccountDoor("brand_owner")}
             className={cn(
-              "flex flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition cursor-pointer",
+              "flex min-h-[54px] flex-col items-start rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-left transition cursor-pointer",
               accountDoor === "brand_owner"
                 ? "bg-slate-950 text-[#f5d061] shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span className="flex items-center gap-1.5 text-xs font-black">
-              <Building2 className="h-3.5 w-3.5" />
-              🏛️ Official Brand Account
+            <span className="flex items-center gap-1 text-[11px] sm:text-xs font-black leading-tight">
+              <Building2 className="h-3.5 w-3.5 shrink-0" />
+              <span>Official Brand</span>
             </span>
             <span
               className={cn(
-                "mt-0.5 text-[10px] font-semibold",
+                "mt-0.5 text-[10px] font-semibold leading-tight",
                 accountDoor === "brand_owner" ? "text-slate-300" : "text-muted-foreground",
               )}
             >
-              Corporate Asset · Shared Desk Login
+              Corporate Desk Login
             </span>
           </button>
         </div>
 
         <div
           className={cn(
-            "rounded-2xl border p-6 shadow-sm",
+            "rounded-2xl border p-4 sm:p-6 shadow-sm",
             accountDoor === "brand_owner"
               ? "border-2 border-[#d6a928] bg-card"
               : "border-border bg-card",
@@ -653,39 +650,28 @@ function AuthPage() {
             </div>
           )}
 
-          {/* 1-Click Instant Sign In Shortcuts */}
-          <div className="mb-4 rounded-xl border border-border bg-secondary/30 p-2.5">
-            <div className="flex items-center justify-between pb-1.5">
-              <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
-                <KeyRound className="h-3.5 w-3.5 text-[#d6a928]" />
-                1-Click Instant Sign In (Bypasses Domain Limits)
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
+          {/* 1-Click Personal Guest Sign In (strictly Personal Consumer scope, zero admin/dev privilege) */}
+          {accountDoor === "consumer" && (
+            <div className="mb-4 rounded-xl border border-border bg-secondary/30 p-2.5">
+              <div className="flex items-center justify-between gap-2 pb-1.5">
+                <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
+                  <KeyRound className="h-3.5 w-3.5 text-[#d6a928]" />
+                  Quick Preview Sign-In (Personal Voter Only)
+                </span>
+              </div>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => handleInstantSignIn("personal")}
+                onClick={handleInstantSignIn}
                 disabled={busy}
-                className="h-8 text-[11px] font-bold border-border/80 hover:bg-secondary/80 justify-center"
+                className="min-h-[40px] w-full px-3 text-xs font-bold border-border/80 hover:bg-secondary/80 justify-center"
               >
-                <Coins className="h-3.5 w-3.5 text-emerald-600 mr-1" />
-                Personal Member
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleInstantSignIn("developer")}
-                disabled={busy}
-                className="h-8 text-[11px] font-bold border-[#d6a928]/50 bg-[#d6a928]/10 text-[#d6a928] hover:bg-[#d6a928]/20 justify-center"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 mr-1" />
-                Dev (Borulelo)
+                <Coins className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 mr-1.5 shrink-0" />
+                <span>Continue as Personal Member (Free Forever)</span>
               </Button>
             </div>
-          </div>
+          )}
 
           {/* Registered Brand Identity + Mandatory Corporate Domain + Active Desk Operator Box */}
           {accountDoor === "brand_owner" && (
@@ -718,13 +704,13 @@ function AuthPage() {
                     value={registeredBrandName}
                     onChange={(e) => setRegisteredBrandName(e.target.value)}
                     placeholder="Your Registered Brand (e.g. Nando's SA)"
-                    className="h-8 border-slate-700 bg-slate-900 text-xs font-bold text-white"
+                    className="h-10 sm:h-9 border-slate-700 bg-slate-900 text-base sm:text-xs font-bold text-white"
                   />
                   <select
                     value={selectedBrandTier}
                     onChange={(e) => setSelectedBrandTier(e.target.value as BrandPlanTierId)}
                     aria-label="Registered Brand Subscription Tier"
-                    className="h-8 rounded-md border border-slate-700 bg-slate-900 px-2 text-xs font-bold text-[#f5d061] outline-none"
+                    className="h-10 sm:h-9 w-full rounded-md border border-slate-700 bg-slate-900 px-2 text-base sm:text-xs font-bold text-[#f5d061] outline-none"
                   >
                     <option value="free_public_voice">Tier 0: Free Public Voice (R0 / 100% Free Forever)</option>
                     <option value="pulse_starter">Tier 1: Pulse Starter (R1,450/mo)</option>
@@ -746,7 +732,7 @@ function AuthPage() {
                     value={brandWebsite}
                     onChange={(e) => setBrandWebsite(e.target.value)}
                     placeholder="e.g. nike.com or toyota.co.za"
-                    className="h-8 border-slate-700 bg-slate-900 text-xs text-white"
+                    className="h-10 sm:h-9 border-slate-700 bg-slate-900 text-base sm:text-xs text-white"
                   />
                 </div>
               </div>
@@ -761,13 +747,13 @@ function AuthPage() {
                     value={operatorName}
                     onChange={(e) => setOperatorName(e.target.value)}
                     placeholder="On-Duty Operator (e.g. Sipho D.)"
-                    className="h-8 border-slate-700 bg-slate-900 text-xs text-white"
+                    className="h-10 sm:h-9 border-slate-700 bg-slate-900 text-base sm:text-xs text-white"
                   />
                   <Input
                     value={operatorRole}
                     onChange={(e) => setOperatorRole(e.target.value)}
                     placeholder="Desk Role (e.g. Night Shift CX)"
-                    className="h-8 border-slate-700 bg-slate-900 text-xs text-white"
+                    className="h-10 sm:h-9 border-slate-700 bg-slate-900 text-base sm:text-xs text-white"
                   />
                 </div>
               </div>
@@ -835,10 +821,10 @@ function AuthPage() {
             </div>
 
             {/* Facebook, X & LinkedIn Row */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <Button
                 variant="outline"
-                className="h-10 justify-center gap-1.5 text-xs font-medium border-border/80 hover:bg-secondary/60"
+                className="h-11 sm:h-10 px-1.5 sm:px-3 justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium border-border/80 hover:bg-secondary/60"
                 disabled={busy}
                 onClick={() => runOAuth("facebook")}
                 title="Continue with Facebook"
@@ -846,12 +832,12 @@ function AuthPage() {
                 <svg className="h-4 w-4 shrink-0 fill-[#1877F2]" viewBox="0 0 24 24">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>
-                <span>Facebook</span>
+                <span className="truncate">Facebook</span>
               </Button>
 
               <Button
                 variant="outline"
-                className="h-10 justify-center gap-1.5 text-xs font-medium border-border/80 hover:bg-secondary/60"
+                className="h-11 sm:h-10 px-1.5 sm:px-3 justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium border-border/80 hover:bg-secondary/60"
                 disabled={busy}
                 onClick={() => runOAuth("twitter")}
                 title="Continue with X (Twitter)"
@@ -859,12 +845,13 @@ function AuthPage() {
                 <svg className="h-3.5 w-3.5 shrink-0 fill-current" viewBox="0 0 24 24">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
-                <span>X (Twitter)</span>
+                <span className="sm:hidden">X</span>
+                <span className="hidden sm:inline">X (Twitter)</span>
               </Button>
 
               <Button
                 variant="outline"
-                className="h-10 justify-center gap-1.5 text-xs font-medium border-border/80 hover:bg-secondary/60"
+                className="h-11 sm:h-10 px-1.5 sm:px-3 justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium border-border/80 hover:bg-secondary/60"
                 disabled={busy}
                 onClick={() => runOAuth("linkedin")}
                 title="Continue with LinkedIn"
@@ -872,7 +859,7 @@ function AuthPage() {
                 <svg className="h-4 w-4 shrink-0 fill-[#0A66C2]" viewBox="0 0 24 24">
                   <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                 </svg>
-                <span>LinkedIn</span>
+                <span className="truncate">LinkedIn</span>
               </Button>
             </div>
           </div>
@@ -898,9 +885,9 @@ function AuthPage() {
           )}
 
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "signin" | "signup")}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">{t("auth.signIn") || "Sign in"}</TabsTrigger>
-              <TabsTrigger value="signup">{t("auth.signUp") || "Sign up"}</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 h-10">
+              <TabsTrigger value="signin" className="min-h-[34px]">{t("auth.signIn") || "Sign in"}</TabsTrigger>
+              <TabsTrigger value="signup" className="min-h-[34px]">{t("auth.signUp") || "Sign up"}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signin" className="mt-4">
@@ -935,7 +922,7 @@ function AuthPage() {
                 <Button
                   type="submit"
                   className={cn(
-                    "w-full font-bold",
+                    "h-11 w-full font-bold",
                     accountDoor === "brand_owner" &&
                       "bg-slate-950 text-[#f5d061] hover:bg-slate-900",
                   )}
@@ -1016,7 +1003,7 @@ function AuthPage() {
                 <Button
                   type="submit"
                   className={cn(
-                    "w-full font-bold",
+                    "h-11 w-full font-bold",
                     accountDoor === "brand_owner" &&
                       "bg-slate-950 text-[#f5d061] hover:bg-slate-900",
                   )}
@@ -1095,6 +1082,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required={required}
+        className="h-11 sm:h-10 text-base sm:text-sm"
       />
     </div>
   );

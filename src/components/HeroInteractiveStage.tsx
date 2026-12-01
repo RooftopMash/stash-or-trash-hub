@@ -256,59 +256,59 @@ export function HeroInteractiveStage({
   return (
     <div
       data-testid="sot-verdict-stage"
-      className="mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+      className="mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm"
     >
       {/* Unified Barometer Scale Bridge directly linking Coin (Stash) and Bin (Trash) */}
-      <div className="border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-6">
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold sm:text-xs">
-          <div className="flex items-center gap-2 text-amber-900">
+          <div className="flex items-center gap-2 text-amber-900 dark:text-[#f5d061]">
             <Coins className="h-3.5 w-3.5 text-[#d6a928]" aria-hidden="true" />
             <span className="tabular-nums">
               {stashPct}% {t("vote.stash", { defaultValue: "Stash" })}
             </span>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
               ·
             </span>
-            <span className="font-medium text-slate-600 hidden sm:inline">
+            <span className="font-medium text-slate-600 dark:text-slate-300 hidden sm:inline">
               {t("hero.stashScaleLabel", { defaultValue: "Keep what serves you" })}
             </span>
           </div>
 
-          <span className="text-[11px] font-semibold text-slate-600 tabular-nums hidden md:inline">
+          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 tabular-nums hidden md:inline">
             {totalVotes.toLocaleString()}{" "}
             {t("hero.realPeopleVerdicts", { defaultValue: "Community Verdicts" })}
           </span>
 
-          <div className="flex items-center gap-2 text-slate-900">
-            <span className="font-medium text-slate-600 hidden sm:inline">
+          <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
+            <span className="font-medium text-slate-600 dark:text-slate-300 hidden sm:inline">
               {t("hero.trashScaleLabel", { defaultValue: "Challenge what fails" })}
             </span>
-            <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-600 hidden sm:inline">
               ·
             </span>
             <span className="tabular-nums">
               {trashPct}% {t("vote.trash", { defaultValue: "Trash" })}
             </span>
-            <Recycle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+            <Recycle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
           </div>
         </div>
 
-        <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div
             className="bg-gradient-to-r from-[#f5d061] to-[#d6a928] transition-all duration-700"
             style={{ width: `${stashPct}%` }}
           />
           <div
-            className="bg-gradient-to-r from-slate-700 to-slate-950 transition-all duration-700"
+            className="bg-gradient-to-r from-slate-700 to-slate-950 dark:from-rose-600 dark:to-rose-700 transition-all duration-700"
             style={{ width: `${trashPct}%` }}
           />
         </div>
       </div>
 
       {/* Symmetrical Split Stage: Grounded Horizon Pedestal for Coin & Bin */}
-      <div className="grid grid-cols-2 items-stretch divide-x divide-slate-200/80">
+      <div className="grid grid-cols-2 items-stretch divide-x divide-slate-200/80 dark:divide-slate-800">
         {/* LEFT HALF: SOrT 22k Gold Krugerrand Coin (STASH) */}
-        <div className="group relative flex flex-col justify-between bg-gradient-to-b from-[#fffdf7] via-white to-[#fdf5dc]/60">
+        <div className="group relative flex flex-col justify-between bg-gradient-to-b from-[#fffdf7] via-white to-[#fdf5dc]/60 dark:from-amber-950/20 dark:via-slate-950 dark:to-amber-950/30">
           <VerdictSuccess
             active={activeObject === "coin"}
             inline
@@ -320,7 +320,7 @@ export function HeroInteractiveStage({
 
           {/* Stage Label */}
           <div className="px-2 pt-3 text-center sm:px-6 sm:pt-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-900 whitespace-nowrap sm:text-xs">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-[#f5d061] whitespace-nowrap sm:text-xs">
               {t("hero.stashSideTitle", { defaultValue: "Stash · Gold Standard" })}
             </p>
           </div>
@@ -341,7 +341,7 @@ export function HeroInteractiveStage({
             }}
             className="relative flex w-full cursor-pointer flex-col items-center justify-end px-2 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#d6a928]"
           >
-            <div className="relative flex h-40 w-full items-end justify-center pb-3 sm:h-60 sm:pb-4 [perspective:1050px]">
+            <div className="relative flex h-36 w-full items-end justify-center pb-2.5 sm:h-60 sm:pb-4 [perspective:1050px]">
               {/* Grounded elliptical contact shadow resting directly on the pedestal surface */}
               <div
                 aria-hidden="true"
@@ -360,7 +360,7 @@ export function HeroInteractiveStage({
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <div
-                  className="origin-bottom scale-[0.66] sm:scale-100"
+                  className="origin-bottom scale-[0.58] sm:scale-100"
                   style={{ transformStyle: "preserve-3d" }}
                 >
                   <div
@@ -454,13 +454,13 @@ export function HeroInteractiveStage({
           </button>
 
           {/* Architectural Horizon Pedestal Shelf + Baseline-Aligned CTA */}
-          <div className="border-t border-amber-200/80 bg-gradient-to-b from-amber-50/75 to-white px-2.5 py-3 sm:px-6 sm:py-4">
+          <div className="border-t border-amber-200/80 dark:border-amber-500/20 bg-gradient-to-b from-amber-50/75 to-white dark:from-amber-950/20 dark:to-slate-950 px-2 py-2.5 sm:px-6 sm:py-4">
             <div className="flex min-h-[28px] items-center justify-center text-center">
-              <p className="text-[11px] font-medium text-slate-600 sm:text-xs">
+              <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400 sm:text-xs">
                 {t("hero.tapCoin", { defaultValue: "Tap coin to spin & view Stashes" })}
               </p>
             </div>
-            <div className="mt-2.5">
+            <div className="mt-2">
               <Link
                 to="/feed"
                 search={{ filter: "stash" }}
@@ -472,7 +472,7 @@ export function HeroInteractiveStage({
                     }),
                   })
                 }
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-950 bg-[#d6a928] px-3 py-2.5 text-xs font-extrabold text-slate-950 shadow-xs transition hover:brightness-105 whitespace-nowrap sm:px-5 sm:text-sm"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-950 dark:border-[#f5d061]/40 bg-[#d6a928] px-2.5 py-2.5 text-xs font-extrabold text-slate-950 shadow-xs transition hover:brightness-105 whitespace-nowrap sm:px-5 sm:text-sm"
               >
                 <Coins className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 <span className="tabular-nums">
@@ -485,10 +485,10 @@ export function HeroInteractiveStage({
         </div>
 
         {/* RIGHT HALF: Option A Vintage Galvanized Trash Can (TRASH) */}
-        <div className="group relative flex flex-col justify-between bg-gradient-to-b from-slate-50/50 via-white to-slate-100/75">
+        <div className="group relative flex flex-col justify-between bg-gradient-to-b from-slate-50/50 via-white to-slate-100/75 dark:from-slate-900/50 dark:via-slate-950 dark:to-slate-900/80">
           {/* Stage Label */}
           <div className="px-2 pt-3 text-center sm:px-6 sm:pt-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap sm:text-xs">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 whitespace-nowrap sm:text-xs">
               {t("hero.trashSideTitle", { defaultValue: "Trash · Callout Bin" })}
             </p>
           </div>
@@ -512,7 +512,7 @@ export function HeroInteractiveStage({
           >
             <div
               className={cn(
-                "relative flex h-40 w-full items-end justify-center pb-3 sm:h-60 sm:pb-4 transition-transform duration-150",
+                "relative flex h-36 w-full items-end justify-center pb-2.5 sm:h-60 sm:pb-4 transition-transform duration-150",
                 binSlamming && "translate-y-1 scale-x-[1.03] scale-y-[0.97]",
               )}
             >
@@ -526,7 +526,7 @@ export function HeroInteractiveStage({
               />
 
               {/* Layered Progressive Option A Vintage Galvanized Can */}
-              <div className="relative h-36 w-36 sm:h-52 sm:w-52">
+              <div className="relative h-32 w-32 sm:h-52 sm:w-52">
                 {/* Crumpled trash dropping inside on click */}
                 <div
                   aria-hidden="true"
@@ -602,12 +602,12 @@ export function HeroInteractiveStage({
           </button>
 
           {/* Architectural Horizon Pedestal Shelf + Baseline-Aligned CTA */}
-          <div className="border-t border-slate-200 bg-gradient-to-b from-slate-100/80 to-white px-2.5 py-3 sm:px-6 sm:py-4">
+          <div className="border-t border-slate-200 dark:border-slate-800 bg-gradient-to-b from-slate-100/80 to-white dark:from-slate-900/90 dark:to-slate-950 px-2 py-2.5 sm:px-6 sm:py-4">
             <div className="flex min-h-[28px] flex-wrap items-center justify-center gap-1.5">
               <div
                 role="group"
                 aria-label="Choose Trash timeframe volume"
-                className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-[10px] font-bold sm:text-[11px]"
+                className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 text-[10px] font-bold sm:text-[11px]"
               >
                 {(["hour", "day", "week"] as const).map((w) => (
                   <button
@@ -618,7 +618,7 @@ export function HeroInteractiveStage({
                       "rounded-md px-1.5 sm:px-2.5 py-0.5 cursor-pointer transition-colors whitespace-nowrap",
                       trashWindow === w
                         ? "bg-rose-600 text-white"
-                        : "text-slate-600 hover:text-slate-950",
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white",
                     )}
                   >
                     {TRASH_WINDOW_META[w].shortLabel}
@@ -628,18 +628,18 @@ export function HeroInteractiveStage({
               <span
                 className={cn(
                   "text-[10px] font-bold tabular-nums sm:text-[11px]",
-                  isOverflowing ? "text-rose-700" : "text-slate-600",
+                  isOverflowing ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400",
                 )}
               >
                 {fillPct}%{isOverflowing ? " · Full" : ""}
               </span>
             </div>
 
-            <div className="mt-2.5">
+            <div className="mt-2">
               <Link
                 to="/feed"
                 search={{ filter: "trash" }}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-slate-800 whitespace-nowrap sm:px-5 sm:text-sm"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 dark:bg-slate-800 dark:border dark:border-slate-700 px-2.5 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-slate-800 dark:hover:bg-slate-700 whitespace-nowrap sm:px-5 sm:text-sm"
               >
                 <Recycle className="h-3.5 w-3.5 shrink-0 text-rose-400 sm:h-4 sm:w-4" />
                 <span className="tabular-nums">

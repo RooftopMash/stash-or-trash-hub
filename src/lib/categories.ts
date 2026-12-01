@@ -1,5 +1,7 @@
 export const BRAND_CATEGORIES = [
   "All categories",
+  "AI & Search Platforms",
+  "Social Media & Messaging",
   "Agriculture & Food Production",
   "Automotive & Mobility",
   "Banking & Financial Services",
@@ -41,6 +43,13 @@ export const BRAND_CATEGORIES = [
 export type BrandCategory = (typeof BRAND_CATEGORIES)[number];
 
 const aliases: Record<string, BrandCategory> = {
+  ai: "AI & Search Platforms",
+  "ai platform": "AI & Search Platforms",
+  "search engine": "AI & Search Platforms",
+  search: "AI & Search Platforms",
+  "social media": "Social Media & Messaging",
+  "social network": "Social Media & Messaging",
+  messaging: "Social Media & Messaging",
   agriculture: "Agriculture & Food Production",
   farming: "Agriculture & Food Production",
   food: "Agriculture & Food Production",
@@ -135,6 +144,34 @@ export function normalizeCategory(value: string | null | undefined): BrandCatego
 }
 
 const brandNameOverrides: Record<string, BrandCategory> = {
+  "openai chatgpt": "AI & Search Platforms",
+  chatgpt: "AI & Search Platforms",
+  "google gemini": "AI & Search Platforms",
+  gemini: "AI & Search Platforms",
+  "anthropic claude": "AI & Search Platforms",
+  claude: "AI & Search Platforms",
+  "perplexity ai": "AI & Search Platforms",
+  perplexity: "AI & Search Platforms",
+  "microsoft copilot": "AI & Search Platforms",
+  "xai grok": "AI & Search Platforms",
+  deepseek: "AI & Search Platforms",
+  "hugging face": "AI & Search Platforms",
+  "google search": "AI & Search Platforms",
+  bing: "AI & Search Platforms",
+  duckduckgo: "AI & Search Platforms",
+  "brave search": "AI & Search Platforms",
+  ecosia: "AI & Search Platforms",
+  youtube: "Social Media & Messaging",
+  tiktok: "Social Media & Messaging",
+  instagram: "Social Media & Messaging",
+  facebook: "Social Media & Messaging",
+  whatsapp: "Social Media & Messaging",
+  "x (twitter)": "Social Media & Messaging",
+  linkedin: "Social Media & Messaging",
+  reddit: "Social Media & Messaging",
+  discord: "Social Media & Messaging",
+  telegram: "Social Media & Messaging",
+  snapchat: "Social Media & Messaging",
   nike: "Fashion & Apparel",
   adidas: "Fashion & Apparel",
   zara: "Fashion & Apparel",
@@ -159,7 +196,7 @@ const brandNameOverrides: Record<string, BrandCategory> = {
   capitec: "Banking & Financial Services",
   discovery: "Insurance & Risk",
   microsoft: "Technology & Software",
-  google: "Technology & Software",
+  google: "AI & Search Platforms",
   amazon: "Platform & Marketplace",
 };
 
@@ -185,10 +222,14 @@ export function categoryOptions(_values: Array<string | null | undefined> = []):
 
 export function categoryClass(category: string | null | undefined): string {
   const styles: Record<string, string> = {
+    "AI & Search Platforms": "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+    "Social Media & Messaging": "bg-sky-500/15 text-sky-700 dark:text-sky-300",
     "Food & Fast Food": "bg-orange-500/10 text-orange-700 dark:text-orange-300",
     "Fashion & Beauty": "bg-pink-500/10 text-pink-700 dark:text-pink-300",
+    "Technology & Software": "bg-blue-500/10 text-blue-700 dark:text-blue-300",
     "Technology & Telecom": "bg-blue-500/10 text-blue-700 dark:text-blue-300",
     "Finance & Banking": "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    "Retail & E-commerce": "bg-amber-500/10 text-amber-700 dark:text-amber-300",
     "Retail & Groceries": "bg-amber-500/10 text-amber-700 dark:text-amber-300",
     "Travel & Hospitality": "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
     "Entertainment & Media": "bg-violet-500/10 text-violet-700 dark:text-violet-300",

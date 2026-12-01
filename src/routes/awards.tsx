@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/Header";
 import { fetchBrands } from "@/lib/brands";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,9 +10,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Crown,
-  Filter,
   Heart,
-  Layers,
   Map,
   Search,
   Sparkles,
@@ -34,6 +32,7 @@ import {
   Check,
   FileCheck2,
   Video,
+  Scale,
 } from "lucide-react";
 import { brandCategory, categoryOptions } from "@/lib/categories";
 import { countryName, countryOptions, normalizeCountryCode } from "@/lib/geo";
@@ -41,24 +40,40 @@ import { cn } from "@/lib/utils";
 import { PeopleTrustFactorLink } from "@/components/PeopleTrustFactor";
 import { BRAND_TIERS, type BrandTierFilter, getBrandTier, getTierInfo, matchesTier } from "@/lib/brandTiers";
 import { LiveBroadcastModal } from "@/components/LiveBroadcastModal";
+import { RatingAgencyWatchdogPanel } from "@/components/RatingAgencyWatchdogPanel";
 import { BrandLogo } from "@/components/BrandLogo";
 import { toast } from "sonner";
 
+type LeaderboardView = "industries" | "tiers" | "search" | "institutional" | "agencies";
+
 export const Route = createFileRoute("/awards")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { view?: LeaderboardView } => {
+    const raw = typeof search.view === "string" ? search.view : "";
+    if (
+      raw === "industries" ||
+      raw === "tiers" ||
+      raw === "search" ||
+      raw === "institutional" ||
+      raw === "agencies"
+    ) {
+      return { view: raw };
+    }
+    return {};
+  },
   head: () => ({
     meta: [
       { title: "The SOT Awards & Verified Voting | Stash Or Trash — The Brand Barometer" },
       {
         name: "description",
         content:
-          "The annual SOT Awards and Verified Institutional Voting Infrastructure — powering consumer brand verdicts, trade union ballots, awards ceremonies, and office governance.",
+          "The annual SOT Awards, Rating Agency Watchdog, and Verified Institutional Voting Infrastructure — powering consumer brand verdicts, national elections transparency, sports parity, awards integrity, and trade union ballots.",
       },
       { property: "og:title", content: "The SOT Awards & Verified Voting — The People's Verdict, Made Official" },
       {
         property: "og:description",
         content:
-          "The most trusted brands and verified institutional ballots, crowned by real people. Explore the live leaderboard and institutional voting chambers.",
+          "Audit Moody's & S&P, vote in verified national elections/awards/sports chambers, and explore the official consumer brand leaderboard.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -67,11 +82,16 @@ export const Route = createFileRoute("/awards")({
   component: AwardsPage,
 });
 
-type LeaderboardView = "industries" | "tiers" | "search" | "institutional";
-
 interface InstitutionalBallot {
   id: string;
-  category: "Trade Union Ballot" | "National Awards Ceremony" | "Office & Corporate Poll" | "Civic & Regulatory Mandate";
+  category:
+    | "National Election Readiness"
+    | "International Awards Integrity"
+    | "Sports Teams Parity (Men & Women)"
+    | "Trade Union Ballot"
+    | "National Awards Ceremony"
+    | "Office & Corporate Poll"
+    | "Civic & Regulatory Mandate";
   organization: string;
   title: string;
   description: string;
@@ -162,64 +182,203 @@ const INITIAL_INSTITUTIONAL_BALLOTS: InstitutionalBallot[] = [
       },
     ],
   },
+  {
+    id: "ballot-national-election-audit-2026",
+    category: "National Election Readiness",
+    organization: "SOrT Sovereign Citizen Ballot Observer Protocol",
+    title: "Citizen Mandate: Mandatory Cryptographic Voter Receipt & Live Tally Audit for National Elections",
+    description:
+      "Public referendum on adopting zero-bribery, citizen-verifiable SHA-256 ballot receipts and open polling-station reconciliation to eliminate post-election rigging disputes.",
+    verificationStandard: "1-Citizen-1-Vote + SHA-256 Receipt + Open Public Audit Ledger",
+    closingDate: "Global Civic Window Open",
+    totalVerifiedVotes: 42180,
+    options: [
+      {
+        id: "opt-elec-1",
+        label: "Stash Standard: Require Public Cryptographic Receipts & Independent Citizen Tallies",
+        subtitle: "Every voter receives a verifiable hash without exposing ballot secrecy",
+        votes: 38910,
+      },
+      {
+        id: "opt-elec-2",
+        label: "Trash Legacy Opacity: Retain Closed-Door Manual Tabulation Without Citizen Receipts",
+        subtitle: "Status quo closed counting without verifiable voter receipts",
+        votes: 3270,
+      },
+    ],
+  },
+  {
+    id: "ballot-intl-awards-integrity-2026",
+    category: "International Awards Integrity",
+    organization: "Global Music, Film & Creator Awards Fairness Chamber",
+    title: "Anti-Favoritism & Anti-Bribery Charter for International Entertainment & Creator Awards",
+    description:
+      "Eliminate payola, label lobbying, and closed-room favoritism by anchoring international music, film, and digital creator awards on verified public SHA-256 votes.",
+    verificationStandard: "Anti-Bot Identity Check + Auditable Public Hash Receipt",
+    closingDate: "Live Voting Open",
+    totalVerifiedVotes: 19450,
+    options: [
+      {
+        id: "opt-intl-1",
+        label: "Stash Merit-Only Rules: 100% Open Audit Trail & Disqualify Undisclosed Jury Gifts",
+        subtitle: "Requires published methodology and verified fan vote breakdowns",
+        votes: 17620,
+      },
+      {
+        id: "opt-intl-2",
+        label: "Allow Closed Executive Jury Overrides Without Public Vote Disclosure",
+        subtitle: "Traditional opaque committee selection",
+        votes: 1830,
+      },
+    ],
+  },
+  {
+    id: "ballot-sports-parity-2026",
+    category: "Sports Teams Parity (Men & Women)",
+    organization: "International & African Sports Governance Watch (Men's & Women's Teams)",
+    title: "Equal Governance, Match-Fee Transparency & Selection Fairness Across Men's & Women's Teams",
+    description:
+      "Rate federation accountability across football, rugby, and cricket — demanding equal transparency, broadcast investment, and anti-corruption enforcement for both Men's and Women's squads.",
+    verificationStandard: "Verified Supporter & Athlete Ballot + SHA-256 Receipt",
+    closingDate: "Season Audit Open",
+    totalVerifiedVotes: 16840,
+    options: [
+      {
+        id: "opt-sp-1",
+        label: "Stash Full Parity: Equal Prize Audits & Merit-Based Selection for Men & Women",
+        subtitle: "Covers Banyana Banyana, Bafana Bafana, Springboks, Proteas, and global clubs",
+        votes: 15290,
+      },
+      {
+        id: "opt-sp-2",
+        label: "Keep Current Disparity in Federation Disclosure & Bonus Structures",
+        subtitle: "Unchanged federation reporting rules",
+        votes: 1550,
+      },
+    ],
+  },
 ];
+
+const BALLOTS_STORAGE_KEY = "sot-institutional-ballots-v2";
+const RECEIPTS_STORAGE_KEY = "sot-institutional-receipts-v2";
+
+async function computeSha256Receipt(payload: string): Promise<string> {
+  try {
+    if (typeof window !== "undefined" && window.crypto?.subtle) {
+      const encoded = new TextEncoder().encode(payload);
+      const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+      const hex = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .toUpperCase();
+      return `SOT-SHA256-${hex.slice(0, 16)}`;
+    }
+  } catch {
+    /* fallback below if subtle crypto unavailable */
+  }
+  return `SOT-SHA256-${Date.now().toString(16).toUpperCase()}`;
+}
 
 function AwardsPage() {
   const { t } = useTranslation();
+  const routeSearch = Route.useSearch();
   const { data: brands, isLoading } = useQuery({
     queryKey: ["brands"],
     queryFn: fetchBrands,
   });
 
-  const [viewMode, setViewMode] = useState<LeaderboardView>("industries");
+  const [viewMode, setViewMode] = useState<LeaderboardView>(routeSearch.view ?? "industries");
+
+  useEffect(() => {
+    if (routeSearch.view) {
+      setViewMode(routeSearch.view);
+    }
+  }, [routeSearch.view]);
+
   const [country, setCountry] = useState("All countries");
   const [category, setCategory] = useState("All categories");
   const [tier, setTier] = useState<BrandTierFilter>("All tiers");
   const [query, setQuery] = useState("");
-  const [period, setPeriod] = useState("Live season");
+  const [period] = useState("Live season");
   const snapshotTime = useMemo(() => new Date(), []);
 
-  // Institutional Voting State (Strategy C Phase 3 & 4)
-  const [ballots, setBallots] = useState<InstitutionalBallot[]>(INITIAL_INSTITUTIONAL_BALLOTS);
-  const [votedReceipts, setVotedReceipts] = useState<Record<string, { optionId: string; hash: string; timestamp: string }>>({});
+  // Institutional Voting State with Web Crypto SHA-256 receipts & localStorage persistence
+  const [ballots, setBallots] = useState<InstitutionalBallot[]>(() => {
+    if (typeof window === "undefined") return INITIAL_INSTITUTIONAL_BALLOTS;
+    try {
+      const raw = window.localStorage.getItem(BALLOTS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as InstitutionalBallot[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      /* ignore */
+    }
+    return INITIAL_INSTITUTIONAL_BALLOTS;
+  });
+  const [votedReceipts, setVotedReceipts] = useState<Record<string, { optionId: string; hash: string; timestamp: string }>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const raw = window.localStorage.getItem(RECEIPTS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, { optionId: string; hash: string; timestamp: string }>) : {};
+    } catch {
+      return {};
+    }
+  });
   const [liveObserverModalOpen, setLiveObserverModalOpen] = useState(false);
   const [activeObserverTopic, setActiveObserverTopic] = useState<string>("SOT Institutional Ballot Observer Townhall");
   const [newBallotTitle, setNewBallotTitle] = useState("");
   const [newBallotOrg, setNewBallotOrg] = useState("");
-  const [newBallotCategory, setNewBallotCategory] = useState<InstitutionalBallot["category"]>("Trade Union Ballot");
+  const [newBallotCategory, setNewBallotCategory] = useState<InstitutionalBallot["category"]>("National Election Readiness");
 
-  const handleCastInstitutionalVote = (ballotId: string, optionId: string) => {
+  const handleCastInstitutionalVote = async (ballotId: string, optionId: string) => {
     if (votedReceipts[ballotId]) {
-      toast.info("Your verified 1-Person-1-Vote ballot is already locked with a cryptographic receipt.");
+      toast.info("Your verified 1-Person-1-Vote ballot is already locked with a SHA-256 cryptographic receipt.");
       return;
     }
-    const randomHash = `SOT-SHA256-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-    setBallots((prev) =>
-      prev.map((b) =>
+    const isoNow = new Date().toISOString();
+    const receiptHash = await computeSha256Receipt(`${ballotId}|${optionId}|${isoNow}`);
+
+    setBallots((prev) => {
+      const next = prev.map((b) =>
         b.id !== ballotId
           ? b
           : {
               ...b,
               totalVerifiedVotes: b.totalVerifiedVotes + 1,
               options: b.options.map((o) => (o.id === optionId ? { ...o, votes: o.votes + 1 } : o)),
-            }
-      )
-    );
-    setVotedReceipts((prev) => ({
-      ...prev,
-      [ballotId]: {
-        optionId,
-        hash: randomHash,
-        timestamp: new Date().toLocaleTimeString(),
-      },
-    }));
-    toast.success(`Verified Ballot Recorded! Receipt: ${randomHash}`);
+            },
+      );
+      try {
+        window.localStorage.setItem(BALLOTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+    setVotedReceipts((prev) => {
+      const next = {
+        ...prev,
+        [ballotId]: {
+          optionId,
+          hash: receiptHash,
+          timestamp: new Date(isoNow).toLocaleTimeString(),
+        },
+      };
+      try {
+        window.localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+    toast.success(`Verified SHA-256 Ballot Recorded! Receipt: ${receiptHash}`);
   };
 
   const handleCreateCustomBallot = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newBallotTitle.trim() || !newBallotOrg.trim()) {
-      toast.error("Please enter both the Organization/Union name and Motion Title.");
+      toast.error("Please enter both the Organization/Country/Award name and Motion Title.");
       return;
     }
     const created: InstitutionalBallot = {
@@ -228,8 +387,8 @@ function AwardsPage() {
       organization: newBallotOrg.trim(),
       title: newBallotTitle.trim(),
       description:
-        "Custom high-trust institutional ballot hosted on the Stash or Trash Verified Trust Barometer infrastructure.",
-      verificationStandard: "1-Person-1-Vote Verified Identity + Auditable Hash Receipt",
+        "Custom high-trust institutional ballot hosted on the Stash or Trash SHA-256 Verified Trust Barometer infrastructure.",
+      verificationStandard: "1-Person-1-Vote Verified Identity + Web Crypto SHA-256 Receipt",
       closingDate: "Closes in 7 days",
       totalVerifiedVotes: 1,
       options: [
@@ -242,12 +401,20 @@ function AwardsPage() {
         {
           id: `opt-no-${Date.now()}`,
           label: "Trash (Reject / Challenge Motion)",
-          subtitle: "Verified dissenting ballot requesting revision or mediation",
+          subtitle: "Verified dissenting ballot requesting revision or audit",
           votes: 0,
         },
       ],
     };
-    setBallots((prev) => [created, ...prev]);
+    setBallots((prev) => {
+      const next = [created, ...prev];
+      try {
+        window.localStorage.setItem(BALLOTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
     setNewBallotTitle("");
     setNewBallotOrg("");
     toast.success("New Verified Institutional Ballot launched!");
@@ -364,26 +531,26 @@ function AwardsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50/80 via-yellow-50/30 to-white text-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50/80 via-yellow-50/30 to-white text-slate-900 dark:from-[#120f07] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100">
       <Header />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-3 py-5 sm:px-4 sm:py-8">
         {/* Hero */}
-        <section className="rounded-3xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-100/90 via-yellow-50/90 to-white p-8 text-center shadow-sm">
-          <Trophy className="mx-auto h-12 w-12 text-[#d6a928] drop-shadow-sm" />
-          <h1 className="mt-4 font-display text-4xl font-extrabold sm:text-5xl text-slate-950">{t("awards.title") || "The SOT Awards"}</h1>
-          <p className="mt-2 font-display text-lg font-bold text-amber-800">
+        <section className="rounded-2xl sm:rounded-3xl border-2 border-amber-300/80 dark:border-[#d6a928]/45 bg-gradient-to-r from-amber-100/90 via-yellow-50/90 to-white dark:from-[#1c1607] dark:via-slate-900 dark:to-slate-900/90 p-5 sm:p-8 text-center shadow-sm">
+          <Trophy className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-[#d6a928] drop-shadow-sm" />
+          <h1 className="mt-3 sm:mt-4 font-display text-3xl font-extrabold sm:text-5xl text-slate-950 dark:text-white">{t("awards.title") || "The SOT Awards"}</h1>
+          <p className="mt-2 font-display text-base sm:text-lg font-bold text-amber-800 dark:text-[#f5d061]">
             {t("awards.tagline") || "The Brand Barometer — The People's Verdict, Made Official"}
           </p>
           <div className="mt-3 flex justify-center">
             <PeopleTrustFactorLink />
           </div>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground text-sm sm:text-base leading-relaxed">
+          <p className="mx-auto mt-3 sm:mt-4 max-w-2xl text-muted-foreground text-xs sm:text-base leading-relaxed">
             Every crown is decided purely by verifiable public consumer sentiment. Fair standards ensure
             like-for-like comparisons so food never competes with cars, and luxury conglomerates never overshadow budget champions.
           </p>
 
           {/* Standard Banner */}
-          <div className="mt-6 mx-auto max-w-2xl rounded-2xl border border-primary/25 bg-primary/5 p-4 text-left">
+          <div className="mt-5 sm:mt-6 mx-auto max-w-2xl rounded-2xl border border-primary/25 bg-primary/5 p-3.5 sm:p-4 text-left">
             <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>Fair Directory & Competition Standard</span>
@@ -395,21 +562,21 @@ function AwardsPage() {
         </section>
 
         {/* View Mode Switcher */}
-        <section className="mt-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+        <section className="mt-6 sm:mt-8">
+          <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-2xl font-bold">{t("awards.leaderboard") || "Annual Leaderboard"}</h2>
+              <h2 className="font-display text-xl sm:text-2xl font-bold">{t("awards.leaderboard") || "Annual Leaderboard"}</h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Classified competition standard: Explore sector-by-sector and tier-by-tier rankings.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 bg-secondary/60 p-1 rounded-xl">
+            <div className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar bg-secondary/60 p-1 rounded-xl md:flex-wrap">
               <button
                 type="button"
                 onClick={() => setViewMode("industries")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
+                  "min-h-[38px] shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "industries"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -421,7 +588,7 @@ function AwardsPage() {
                 type="button"
                 onClick={() => setViewMode("tiers")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
+                  "min-h-[38px] shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "tiers"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -433,7 +600,7 @@ function AwardsPage() {
                 type="button"
                 onClick={() => setViewMode("search")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
+                  "min-h-[38px] shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "search"
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -445,14 +612,27 @@ function AwardsPage() {
                 type="button"
                 onClick={() => setViewMode("institutional")}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                  "flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
                   viewMode === "institutional"
                     ? "bg-slate-950 text-[#d6a928] shadow-sm"
                     : "text-foreground hover:bg-background/60"
                 )}
               >
-                <Vote className="h-3.5 w-3.5 text-[#d6a928]" />
-                Institutional Voting (Unions / Gov / Offices)
+                <Vote className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
+                Elections, Awards, Sports &amp; Unions
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("agencies")}
+                className={cn(
+                  "flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                  viewMode === "agencies"
+                    ? "bg-slate-950 text-[#f5d061] shadow-sm"
+                    : "text-foreground hover:bg-background/60"
+                )}
+              >
+                <Scale className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
+                Rating Agency Watchdog
               </button>
             </div>
           </div>
@@ -697,17 +877,17 @@ function AwardsPage() {
                         key={b.id}
                         to="/brands/$slug"
                         params={{ slug: b.slug }}
-                        className="flex items-center gap-4 border-b border-border bg-card px-4 py-3 transition-colors last:border-0 hover:bg-secondary/50"
+                        className="flex items-center gap-2.5 sm:gap-4 border-b border-border bg-card px-3 sm:px-4 py-3 transition-colors last:border-0 hover:bg-secondary/50"
                       >
-                        <span className="w-8 text-center font-display text-lg font-extrabold text-muted-foreground">
+                        <span className="w-7 sm:w-8 shrink-0 text-center font-display text-sm sm:text-lg font-extrabold text-muted-foreground">
                           {i < 3 ? ["1st", "2nd", "3rd"][i] : i + 1}
                         </span>
                         <BrandLogo
                           name={b.name}
                           url={b.signedLogoUrl}
-                          className="h-9 w-9 rounded-lg text-sm"
+                          className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg text-sm"
                         />
-                        <span className="flex-1 truncate font-semibold">
+                        <span className="min-w-0 flex-1 truncate font-semibold">
                           <span className="flex items-center gap-2">
                             <span translate="no" className="notranslate truncate">
                               {b.name}
@@ -722,12 +902,12 @@ function AwardsPage() {
                               <span>{tierInfo.shortName}</span>
                             </span>
                           </span>
-                          <span className="text-xs font-normal text-muted-foreground">
+                          <span className="block truncate text-xs font-normal text-muted-foreground">
                             {countryName(normalizeCountryCode(b.country))} · {brandCategory(b.name, b.category)}
                           </span>
                         </span>
-                        <span className="flex items-center gap-1.5 font-display font-extrabold text-stash">
-                          <TrendingUp className="h-4 w-4" />
+                        <span className="flex shrink-0 items-center gap-1 font-display text-sm sm:text-base font-extrabold text-stash tabular-nums">
+                          <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                           {b.trust_score}%
                         </span>
                       </Link>
@@ -806,10 +986,10 @@ function AwardsPage() {
                   return (
                     <div
                       key={ballot.id}
-                      className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-4"
+                      className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm space-y-4"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border/60 pb-3">
-                        <div>
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 border-b border-border/60 pb-3">
+                        <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-[11px] font-extrabold text-primary uppercase tracking-wider">
                               {ballot.category}
@@ -818,7 +998,7 @@ function AwardsPage() {
                               {ballot.organization}
                             </span>
                           </div>
-                          <h4 className="mt-1.5 font-display text-lg font-extrabold text-foreground">
+                          <h4 className="mt-1.5 font-display text-base sm:text-lg font-extrabold text-foreground">
                             {ballot.title}
                           </h4>
                           <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
@@ -826,7 +1006,7 @@ function AwardsPage() {
                           </p>
                         </div>
 
-                        <div className="flex flex-col items-end gap-1.5 text-right shrink-0">
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 text-left sm:text-right shrink-0">
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             {ballot.totalVerifiedVotes.toLocaleString()} Verified Ballots
@@ -963,15 +1143,18 @@ function AwardsPage() {
                     onChange={(e) => setNewBallotCategory(e.target.value as InstitutionalBallot["category"])}
                     className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold outline-none"
                   >
+                    <option value="National Election Readiness">National Election Readiness</option>
+                    <option value="International Awards Integrity">International Awards Integrity</option>
+                    <option value="Sports Teams Parity (Men & Women)">Sports Teams Parity (Men &amp; Women)</option>
                     <option value="Trade Union Ballot">Trade Union Ballot</option>
                     <option value="National Awards Ceremony">National Awards Ceremony</option>
-                    <option value="Office & Corporate Poll">Office & Corporate Poll</option>
-                    <option value="Civic & Regulatory Mandate">Civic & Regulatory Mandate</option>
+                    <option value="Office & Corporate Poll">Office &amp; Corporate Poll</option>
+                    <option value="Civic & Regulatory Mandate">Civic &amp; Regulatory Mandate</option>
                   </select>
                   <input
                     value={newBallotOrg}
                     onChange={(e) => setNewBallotOrg(e.target.value)}
-                    placeholder="Organization / Union / Department Name"
+                    placeholder="Country / Federation / Union / Award Body"
                     className="h-10 rounded-xl border border-border bg-background px-3 text-xs outline-none"
                   />
                   <input
@@ -991,6 +1174,13 @@ function AwardsPage() {
                   </button>
                 </div>
               </form>
+            </div>
+          )}
+
+          {/* VIEW 5: RATING AGENCY WATCHDOG (MOODY'S, S&P, FITCH AUDIT) */}
+          {viewMode === "agencies" && (
+            <div className="mt-6">
+              <RatingAgencyWatchdogPanel />
             </div>
           )}
 

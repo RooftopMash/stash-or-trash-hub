@@ -2,19 +2,27 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Globe2, BadgeCheck, Plus, Layers, Scan, Download, Sparkles, Loader2, Video, Radio } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandLogo } from "@/components/BrandLogo";
+import { WebsiteUrlRanker } from "@/components/WebsiteUrlRanker";
 import { ProductScannerModal } from "@/components/ProductScannerModal";
 import { LiveBroadcastModal } from "@/components/LiveBroadcastModal";
 import { brandCategory, categoryClass, categoryOptions, matchesCategory } from "@/lib/categories";
 import { countryFlag, countryName, countryOptions, normalizeCountryCode } from "@/lib/geo";
 import { BRAND_TIERS, type BrandTierFilter, getBrandTier, getTierInfo, matchesTier, compareBrandTiers } from "@/lib/brandTiers";
-import { publishBrandsFromWikidata, SUPPORTED_IMPORT_COUNTRIES } from "@/lib/wikidata-import";
+import {
+  publishBrandsFromWikidata,
+  searchGlobalEntitiesOnWikidata,
+  SUPPORTED_IMPORT_COUNTRIES,
+  type Candidate,
+} from "@/lib/wikidata-import";
+import { inspectAndAutoIndexWebsite, saveAutoIndexedBrand } from "@/lib/site-rater";
+import { useCountry } from "@/hooks/useCountry";
 import { extractRegistrableDomain, isBrandAutoSourced } from "@/lib/brand-domain-verification";
 import type { Brand } from "@/lib/brands";
 import { cn } from "@/lib/utils";
@@ -56,6 +64,7 @@ function logoDomain(brand: Brand) {
 export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknown }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const visitorCountry = useCountry();
   const [scannerOpen, setScannerOpen] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -65,6 +74,82 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
   const [sortBy, setSortBy] = useState<"tier" | "trust" | "name">("tier");
   const [sourcingCountry, setSourcingCountry] = useState("ZA");
   const [sourcing, setSourcing] = useState(false);
+  const [crawlingMissing, setCrawlingMissing] = useState(false);
+  const [globalHits, setGlobalHits] = useState<Candidate[]>([]);
+  const [searchingGlobal, setSearchingGlobal] = useState(false);
+
+  useEffect(() => {
+    const clean = query.trim();
+    if (clean.length < 2) {
+      setGlobalHits([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setSearchingGlobal(true);
+      try {
+        const hits = await searchGlobalEntitiesOnWikidata(clean, 6);
+        if (!cancelled) {
+          const existingSlugs = new Set(brands.map((b) => b.slug.toLowerCase()));
+          setGlobalHits(hits.filter((h) => !existingSlugs.has(h.slug.toLowerCase())));
+        }
+      } finally {
+        if (!cancelled) setSearchingGlobal(false);
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query, brands]);
+
+  const handleOnboardGlobalCandidate = async (cand: Candidate) => {
+    const activeCountry = (countryCode !== "ALL" ? countryCode : visitorCountry || "GLOBAL").toUpperCase();
+    const newBrand: Brand = {
+      id: `auto-wd-${cand.slug}-${Date.now()}`,
+      owner_id: (user as { id?: string } | null)?.id || "system",
+      name: cand.name,
+      slug: cand.slug,
+      description: cand.description,
+      logo_url: cand.logo_url,
+      website: cand.website,
+      category: cand.category || "Consumer Brand",
+      country: activeCountry,
+      verified: false,
+      trust_score: 72,
+      created_at: new Date().toISOString(),
+      signedLogoUrl: cand.logo_url,
+      ownerName: "Auto-Sourced via Wikidata (Unclaimed)",
+      isAutoSourced: true,
+      claimStatus: "unclaimed",
+    };
+    saveAutoIndexedBrand(newBrand);
+    await queryClient.invalidateQueries({ queryKey: ["brands"] });
+    await queryClient.invalidateQueries({ queryKey: ["local-brands"] });
+    toast.success(`Added "${cand.name}" to SOrT! Brands can claim ownership via corporate domain.`);
+    void navigate({ to: "/brands/$slug", params: { slug: newBrand.slug } });
+  };
+
+  const handleCrawlMissingQuery = async () => {
+    const target = query.trim();
+    if (!target) return;
+    setCrawlingMissing(true);
+    try {
+      const inspected = await inspectAndAutoIndexWebsite({
+        rawUrlOrName: target,
+        countryCode: (countryCode !== "ALL" ? countryCode : visitorCountry || "ZA").toUpperCase(),
+        userId: (user as { id?: string } | null)?.id,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["brands"] });
+      await queryClient.invalidateQueries({ queryKey: ["local-brands"] });
+      toast.success(`Crawled & added ${inspected.brand.name} to SOrT!`);
+      void navigate({ to: "/brands/$slug", params: { slug: inspected.brand.slug } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not crawl website for that brand.");
+    } finally {
+      setCrawlingMissing(false);
+    }
+  };
 
   const handleSourceCountryBrands = async (targetCountry?: string, searchKeyword?: string) => {
     const code = (targetCountry && targetCountry !== "ALL" ? targetCountry : sourcingCountry).toUpperCase();
@@ -115,7 +200,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
       .filter((brand) => {
         const code = normalizeCountryCode(brand.country);
         const brandTier = getBrandTier(brand.name, brand.category);
-        const text = `${brand.name} ${brand.category ?? ""} ${countryName(code)} ${brandTier}`.toLowerCase();
+        const text = `${brand.name} ${brand.website ?? ""} ${brand.description ?? ""} ${brand.category ?? ""} ${countryName(code)} ${brandTier}`.toLowerCase();
         return (
           (!term || text.includes(term)) &&
           (countryCode === "ALL" || code === countryCode) &&
@@ -141,6 +226,31 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
 
   return (
     <section className="flex flex-col gap-6 overflow-x-clip">
+      <WebsiteUrlRanker brands={brands} compact />
+
+      <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-black uppercase tracking-wider text-[#b88914] dark:text-[#f5d061]">
+            Rate the Raters · Elections, Sports &amp; Sovereign Neutrality
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Audit Moody&apos;s, S&amp;P &amp; Fitch on sovereign fairness, or vote in Men&apos;s/Women&apos;s Sports, International Awards &amp; Election Chambers.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Button asChild size="sm" variant="outline" className="min-h-[36px] text-xs font-bold">
+            <Link to="/awards" search={{ view: "agencies" }}>
+              Rating Agency Watchdog →
+            </Link>
+          </Button>
+          <Button asChild size="sm" className="min-h-[36px] bg-slate-950 text-[#f5d061] hover:bg-slate-900 dark:bg-[#d6a928] dark:text-slate-950 text-xs font-bold">
+            <Link to="/awards" search={{ view: "institutional" }}>
+              Elections, Awards &amp; Sports
+            </Link>
+          </Button>
+        </div>
+      </div>
+
       <div className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -152,40 +262,45 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
               Browse {countries.length}+ countries and discover companies by origin.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap w-full lg:w-auto items-center gap-2">
             <Button
               onClick={() => setBroadcastOpen(true)}
-              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 font-bold"
+              className="min-h-[40px] w-full sm:w-auto justify-center gap-1.5 bg-rose-600 text-white hover:bg-rose-700 font-bold text-xs sm:text-sm"
             >
-              <Video className="size-4" />
-              <Radio className="size-3.5 animate-pulse" />
-              Video Cam / Broadcast Situation
+              <Video className="size-4 shrink-0" />
+              <Radio className="size-3.5 shrink-0 animate-pulse" />
+              <span>Video Cam / Broadcast Situation</span>
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => setScannerOpen(true)}
-              className="gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
-            >
-              <Scan className="size-4" /> Scan Product / QR
-            </Button>
-            <Button onClick={() => navigate({ to: user ? "/brands/new" : "/auth" })}>
-              <Plus data-icon="inline-start" /> Add a brand
-            </Button>
+            <div className="grid grid-cols-2 sm:flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setScannerOpen(true)}
+                className="min-h-[40px] justify-center gap-1.5 border-primary/30 text-primary hover:bg-primary/5 text-xs sm:text-sm"
+              >
+                <Scan className="size-4 shrink-0" /> <span>Scan / QR</span>
+              </Button>
+              <Button
+                onClick={() => navigate({ to: user ? "/brands/new" : "/auth" })}
+                className="min-h-[40px] justify-center gap-1.5 text-xs sm:text-sm"
+              >
+                <Plus data-icon="inline-start" className="size-4 shrink-0" /> <span>Add a brand</span>
+              </Button>
+            </div>
           </div>
         </div>
-        <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_280px]">
+        <div className="mt-4 sm:mt-5 grid gap-3 lg:grid-cols-[1fr_280px]">
           <label className="flex h-11 items-center gap-2 rounded-xl border border-border bg-background px-3">
-            <Search className="size-4 text-muted-foreground" />
+            <Search className="size-4 shrink-0 text-muted-foreground" />
             <span className="sr-only">Search brands</span>
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search brands, industries, or countries"
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="min-w-0 flex-1 bg-transparent text-base sm:text-sm outline-none"
             />
           </label>
           <label className="flex h-11 items-center gap-2 rounded-xl border border-border bg-background px-3">
-            <Globe2 className="size-4 text-muted-foreground" />
+            <Globe2 className="size-4 shrink-0 text-muted-foreground" />
             <span className="sr-only">Filter by country</span>
             <select
               value={countryCode}
@@ -193,7 +308,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
                 setCountryCode(event.target.value);
                 setCategory("All categories");
               }}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="min-w-0 flex-1 bg-transparent text-base sm:text-sm outline-none"
             >
               <option value="ALL">All countries</option>
               {countries.map((country) => (
@@ -204,13 +319,13 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
             </select>
           </label>
         </div>
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-4 flex gap-2 overflow-x-auto no-scrollbar pr-3 pb-1">
           {categories.map((item) => (
             <button
               key={item}
               onClick={() => setCategory(item)}
               className={cn(
-                "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold",
+                "min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold",
                 category === item
                   ? "bg-foreground text-background"
                   : "bg-secondary text-muted-foreground",
@@ -221,7 +336,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
           ))}
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-          <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto no-scrollbar pr-3 pb-1">
             <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
               <Layers className="size-3.5 text-primary" /> Tier:
             </span>
@@ -232,7 +347,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
                   key={item}
                   onClick={() => setTier(item)}
                   className={cn(
-                    "flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                    "flex min-h-[34px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
                     tier === item
                       ? "bg-primary text-primary-foreground font-semibold"
                       : "bg-secondary/70 text-muted-foreground hover:text-foreground",
@@ -280,7 +395,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
               Source and publish verified national & global brands from any country directly into the live directory.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <select
               value={countryCode !== "ALL" ? countryCode : sourcingCountry}
               onChange={(e) => {
@@ -288,7 +403,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
                 setCountryCode(e.target.value);
               }}
               aria-label="Select country to source brands"
-              className="h-9 rounded-lg border border-[#d6a928]/40 bg-slate-900 px-2.5 text-xs font-semibold text-white outline-none"
+              className="h-10 sm:h-9 w-full sm:w-auto rounded-lg border border-[#d6a928]/40 bg-slate-900 px-2.5 text-xs font-semibold text-white outline-none"
             >
               {SUPPORTED_IMPORT_COUNTRIES.map(([code, label]) => (
                 <option key={code} value={code}>
@@ -312,7 +427,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
                   query,
                 )
               }
-              className="h-9 gap-1.5 bg-[#d6a928] font-bold text-slate-950 hover:bg-[#e5b935]"
+              className="h-10 sm:h-9 w-full sm:w-auto justify-center gap-1.5 bg-[#d6a928] font-bold text-slate-950 hover:bg-[#e5b935]"
             >
               {sourcing ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
               <span>
@@ -323,6 +438,43 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
             </Button>
           </div>
         </div>
+        {query.trim().length >= 2 && (searchingGlobal || globalHits.length > 0) && (
+          <div className="mt-4 rounded-2xl border border-[#d6a928]/40 bg-amber-50/40 dark:bg-slate-950/60 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#b88914] dark:text-[#f5d061]">
+                Global Wikidata Entity Discovery · Rate Anything Not Yet Listed
+              </p>
+              {searchingGlobal && <Loader2 className="size-3.5 animate-spin text-[#d6a928]" />}
+            </div>
+            {globalHits.length > 0 && (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {globalHits.map((cand) => (
+                  <div
+                    key={cand.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"
+                  >
+                    <div className="min-w-0">
+                      <p translate="no" className="notranslate truncate text-xs font-bold text-foreground">
+                        {cand.name}
+                      </p>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {cand.category} · {cand.description}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => void handleOnboardGlobalCandidate(cand)}
+                      className="h-8 shrink-0 bg-[#d6a928] px-2.5 text-[11px] font-black text-slate-950 hover:bg-[#e5b935]"
+                    >
+                      Add &amp; Rate
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {countriesQuery.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -347,7 +499,9 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
                   <BrandLogo
                     name={brand.name}
                     url={
-                      brand.signedLogoUrl ?? (domain ? `https://logo.clearbit.com/${domain}` : null)
+                      brand.signedLogoUrl ??
+                      brand.logo_url ??
+                      (domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` : null)
                     }
                     className="size-14 rounded-2xl text-lg"
                   />
@@ -428,6 +582,20 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
             Pull live brands for {countryCode !== "ALL" ? countryName(countryCode) : "any country"} from Wikidata & our Global Country Atlas in one click.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {query.trim().length > 1 && (
+              <Button
+                disabled={crawlingMissing}
+                onClick={() => void handleCrawlMissingQuery()}
+                className="gap-1.5 bg-slate-950 font-bold text-[#f5d061] hover:bg-slate-900 dark:bg-[#d6a928] dark:text-slate-950 dark:hover:bg-[#e5b935]"
+              >
+                {crawlingMissing ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                <span>
+                  {crawlingMissing
+                    ? "Crawling Live Website..."
+                    : `Crawl, Add & Rate "${query.trim()}" Now`}
+                </span>
+              </Button>
+            )}
             <Button
               disabled={sourcing}
               onClick={() =>

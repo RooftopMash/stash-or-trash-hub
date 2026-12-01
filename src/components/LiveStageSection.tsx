@@ -156,22 +156,24 @@ export function LiveStageSection({
     <section
       aria-label="Live Brand Launches, Relaunches and Consumer Broadcasts"
       suppressHydrationWarning
-      className="rounded-3xl border-2 border-[#d6a928]/50 bg-slate-950 p-5 text-white shadow-lg sm:p-7"
+      className="rounded-2xl sm:rounded-3xl border-2 border-[#d6a928]/50 bg-slate-950 p-4 text-white shadow-lg sm:p-7"
     >
       {/* Top Stage Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-800 pb-5 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+      <div className="flex flex-col gap-3 sm:gap-4 border-b border-slate-800 pb-4 sm:pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-white">
               <Radio className="h-3.5 w-3.5 animate-pulse" />
               {t("liveStage.liveStageBadge", { defaultValue: "LIVE STAGE" })}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6a928]/50 bg-[#d6a928]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#f5d061]">
-              <Rocket className="h-3.5 w-3.5 text-[#d6a928]" />
-              {t("liveStage.broadcastsBadge", { defaultValue: "Brand Product Launches, Relaunches & Consumer Cams" })}
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#d6a928]/50 bg-[#d6a928]/15 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#f5d061] leading-snug">
+              <Rocket className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
+              <span className="truncate sm:whitespace-normal">
+                {t("liveStage.broadcastsBadge", { defaultValue: "Brand Product Launches, Relaunches & Consumer Cams" })}
+              </span>
             </span>
           </div>
-          <h2 className="mt-2.5 font-display text-xl font-black tracking-tight text-white sm:text-2xl">
+          <h2 className="mt-2.5 font-display text-lg sm:text-2xl font-black tracking-tight text-white">
             {t("liveStage.heading", { defaultValue: "Watch Live Brand Reveals, Vote Stash or Trash & Claim Instant Launch Perks" })}
           </h2>
           <p className="mt-1 max-w-3xl text-xs text-slate-300 sm:text-sm">
@@ -182,12 +184,12 @@ export function LiveStageSection({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
           {(persona === "brand_owner" || isDeveloper) && (
             <Button
               size="sm"
               onClick={() => openHostStudio("brand_owner", "product_launch")}
-              className="gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935]"
+              className="min-h-[40px] justify-center gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935]"
             >
               <Rocket className="h-4 w-4" />
               {t("liveStage.hostBrandLaunch", { defaultValue: "Host Brand Launch / Relaunch" })}
@@ -198,7 +200,7 @@ export function LiveStageSection({
               size="sm"
               variant="outline"
               onClick={() => openHostStudio("consumer")}
-              className="gap-1.5 border-rose-500/60 bg-rose-600/15 font-bold text-rose-300 hover:bg-rose-600/25 hover:text-white"
+              className="min-h-[40px] justify-center gap-1.5 border-rose-500/60 bg-rose-600/15 font-bold text-rose-300 hover:bg-rose-600/25 hover:text-white"
             >
               <Video className="h-4 w-4" />
               {t("liveStage.consumerCam", { defaultValue: "Consumer Situation Cam" })}
@@ -208,13 +210,13 @@ export function LiveStageSection({
       </div>
 
       {/* Filter Bar */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-900 p-1 border border-slate-800">
+      <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-xl bg-slate-900 p-1 border border-slate-800 sm:flex-wrap">
           <button
             type="button"
             onClick={() => setFilter("all")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer",
+              "min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer",
               filter === "all"
                 ? "bg-[#d6a928] text-slate-950"
                 : "text-slate-300 hover:text-white",
@@ -226,7 +228,7 @@ export function LiveStageSection({
             type="button"
             onClick={() => setFilter("brand_owner")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer",
+              "min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer",
               filter === "brand_owner"
                 ? "bg-[#d6a928] text-slate-950"
                 : "text-slate-300 hover:text-white",
@@ -239,7 +241,7 @@ export function LiveStageSection({
             type="button"
             onClick={() => setFilter("consumer")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer",
+              "min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer",
               filter === "consumer"
                 ? "bg-rose-600 text-white"
                 : "text-slate-300 hover:text-white",
@@ -251,7 +253,7 @@ export function LiveStageSection({
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-300">
-          <BellRing className="h-3.5 w-3.5 text-[#d6a928]" />
+          <BellRing className="h-3.5 w-3.5 shrink-0 text-[#d6a928]" />
           <span>{t("liveStage.followersAlerted", { defaultValue: "Followers are auto-alerted when a Brand goes live" })}</span>
         </div>
       </div>
@@ -409,11 +411,11 @@ export function LiveStageSection({
 
               {/* Bottom Bar: Live Stash/Trash Launch Pulse + Watch Stream CTA */}
               <div className="mt-4 border-t border-slate-800 pt-3">
-                <div className="flex items-center justify-between text-[11px] font-bold">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-bold">
                   <span className="text-[#f5d061] tabular-nums">
                     🪙 {stashPct}% {t("vote.stash", { defaultValue: "Stash" })} ({session.stashVotes})
                   </span>
-                  <span className="text-[10px] uppercase tracking-wider text-slate-300">
+                  <span className="hidden sm:inline text-[10px] uppercase tracking-wider text-slate-300">
                     {session.persona === "brand_owner"
                       ? t("liveStage.launchPulse", { defaultValue: "Live Launch Pulse" })
                       : t("liveStage.communityVerdict", { defaultValue: "Live Community Verdict" })}
@@ -433,14 +435,14 @@ export function LiveStageSection({
                   />
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
+                <div className="mt-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
+                  <div className="grid grid-cols-2 sm:flex items-center gap-1.5">
                     <Button
                       type="button"
                       size="sm"
                       onClick={() => handleVote(session, "stash")}
                       className={cn(
-                        "h-8 gap-1 px-2.5 text-xs font-black",
+                        "h-9 sm:h-8 gap-1 px-2.5 text-xs font-black",
                         userVote === "stash"
                           ? "bg-[#d6a928] text-slate-950 ring-2 ring-white"
                           : "bg-slate-800 text-[#f5d061] hover:bg-[#d6a928] hover:text-slate-950",
@@ -453,7 +455,7 @@ export function LiveStageSection({
                       size="sm"
                       onClick={() => handleVote(session, "trash")}
                       className={cn(
-                        "h-8 gap-1 px-2.5 text-xs font-black",
+                        "h-9 sm:h-8 gap-1 px-2.5 text-xs font-black",
                         userVote === "trash"
                           ? "bg-rose-600 text-white ring-2 ring-white"
                           : "bg-slate-800 text-slate-300 hover:bg-rose-600 hover:text-white",
@@ -467,7 +469,7 @@ export function LiveStageSection({
                     type="button"
                     size="sm"
                     onClick={() => openWatchSession(session)}
-                    className="h-8 gap-1.5 bg-white px-3 text-xs font-black text-slate-950 hover:bg-slate-200"
+                    className="h-9 sm:h-8 w-full sm:w-auto justify-center gap-1.5 bg-white px-3 text-xs font-black text-slate-950 hover:bg-slate-200"
                   >
                     <Radio className="h-3.5 w-3.5 text-rose-600 animate-pulse" />
                     {t("liveStage.watchAndEngage", { defaultValue: "Watch & Engage Live" })}

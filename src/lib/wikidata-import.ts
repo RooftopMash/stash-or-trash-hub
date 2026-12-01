@@ -492,7 +492,7 @@ async function searchWikidataEntitiesForCountry(
         const name = item.label?.trim() ?? "";
         const desc = (item.description ?? "").toLowerCase();
         if (!name || /^Q\d+$/i.test(name)) continue;
-        // Filter out non-company/brand entities when doing general country discovery
+        // Include companies, sports teams (men's/women's), rating agencies, universities, artists & public institutions
         const looksLikeBrand =
           Boolean(searchQuery?.trim()) ||
           desc.includes("company") ||
@@ -507,25 +507,33 @@ async function searchWikidataEntitiesForCountry(
           desc.includes("conglomerate") ||
           desc.includes("chain") ||
           desc.includes("manufacturer") ||
-          desc.includes("service");
+          desc.includes("service") ||
+          desc.includes("football club") ||
+          desc.includes("sports") ||
+          desc.includes("team") ||
+          desc.includes("rating agency") ||
+          desc.includes("university") ||
+          desc.includes("organization");
 
         if (!looksLikeBrand) continue;
         const slug = slugify(name);
         if (!slug || results.has(item.id)) continue;
 
         let category = "Consumer Brand";
-        if (desc.includes("bank") || desc.includes("financial") || desc.includes("fintech")) {
-          category = "Banking & Finance";
+        if (desc.includes("bank") || desc.includes("financial") || desc.includes("fintech") || desc.includes("rating agency")) {
+          category = "Banking & Financial Services";
         } else if (desc.includes("airline") || desc.includes("aviation")) {
-          category = "Airlines & Travel";
+          category = "Travel, Tourism & Hospitality";
         } else if (desc.includes("telecom")) {
-          category = "Telecoms";
+          category = "Telecommunications";
         } else if (desc.includes("supermarket") || desc.includes("retail") || desc.includes("grocery")) {
-          category = "Retail & Supermarkets";
+          category = "Retail & E-commerce";
         } else if (desc.includes("food") || desc.includes("restaurant") || desc.includes("beverage")) {
-          category = "Food & Beverages";
+          category = "Food Service & Restaurants";
+        } else if (desc.includes("football") || desc.includes("rugby") || desc.includes("cricket") || desc.includes("sports") || desc.includes("team")) {
+          category = "Sports & Recreation";
         } else if (desc.includes("tech") || desc.includes("software")) {
-          category = "Technology";
+          category = "Technology & Software";
         }
 
         results.set(item.id, {
@@ -547,6 +555,69 @@ async function searchWikidataEntitiesForCountry(
   );
 
   return [...results.values()].slice(0, limit);
+}
+
+/**
+ * Search ANY global brand, sports team (men's or women's), public figure, rating agency,
+ * or institution directly via Wikidata's global entity search API so no brand is left out.
+ */
+export async function searchGlobalEntitiesOnWikidata(query: string, limit = 8): Promise<Candidate[]> {
+  const clean = query.trim();
+  if (clean.length < 2) return [];
+  try {
+    const url = `${WIKIDATA_API}?action=wbsearchentities&search=${encodeURIComponent(
+      clean,
+    )}&language=en&limit=${limit}&format=json&origin=*`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const json = (await res.json()) as {
+      search?: Array<{ id: string; label?: string; description?: string }>;
+    };
+    const out: Candidate[] = [];
+    for (const item of json.search ?? []) {
+      const name = item.label?.trim() ?? "";
+      const desc = item.description ?? "";
+      if (!name || /^Q\d+$/i.test(name)) continue;
+      const lower = desc.toLowerCase();
+      let category = "Other";
+      if (lower.includes("football") || lower.includes("rugby") || lower.includes("cricket") || lower.includes("sport") || lower.includes("athlete") || lower.includes("club")) {
+        category = "Sports & Recreation";
+      } else if (lower.includes("bank") || lower.includes("financial") || lower.includes("credit rating")) {
+        category = "Banking & Financial Services";
+      } else if (lower.includes("software") || lower.includes("tech") || lower.includes("artificial intelligence")) {
+        category = "Technology & Software";
+      } else if (lower.includes("social") || lower.includes("search engine")) {
+        category = "AI & Search Platforms";
+      } else if (lower.includes("fashion") || lower.includes("clothing") || lower.includes("apparel")) {
+        category = "Fashion & Apparel";
+      } else if (lower.includes("retail") || lower.includes("supermarket")) {
+        category = "Retail & E-commerce";
+      } else if (lower.includes("airline") || lower.includes("hotel")) {
+        category = "Travel, Tourism & Hospitality";
+      } else if (lower.includes("singer") || lower.includes("actor") || lower.includes("musician") || lower.includes("band") || lower.includes("film")) {
+        category = "Entertainment, Arts & Culture";
+      } else if (lower.includes("politician") || lower.includes("party") || lower.includes("government")) {
+        category = "Political & Civic";
+      }
+      out.push({
+        id: `wd-${item.id}`,
+        source: "wikidata",
+        source_id: item.id,
+        name,
+        slug: slugify(name) || item.id.toLowerCase(),
+        country: "GLOBAL",
+        category,
+        description: desc || `${name} — Global entity indexed via Wikidata`,
+        website: null,
+        logo_url: null,
+        status: "pending",
+        created_at: new Date().toISOString(),
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -587,7 +658,7 @@ export async function discoverBrandsForCountry(input: {
       category: b.category,
       description: b.description,
       website: `https://${b.domain}`,
-      logo_url: `https://logo.clearbit.com/${b.domain}`,
+      logo_url: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(b.domain)}&sz=128`,
       status: "pending",
       created_at: new Date().toISOString(),
       sitelinks: 500,
@@ -633,7 +704,7 @@ export async function discoverBrandsForCountry(input: {
         if (!logoUrl && websiteUrl) {
           try {
             const host = new URL(websiteUrl).hostname.replace(/^www\./, "");
-            logoUrl = `https://logo.clearbit.com/${host}`;
+            logoUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
           } catch {
             /* ignore */
           }

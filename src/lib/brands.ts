@@ -159,7 +159,19 @@ export async function fetchBrands(): Promise<Brand[]> {
     }
   }
 
-  const combined = [...firestoreBrands, ...localImported, ...legacyBrands];
+  let autoIndexedSites: Brand[] = [];
+  if (typeof window !== "undefined") {
+    try {
+      const rawAuto = window.localStorage.getItem("sot-auto-indexed-brands-v1");
+      if (rawAuto) {
+        autoIndexedSites = JSON.parse(rawAuto) as Brand[];
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const combined = [...autoIndexedSites, ...firestoreBrands, ...localImported, ...legacyBrands];
   const seenSlugs = new Set<string>();
   const seenNames = new Set<string>();
   const deduped: Brand[] = [];
@@ -326,6 +338,7 @@ export async function searchBrands(query: string, limit = 8): Promise<Brand[]> {
         (b) =>
           b.name.toLowerCase().includes(lowerQ) ||
           b.slug.toLowerCase().includes(lowerQ) ||
+          (b.website && b.website.toLowerCase().includes(lowerQ)) ||
           (b.category && b.category.toLowerCase().includes(lowerQ))
       );
       matched.sort((a, b) => {

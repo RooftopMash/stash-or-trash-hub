@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-white" suppressHydrationWarning>
+    <div className="relative min-h-screen overflow-x-hidden bg-white dark:bg-[#090d16]" suppressHydrationWarning>
       <Header />
       <main id="main-content" suppressHydrationWarning>
         <SotHomeHero />

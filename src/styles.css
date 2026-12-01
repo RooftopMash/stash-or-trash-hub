@@ -2,7 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Township Coin Spinning on Flat Surfaces (Zwepe / R5 / R2 game):
    1. Initial finger-flick impulse launching off the desk/stoop

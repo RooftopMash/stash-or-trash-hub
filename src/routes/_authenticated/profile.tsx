@@ -268,16 +268,16 @@ function ProfilePage() {
         "min-h-screen transition-colors duration-300",
         persona === "brand_owner"
           ? "bg-gradient-to-b from-slate-950 via-[#0a1128] to-slate-950 text-white"
-          : "bg-gradient-to-b from-amber-50/60 via-white to-slate-50 text-slate-900",
+          : "bg-gradient-to-b from-amber-50/60 via-white to-slate-50 text-slate-900 dark:from-[#120f07] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100",
       )}
     >
       <Header />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-8">
         {/* DEVELOPER-ONLY INSPECTION TOGGLE (HIDDEN FROM ALL REGULAR PERSONAL USERS & BRAND OWNERS) */}
         {isDeveloper && (
-          <div className="mb-6 rounded-2xl border border-dashed border-[#d6a928]/60 bg-card p-3 shadow-xs">
+          <div className="mb-5 rounded-2xl border border-dashed border-[#d6a928]/60 bg-card p-3 shadow-xs">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs">
+              <div className="text-xs min-w-0">
                 <span className="font-black uppercase tracking-wider text-[#b88914]">
                   🛠️ Developer-Only Inspection Toggle (Hidden from Users &amp; Brands):
                 </span>{" "}
@@ -286,32 +286,32 @@ function ProfilePage() {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-secondary p-1 shrink-0">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl bg-secondary p-1 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setPersona("consumer")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer",
+                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
                     persona === "consumer"
                       ? "bg-[#d6a928] text-slate-950 shadow-xs"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <Coins className="h-3.5 w-3.5" />
-                  DEV Preview: Personal User
+                  DEV: Personal User
                 </button>
                 <button
                   type="button"
                   onClick={() => setPersona("brand_owner")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer",
+                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
                     persona === "brand_owner"
                       ? "bg-slate-950 text-[#f5d061] shadow-xs"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <Building2 className="h-3.5 w-3.5" />
-                  DEV Preview: Brand Desk
+                  DEV: Brand Desk
                 </button>
               </div>
             </div>
@@ -329,22 +329,22 @@ function ProfilePage() {
             />
 
             {/* Executive Corporate Identity Dossier Header */}
-            <section className="rounded-3xl border-2 border-[#d6a928] bg-slate-950 p-6 text-white shadow-lg sm:p-8">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <section className="rounded-2xl sm:rounded-3xl border-2 border-[#d6a928] bg-slate-950 p-4 text-white shadow-lg sm:p-8">
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center min-w-0">
                   {profile?.avatar_url ? (
                     <img
                       src={profile.avatar_url}
                       alt={profile.display_name}
-                      className="h-24 w-24 shrink-0 rounded-2xl border-2 border-[#d6a928] object-cover"
+                      className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-2xl border-2 border-[#d6a928] object-cover"
                     />
                   ) : (
-                    <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-[#d6a928] bg-slate-900 font-display text-3xl font-black text-[#f5d061]">
+                    <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-[#d6a928] bg-slate-900 font-display text-2xl sm:text-3xl font-black text-[#f5d061]">
                       {(profile?.display_name ?? user.email ?? "B").charAt(0).toUpperCase()}
                     </div>
                   )}
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-md bg-[#d6a928] px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950">
                         <BadgeCheck className="h-3.5 w-3.5" />
@@ -355,7 +355,7 @@ function ProfilePage() {
                       </span>
                     </div>
 
-                    <h1 className="mt-2 font-display text-3xl font-black tracking-tight text-white">
+                    <h1 className="mt-2 font-display text-2xl sm:text-3xl font-black tracking-tight text-white">
                       {profile?.display_name ?? user.email?.split("@")[0] ?? "Executive Custodian"}
                     </h1>
                     <p className="mt-1 text-sm text-slate-300">
@@ -363,7 +363,7 @@ function ProfilePage() {
                         "Official Brand Custodian, Product Launch Host & Executive Customer Experience Representative on Stash Or Trash."}
                     </p>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-300">
                       <span>
                         Managed Portfolio: <strong className="text-[#f5d061]">{managedBrands.length} Brands</strong>
                       </span>
@@ -379,10 +379,10 @@ function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                   <Button
                     onClick={() => navigate({ to: "/dashboard" })}
-                    className="gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935]"
+                    className="min-h-[42px] gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935]"
                   >
                     <LayoutDashboard className="h-4 w-4" />
                     Open Brand Command Dashboard
@@ -441,7 +441,7 @@ function ProfilePage() {
             </section>
 
             {/* Managed Brands & 1-Click Live Launch / Relaunch Studio Matrix */}
-            <section className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+            <section className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs">
               <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="font-display text-xl font-black flex items-center gap-2">
@@ -609,41 +609,41 @@ function ProfilePage() {
             {isLoading ? (
               <Skeleton className="h-48 w-full rounded-2xl" />
             ) : (
-              <section className="rounded-3xl border-2 border-[#d6a928]/60 bg-gradient-to-b from-[#fffbeb] via-amber-50/30 to-white p-6 text-slate-950 shadow-sm">
+              <section className="rounded-2xl sm:rounded-3xl border-2 border-[#d6a928]/60 bg-gradient-to-b from-[#fffbeb] via-amber-50/30 to-white dark:from-[#1b1507] dark:via-slate-900 dark:to-slate-900/95 p-4 sm:p-6 text-slate-950 dark:text-slate-100 shadow-sm">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center min-w-0">
                     {profile?.avatar_url ? (
                       <img
                         src={profile.avatar_url}
                         alt={profile.display_name}
-                        className="h-20 w-20 shrink-0 rounded-2xl border-2 border-[#d6a928] object-cover"
+                        className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl border-2 border-[#d6a928] object-cover"
                       />
                     ) : (
-                      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-950 bg-[#d6a928] font-display text-2xl font-black text-slate-950">
+                      <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-950 dark:border-[#d6a928] bg-[#d6a928] font-display text-xl sm:text-2xl font-black text-slate-950">
                         {(profile?.display_name ?? "?").charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 rounded-md bg-slate-950 px-2.5 py-0.5 text-[11px] font-black text-[#f5d061]">
                           <Trophy className="h-3 w-3 text-[#d6a928]" />
                           {voterRankTitle}
                         </span>
-                        <span className="text-xs font-bold text-amber-900 tabular-nums">
+                        <span className="text-xs font-bold text-amber-900 dark:text-[#f5d061] tabular-nums">
                           · {bonusPoints + (profile?.trust_score ?? 0)} SOT Play Points
                         </span>
                       </div>
 
-                      <h1 className="mt-2 font-display text-2xl font-black text-slate-950 sm:text-3xl">
+                      <h1 className="mt-2 font-display text-2xl font-black text-slate-950 dark:text-white sm:text-3xl">
                         {profile?.display_name ?? "Anonymous Member"}
                       </h1>
-                      <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                        {t("social.trustScore")}: <strong>{profile?.trust_score ?? 75}</strong> ·{" "}
-                        <span>{acceptedFriends.length} Mutual Friends</span> ·{" "}
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>{t("social.trustScore")}: <strong>{profile?.trust_score ?? 75}</strong> ·</span>
+                        <span>{acceptedFriends.length} Mutual Friends ·</span>
                         <span>{followers ?? 0} Followers</span>
                       </p>
-                      <p className="mt-1.5 text-sm text-slate-700">
+                      <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300">
                         {profile?.bio || t("profile.noBio")}
                       </p>
 
@@ -655,7 +655,7 @@ function ProfilePage() {
                           avatarUrl={profile?.avatar_url ?? null}
                           onSaved={() => refetch()}
                         />
-                        <Button asChild size="sm" variant="outline" className="gap-1.5 border-slate-300 bg-white text-slate-900">
+                        <Button asChild size="sm" variant="outline" className="min-h-[38px] gap-1.5 border-slate-300 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
                           <Link to="/users/$id" params={{ id: user.id }}>
                             <ExternalLink className="h-3.5 w-3.5" /> {t("profile.viewPublic")}
                           </Link>
@@ -665,24 +665,24 @@ function ProfilePage() {
                   </div>
 
                   {/* Interactive Daily Zwepe Gold Coin Spin Streak Card */}
-                  <div className="flex flex-col items-center rounded-2xl border border-[#d6a928] bg-white p-4 text-center shadow-xs sm:w-64">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-800">
+                  <div className="flex flex-col items-center rounded-2xl border border-[#d6a928] bg-white dark:bg-slate-950/90 p-4 text-center shadow-xs w-full sm:w-64 shrink-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-[#f5d061]">
                       🪙 Daily Zwepe Spin Streak
                     </span>
-                    <p className="mt-1 font-display text-lg font-black text-slate-950">
+                    <p className="mt-1 font-display text-lg font-black text-slate-950 dark:text-white">
                       {dailySpinDone ? "Streak Active! (+25 pts)" : "Spin for +25 Trust Pts"}
                     </p>
                     <Button
                       size="sm"
                       onClick={handleSpinDailyBonus}
-                      className="mt-2.5 w-full gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935]"
+                      className="mt-2.5 min-h-[42px] w-full gap-1.5 bg-[#d6a928] font-black text-slate-950 hover:bg-[#e5b935]"
                     >
                       <Coins className="h-4 w-4" />
                       {dailySpinDone ? "Spin Zwepe Coin Again" : "Spin Daily Zwepe Coin"}
                     </Button>
                     <Link
                       to="/scan"
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:underline"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:underline"
                     >
                       <ScanBarcode className="h-3 w-3 text-[#d6a928]" /> Scan Barcode for Vouchers →
                     </Link>
@@ -692,18 +692,18 @@ function ProfilePage() {
             )}
 
             {/* CONSUMER REWARDS & CLAIMED LIVE LAUNCH PERKS WALLET */}
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-display text-lg font-black flex items-center gap-2">
-                    <Gift className="h-5 w-5 text-[#d6a928]" />
-                    My Claimed Launch Perks &amp; Recovery Vouchers Wallet ({claimedPerks.length})
+                    <Gift className="h-5 w-5 shrink-0 text-[#d6a928]" />
+                    <span>My Claimed Launch Perks &amp; Recovery Vouchers Wallet ({claimedPerks.length})</span>
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     Promo codes and genuine replacement vouchers you claimed during Live Brand Launches or Product Authenticity Scans.
                   </p>
                 </div>
-                <Button asChild size="sm" variant="outline" className="gap-1.5 text-xs font-bold">
+                <Button asChild size="sm" variant="outline" className="min-h-[38px] gap-1.5 text-xs font-bold">
                   <Link to="/">
                     <Sparkles className="h-3.5 w-3.5 text-[#d6a928]" /> Watch Live Launches for More Perks
                   </Link>
@@ -714,7 +714,7 @@ function ProfilePage() {
                 {claimedPerks.map((perk) => (
                   <div
                     key={perk.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#d6a928]/40 bg-[#d6a928]/5 p-3.5"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-[#d6a928]/40 bg-[#d6a928]/5 p-3.5"
                   >
                     <div className="min-w-0">
                       <span className="text-[10px] font-black uppercase tracking-wider text-[#b88914]">
@@ -734,7 +734,7 @@ function ProfilePage() {
                         await navigator.clipboard?.writeText(perk.promoCode);
                         toast.success(`Copied promo code ${perk.promoCode}!`);
                       }}
-                      className="shrink-0 gap-1 text-xs font-bold"
+                      className="min-h-[36px] w-full sm:w-auto shrink-0 gap-1 text-xs font-bold"
                     >
                       <Copy className="h-3.5 w-3.5" /> Copy
                     </Button>

@@ -32,6 +32,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { LiveStageSection } from "@/components/LiveStageSection";
 import { HeroInteractiveStage } from "@/components/HeroInteractiveStage";
+import { WebsiteUrlRanker } from "@/components/WebsiteUrlRanker";
 import { VerdictSuccess, triggerVerdictSuccess } from "@/components/VerdictSuccess";
 import { SotPlatformDomainSeal } from "@/components/SotPlatformDomainSeal";
 import {
@@ -282,9 +283,9 @@ const COIN_SKY_BANDS = [
 
 const cascade = [
   { letter: "S", className: "text-[#d6a928]" },
-  { letter: "O", className: "text-slate-950" },
+  { letter: "O", className: "text-slate-950 dark:text-slate-100" },
   { letter: "r", className: "text-[#e34b4b]" },
-  { letter: "T", className: "text-[#2563eb]" },
+  { letter: "T", className: "text-[#2563eb] dark:text-[#60a5fa]" },
 ];
 
 export function SotHomeHero() {
@@ -483,7 +484,7 @@ export function SotHomeHero() {
           "--zwepe-rain-gravity": zwepeConfig.gravity,
         } as CSSProperties
       }
-      className="relative isolate overflow-hidden border-b border-slate-200 bg-white text-slate-950 pb-20 sm:pb-8"
+      className="relative isolate overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090d16] text-slate-950 dark:text-slate-100 pb-20 sm:pb-8"
     >
       {/* Full Split-Screen Falling Watermarks (Left: Falling 3D Coins · Right: Steel Trash Bins) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
@@ -572,36 +573,36 @@ export function SotHomeHero() {
             />
           </div>
           {/* Subtle split ambient tint matching Left Gold / Right Chrome */}
-          <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-b from-amber-50/35 via-transparent to-amber-50/35 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-b from-slate-100/40 via-transparent to-slate-100/40 pointer-events-none" />
+          <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-b from-amber-50/35 via-transparent to-amber-50/35 dark:from-amber-950/20 dark:to-amber-950/15 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-b from-slate-100/40 via-transparent to-slate-100/40 dark:from-slate-900/40 dark:to-slate-900/30 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:gap-10 sm:px-6 lg:py-12">
+        <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-3 py-5 sm:gap-10 sm:px-6 lg:py-12">
           {/* Top Header Text: Crisp Editorial Kicker + Signature Black & Gold Contrast */}
-          <div className="mx-auto max-w-3xl rounded-3xl bg-white/80 px-4 py-3 text-center backdrop-blur-[2px] sm:px-8 sm:py-4">
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#855e00]">
+          <div className="mx-auto max-w-3xl rounded-2xl sm:rounded-3xl bg-white/85 dark:bg-slate-950/80 dark:border dark:border-slate-800/80 px-3 py-3 text-center backdrop-blur-[2px] sm:px-8 sm:py-4">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#855e00] dark:text-[#f5d061]">
                 {t("hero.badge", { defaultValue: "The Brand Barometer" })}
               </p>
               <SotPlatformDomainSeal variant="pill" />
             </div>
 
-            <h1 className="mt-3 font-display text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl leading-[1.08]">
-              <span className="block text-slate-950">
+            <h1 className="mt-2.5 sm:mt-3 font-display text-2xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
+              <span className="block text-slate-950 dark:text-white">
                 {t("hero.headlineBlack", { defaultValue: "Keep what serves you." })}
               </span>
-              <span className="mt-1 block text-[#855e00]">
+              <span className="mt-1 block text-[#855e00] dark:text-[#f5d061]">
                 {t("hero.headlineGold", { defaultValue: "Challenge what does not." })}
               </span>
             </h1>
 
-            <p className="mx-auto mt-3.5 max-w-2xl text-sm font-semibold leading-6 text-slate-800 sm:text-base">
+            <p className="mx-auto mt-3.5 max-w-2xl text-sm font-semibold leading-6 text-slate-800 dark:text-slate-200 sm:text-base">
               {t("hero.subtitle", {
                 defaultValue:
                   "Vote Stash or Trash on your real brand experiences — the CX & PR signal that matters.",
               })}
             </p>
-            <p className="mx-auto mt-1 max-w-xl text-xs font-medium leading-5 text-slate-600 sm:text-sm">
+            <p className="mx-auto mt-1 max-w-xl text-xs font-medium leading-5 text-slate-600 dark:text-slate-400 sm:text-sm">
             {t("hero.tagline", {
               defaultValue:
                 "Every verdict brings brands closer to the people they serve. Cast yours.",
@@ -622,11 +623,16 @@ export function SotHomeHero() {
 
         {/* Transition Toast when clicked */}
         {statusMessage && (
-          <div className="mx-auto flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2 text-xs font-bold text-white shadow-lg animate-in fade-in slide-in-from-bottom-2">
-            <Sparkles className="h-4 w-4 text-[#d6a928]" />
+          <div className="mx-auto flex items-center gap-2 rounded-xl bg-slate-950 dark:bg-[#d6a928] px-5 py-2 text-xs font-bold text-white dark:text-slate-950 shadow-lg animate-in fade-in slide-in-from-bottom-2">
+            <Sparkles className="h-4 w-4 text-[#d6a928] dark:text-slate-950" />
             <span>{statusMessage}</span>
           </div>
         )}
+
+        {/* PASTE ANY LINK: RATE & RANK WEBSITES, SOCIAL MEDIA, SEARCH ENGINES & AI PLATFORMS */}
+        <div className="mx-auto w-full max-w-5xl">
+          <WebsiteUrlRanker brands={brands} />
+        </div>
 
         {/* LIVE BRAND LAUNCHES, RELAUNCHES & CONSUMER BROADCAST STAGE */}
         <div className="mx-auto w-full max-w-5xl">
@@ -634,54 +640,54 @@ export function SotHomeHero() {
         </div>
 
         {/* FULL PLATFORM ECOSYSTEM QUICK-LAUNCH STRIP (NO IMAGES MODIFIED) */}
-        <div className="mx-auto w-full max-w-5xl rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
+        <div className="mx-auto w-full max-w-5xl rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 sm:p-6 shadow-xs">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#855e00]">
+              <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#855e00] dark:text-[#f5d061]">
                 More Than Stash Or Trash · Complete Brand-Consumer Ecosystem
               </p>
-              <h2 className="mt-0.5 font-display text-xl font-black text-slate-950">
+              <h2 className="mt-0.5 font-display text-lg sm:text-xl font-black text-slate-950 dark:text-white">
                 Releases, Authenticity, Innovation Pitches &amp; B2C Collaborations
               </h2>
             </div>
             <Link
               to="/discover"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-black text-[#f5d061] hover:bg-slate-900 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-slate-950 dark:bg-[#d6a928] px-3.5 py-2 text-xs font-black text-[#f5d061] dark:text-slate-950 hover:bg-slate-900 dark:hover:bg-[#e5b935] whitespace-nowrap shrink-0 w-full sm:w-auto"
             >
               Open Full Ecosystem Hub <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
             <Link
               to="/discover"
               search={{ tab: "releases" }}
-              className="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition-colors hover:border-[#d6a928] hover:bg-amber-50/40"
+              className="group rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 sm:p-4 transition-colors hover:border-[#d6a928] hover:bg-amber-50/40 dark:hover:bg-slate-800/80"
             >
               <div className="flex items-center justify-between">
-                <Rocket className="h-5 w-5 text-[#b88914]" />
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 transition-colors" />
+                <Rocket className="h-5 w-5 text-[#b88914] dark:text-[#f5d061]" />
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white transition-colors" />
               </div>
-              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950">
+              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950 dark:text-white">
                 New Releases &amp; Drops
               </h3>
-              <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Explore upcoming launches, limited drops, and official product rollouts.
               </p>
             </Link>
 
             <Link
               to="/scan"
-              className="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition-colors hover:border-emerald-500 hover:bg-emerald-50/40"
+              className="group rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 sm:p-4 transition-colors hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-slate-800/80"
             >
               <div className="flex items-center justify-between">
-                <ShieldCheck className="h-5 w-5 text-emerald-600" />
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 transition-colors" />
+                <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white transition-colors" />
               </div>
-              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950">
+              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950 dark:text-white">
                 Verify Authenticity &amp; Origin
               </h3>
-              <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Scan barcodes/seals and check official domain-verified brand ownership.
               </p>
             </Link>
@@ -689,16 +695,16 @@ export function SotHomeHero() {
             <Link
               to="/discover"
               search={{ tab: "innovations" }}
-              className="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition-colors hover:border-indigo-500 hover:bg-indigo-50/40"
+              className="group rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 sm:p-4 transition-colors hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-slate-800/80"
             >
               <div className="flex items-center justify-between">
-                <Lightbulb className="h-5 w-5 text-indigo-600" />
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 transition-colors" />
+                <Lightbulb className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white transition-colors" />
               </div>
-              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950">
+              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950 dark:text-white">
                 Innovations &amp; C2B Pitches
               </h3>
-              <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Watch brand R&amp;D demos or pitch your own consumer-to-brand innovations.
               </p>
             </Link>
@@ -706,44 +712,59 @@ export function SotHomeHero() {
             <Link
               to="/discover"
               search={{ tab: "events_collabs" }}
-              className="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition-colors hover:border-blue-500 hover:bg-blue-50/40"
+              className="group rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 sm:p-4 transition-colors hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-slate-800/80"
             >
               <div className="flex items-center justify-between">
-                <Handshake className="h-5 w-5 text-blue-600" />
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 transition-colors" />
+                <Handshake className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white transition-colors" />
               </div>
-              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950">
+              <h3 className="mt-2.5 font-display text-sm font-black text-slate-950 dark:text-white">
                 B2C / C2B Events &amp; Collabs
               </h3>
-              <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 RSVP to customer townhalls and apply for brand-creator collaborations.
               </p>
             </Link>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <BadgeCheck className="h-4 w-4 text-[#d6a928]" />
-              Represent an auto-sourced brand? Claim &amp; verify ownership using your official
-              company email domain.
+              Every global brand, stock-listed firm, sports team &amp; rating agency can be rated and claimed via domain email.
             </span>
-            <Link to="/brands" className="font-extrabold text-slate-950 hover:underline">
-              Find &amp; Claim Your Brand →
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/awards"
+                search={{ view: "agencies" }}
+                className="font-extrabold text-slate-950 dark:text-[#f5d061] hover:underline"
+              >
+                Audit Moody&apos;s &amp; S&amp;P →
+              </Link>
+              <Link
+                to="/awards"
+                search={{ view: "institutional" }}
+                className="font-extrabold text-slate-950 dark:text-[#f5d061] hover:underline"
+              >
+                Elections, Awards &amp; Sports →
+              </Link>
+              <Link to="/brands" className="font-extrabold text-slate-950 dark:text-[#f5d061] hover:underline">
+                Find &amp; Claim Brand →
+              </Link>
+            </div>
           </div>
         </div>
 
         {/* STRICT ACCOUNT-SCOPED CALLOUT: PERSONAL USERS ONLY SEE CONSUMER TOOLS; BRAND ACCOUNTS ONLY SEE BRAND SUITE */}
         <div className="mx-auto w-full max-w-5xl">
           {persona === "brand_owner" ? (
-            <div className="flex flex-col justify-between rounded-3xl border-2 border-[#d6a928] bg-slate-950 p-6 text-white shadow-md sm:flex-row sm:items-center gap-6">
+            <div className="flex flex-col justify-between rounded-2xl sm:rounded-3xl border-2 border-[#d6a928] bg-slate-950 p-4 sm:p-6 text-white shadow-md sm:flex-row sm:items-center gap-4 sm:gap-6">
               <div>
                 <span className="inline-block text-xs font-black uppercase tracking-[0.16em] text-[#f5d061]">
                   {t("hero.brandAccountActive", {
                     defaultValue: "🏛️ Official Registered Brand Account Active",
                   })}
                 </span>
-                <h3 className="mt-2 font-display text-2xl font-black text-white">
+                <h3 className="mt-2 font-display text-xl sm:text-2xl font-black text-white">
                   {t("hero.brandSuiteTitle", {
                     defaultValue: "Open Your Dedicated Brand Command & Launch Suite",
                   })}
@@ -755,11 +776,11 @@ export function SotHomeHero() {
                   })}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/dashboard" })}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#d6a928] px-4 py-2.5 text-xs font-black text-slate-950 transition hover:bg-[#e5b935] cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#d6a928] px-4 py-2.5 text-xs font-black text-slate-950 transition hover:bg-[#e5b935] cursor-pointer"
                 >
                   {t("hero.openBrandSuite", { defaultValue: "Open Brand Command Suite" })}{" "}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -767,43 +788,43 @@ export function SotHomeHero() {
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/profile" })}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
                 >
                   {t("hero.openBrandDesk", { defaultValue: "Open Corporate Brand Desk" })}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col justify-between rounded-3xl border-2 border-[#d6a928]/60 bg-gradient-to-b from-[#fffbeb] to-white p-6 shadow-sm sm:flex-row sm:items-center gap-6">
+            <div className="flex flex-col justify-between rounded-2xl sm:rounded-3xl border-2 border-[#d6a928]/60 bg-gradient-to-b from-[#fffbeb] to-white dark:from-amber-950/35 dark:to-slate-900 p-4 sm:p-6 shadow-sm sm:flex-row sm:items-center gap-4 sm:gap-6">
               <div>
-                <span className="inline-block text-xs font-black uppercase tracking-[0.16em] text-amber-800">
+                <span className="inline-block text-xs font-black uppercase tracking-[0.16em] text-amber-800 dark:text-[#f5d061]">
                   {t("hero.consumerFreeBadge", {
                     defaultValue: "🎉 100% Free Forever for Everyday Consumers & Voters",
                   })}
                 </span>
-                <h3 className="mt-2 font-display text-2xl font-black text-slate-950">
+                <h3 className="mt-2 font-display text-xl sm:text-2xl font-black text-slate-950 dark:text-white">
                   {t("hero.consumerFreeTitle", {
                     defaultValue: "Vote Stash or Trash, Scan Barcodes & Claim Live Launch Perks",
                   })}
                 </h3>
-                <p className="mt-1.5 max-w-2xl text-xs font-medium leading-relaxed text-slate-700 sm:text-sm">
+                <p className="mt-1.5 max-w-2xl text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
                   {t("hero.consumerFreeDesc", {
                     defaultValue:
                       "Spin the South African Zwepe Gold Coin, slam Randy the Hungry Trash Can, scan product barcodes before you buy, connect with mutual Friends, and claim instant promo vouchers.",
                   })}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 shrink-0">
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-black text-[#f5d061] transition hover:bg-slate-900"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-slate-950 dark:bg-[#d6a928] px-4 py-2.5 text-xs font-black text-[#f5d061] dark:text-slate-950 transition hover:bg-slate-900 dark:hover:bg-[#e5b935]"
                 >
                   {t("hero.openMyProfile", { defaultValue: "Open My Personal Profile" })}{" "}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
                   to="/scan"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 hover:bg-slate-50"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   {t("hero.scanBarcodeBtn", { defaultValue: "Scan Product Barcode" })}
                 </Link>
@@ -813,71 +834,71 @@ export function SotHomeHero() {
         </div>
 
         {/* LIVE RESULTS & DATA */}
-        <div className="mx-auto w-full max-w-5xl rounded-3xl border border-slate-200 bg-slate-50/70 p-6 shadow-sm sm:p-8">
+        <div className="mx-auto w-full max-w-5xl rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 p-4 shadow-sm sm:p-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="relative flex h-3 w-3">
+              <span className="relative flex h-3 w-3 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
               </span>
-              <h2 className="font-display text-lg font-black uppercase tracking-wide text-slate-950">
+              <h2 className="font-display text-base sm:text-lg font-black uppercase tracking-wide text-slate-950 dark:text-white">
                 {t("hero.liveSentiment", { defaultValue: "Live Brand Barometer & Daily Verdicts" })}
               </h2>
             </div>
-            <div className="flex items-center gap-3 text-xs font-bold text-slate-600">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-slate-600 dark:text-slate-300">
               <span>
                 {totalVotes.toLocaleString()}{" "}
                 {t("hero.realPeopleVerdicts", { defaultValue: "Total Community Votes" })}
               </span>
-              <span className="h-3 w-px bg-slate-300" />
-              <Link to="/awards" className="text-slate-950 hover:underline">
+              <span className="hidden sm:inline h-3 w-px bg-slate-300 dark:bg-slate-700" />
+              <Link to="/awards" className="text-slate-950 dark:text-[#f5d061] hover:underline">
                 {t("hero.seeStandings", { defaultValue: "View Awards Leaderboard →" })}
               </Link>
             </div>
           </div>
 
           {/* Ratio Bar */}
-          <div className="mt-5">
-            <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider">
-              <span className="flex items-center gap-1.5 text-amber-700">
+          <div className="mt-4 sm:mt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
+              <span className="flex items-center gap-1.5 text-amber-700 dark:text-[#f5d061]">
                 <Coins className="h-4 w-4 text-[#d6a928]" />
                 {stashPct}% {t("vote.stash", { defaultValue: "Stash" })} (
                 {totalStashes.toLocaleString()})
               </span>
-              <span className="flex items-center gap-1.5 text-slate-700">
-                <Recycle className="h-4 w-4 text-slate-500" />
+              <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <Recycle className="h-4 w-4 text-slate-500 dark:text-rose-400" />
                 {trashPct}% {t("vote.trash", { defaultValue: "Trash" })} (
                 {totalTrashes.toLocaleString()})
               </span>
             </div>
-            <div className="mt-2 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-200 p-0.5 shadow-inner">
+            <div className="mt-2 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800 p-0.5 shadow-inner">
               <div
                 className="rounded-l-full bg-gradient-to-r from-amber-400 to-[#d6a928] transition-all duration-700"
                 style={{ width: `${stashPct}%` }}
               />
               <div
-                className="rounded-r-full bg-gradient-to-r from-slate-700 to-slate-900 transition-all duration-700"
+                className="rounded-r-full bg-gradient-to-r from-slate-700 to-slate-900 dark:from-rose-600 dark:to-rose-700 transition-all duration-700"
                 style={{ width: `${trashPct}%` }}
               />
             </div>
           </div>
 
           {/* Brand Barometer Interactive Tier Matrix & Pulse */}
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
+          <div className="mt-5 sm:mt-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/90 p-3.5 sm:p-5 shadow-xs">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
                 <div className="flex items-center gap-2">
                   <Layers className="h-4 w-4 text-primary" />
-                  <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-slate-950">
+                  <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-slate-950 dark:text-white">
                     {t("hero.barometerSegmentation", {
                       defaultValue: "Barometer Tier Segmentation",
                     })}
                   </h3>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                  <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
                     {barometerBrands.length} {t("nav.brands", { defaultValue: "Brands" })}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   {t("hero.liveSentimentDesc", {
                     defaultValue:
                       "Filter and compare brand sentiments within defined market tiers.",
@@ -889,7 +910,7 @@ export function SotHomeHero() {
               <div className="flex items-center gap-2">
                 <label
                   htmlFor="barometer-sort-select"
-                  className="text-xs font-semibold text-slate-600"
+                  className="text-xs font-semibold text-slate-600 dark:text-slate-400"
                 >
                   {t("hero.sortBy", { defaultValue: "Sort Barometer:" })}
                 </label>
@@ -898,7 +919,7 @@ export function SotHomeHero() {
                   aria-label={t("hero.sortBy", { defaultValue: "Sort Barometer:" })}
                   value={barometerSort}
                   onChange={(e) => setBarometerSort(e.target.value as "trust" | "tier" | "name")}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 outline-none hover:bg-slate-100 transition-colors"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <option value="trust">
                     {t("hero.trustScore", { defaultValue: "Highest Trust Score" })}
@@ -914,7 +935,7 @@ export function SotHomeHero() {
             </div>
 
             {/* Tier Filter Pills */}
-            <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pr-3 pb-1">
               {BRAND_TIERS.map((tierOption) => {
                 const info = tierOption !== "All tiers" ? getTierInfo(tierOption) : null;
                 const isSelected = barometerTier === tierOption;
@@ -923,10 +944,10 @@ export function SotHomeHero() {
                     key={tierOption}
                     onClick={() => setBarometerTier(tierOption)}
                     className={cn(
-                      "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all",
+                      "flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all",
                       isSelected
-                        ? "bg-slate-950 text-white shadow-xs scale-[1.02]"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-950",
+                        ? "bg-slate-950 text-white dark:bg-[#d6a928] dark:text-slate-950 shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white",
                     )}
                   >
                     {info?.pricePoint && (
@@ -940,14 +961,14 @@ export function SotHomeHero() {
 
             {/* Selected Tier Description Banner */}
             {barometerTier !== "All tiers" && (
-              <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs">
+              <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 p-3 text-xs">
                 <span className="mt-0.5 inline-block size-2 rounded-full shrink-0 bg-primary" />
-                <div className="text-slate-600">
-                  <span className="font-bold text-slate-900">
+                <div className="text-slate-600 dark:text-slate-300">
+                  <span className="font-bold text-slate-900 dark:text-white">
                     {getTierInfo(barometerTier).label} ({getTierInfo(barometerTier).pricePoint}):
                   </span>{" "}
                   {getTierInfo(barometerTier).description}{" "}
-                  <span translate="no" className="notranslate text-slate-600 italic">
+                  <span translate="no" className="notranslate text-slate-600 dark:text-slate-400 italic">
                     {getTierInfo(barometerTier).examples.slice(0, 4).join(", ")}.
                   </span>
                 </div>
@@ -955,25 +976,25 @@ export function SotHomeHero() {
             )}
 
             {/* Top Brands in this Barometer Tier */}
-            <div className="mt-4 grid min-h-[164px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
               {brandsLoading && barometerBrands.length === 0
                 ? [0, 1, 2, 3].map((idx) => (
                     <div
                       key={`barometer-skeleton-${idx}`}
                       aria-hidden="true"
-                      className="flex min-h-[164px] flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5"
+                      className="flex min-h-[136px] sm:min-h-[164px] flex-col justify-between rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-2.5 sm:p-3.5"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <div className="size-8 rounded-lg bg-slate-200/70" />
-                          <div className="h-4 w-16 rounded-md bg-slate-200/70" />
+                          <div className="size-8 rounded-lg bg-slate-200/70 dark:bg-slate-800" />
+                          <div className="h-4 w-16 rounded-md bg-slate-200/70 dark:bg-slate-800" />
                         </div>
-                        <div className="mt-3 h-4 w-28 rounded bg-slate-200/70" />
-                        <div className="mt-1.5 h-3 w-20 rounded bg-slate-200/60" />
+                        <div className="mt-3 h-4 w-28 rounded bg-slate-200/70 dark:bg-slate-800" />
+                        <div className="mt-1.5 h-3 w-20 rounded bg-slate-200/60 dark:bg-slate-800" />
                       </div>
-                      <div className="mt-3 border-t border-slate-100 pt-2.5">
-                        <div className="h-3 w-full rounded bg-slate-200/60" />
-                        <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200" />
+                      <div className="mt-3 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+                        <div className="h-3 w-full rounded bg-slate-200/60 dark:bg-slate-800" />
+                        <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800" />
                       </div>
                     </div>
                   ))
@@ -985,13 +1006,13 @@ export function SotHomeHero() {
                         key={brand.id}
                         to="/brands/$slug"
                         params={{ slug: brand.slug }}
-                        className="group flex min-h-[164px] flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50"
+                        className="group flex min-h-[136px] sm:min-h-[164px] flex-col justify-between rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/70 p-2.5 sm:p-3.5 transition-all hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-[#d6a928]/60 hover:bg-slate-50 dark:hover:bg-slate-900"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <BrandLogo
                               name={brand.name}
-                              url={brand.signedLogoUrl}
+                              url={brand.signedLogoUrl ?? brand.logo_url}
                               className="size-8 rounded-lg text-xs"
                             />
                             <span
@@ -1006,33 +1027,33 @@ export function SotHomeHero() {
                           </div>
                           <h4
                             translate="no"
-                            className="notranslate mt-2.5 font-display text-sm font-bold text-slate-950 truncate group-hover:text-primary transition-colors"
+                            className="notranslate mt-2.5 font-display text-sm font-bold text-slate-950 dark:text-white truncate group-hover:text-primary transition-colors"
                           >
                             {brand.name}
                           </h4>
-                          <p className="text-[11px] text-slate-600 truncate">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                             {brand.category || "Consumer Brand"}
                           </p>
                         </div>
 
-                        <div className="mt-3 border-t border-slate-100 pt-2.5">
+                        <div className="mt-3 border-t border-slate-100 dark:border-slate-800 pt-2.5">
                           <div className="flex items-center justify-between text-[11px] font-bold">
-                            <span className="text-slate-600">
+                            <span className="text-slate-600 dark:text-slate-400">
                               {t("hero.trustScore", { defaultValue: "Trust score" })}:
                             </span>
                             <span
                               className={
                                 trust >= 75
-                                  ? "text-emerald-700"
+                                  ? "text-emerald-700 dark:text-emerald-400"
                                   : trust >= 50
-                                    ? "text-amber-700"
-                                    : "text-rose-700"
+                                    ? "text-amber-700 dark:text-amber-400"
+                                    : "text-rose-700 dark:text-rose-400"
                               }
                             >
                               {trust}%
                             </span>
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                             <div
                               className={cn(
                                 "h-full rounded-full transition-all duration-500",
@@ -1052,15 +1073,15 @@ export function SotHomeHero() {
             </div>
 
             {/* Action link */}
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-              <span className="text-slate-600">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3 text-xs">
+              <span className="text-slate-600 dark:text-slate-400">
                 {t("hero.realPeopleVerdicts", {
                   defaultValue: "Real consumer verdicts shaping trust scores in real time.",
                 })}
               </span>
               <Link
                 to="/brands"
-                className="font-bold text-amber-900 hover:underline inline-flex items-center gap-1"
+                className="font-bold text-amber-900 dark:text-[#f5d061] hover:underline inline-flex items-center gap-1"
               >
                 {t("hero.searchOrBrowse", { defaultValue: "Search brands or browse below" })}{" "}
                 <ChevronRight className="size-3.5" />
@@ -1069,27 +1090,27 @@ export function SotHomeHero() {
           </div>
 
           {/* Top Stash & Top Trash Preview Cards */}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 sm:mt-6 grid gap-4 sm:grid-cols-2">
             {/* Top Stashed of the Day */}
-            <div className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-white p-5 shadow-xs">
+            <div className="flex flex-col justify-between rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-white dark:bg-slate-950/90 p-4 sm:p-5 shadow-xs">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-900">
-                    <Trophy className="h-3.5 w-3.5 text-amber-700" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 dark:bg-amber-500/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-900 dark:text-[#f5d061]">
+                    <Trophy className="h-3.5 w-3.5 text-amber-700 dark:text-[#f5d061]" />
                     {t("hero.topStashedTitle", { defaultValue: "Top Stashed of the Day" })}
                   </span>
-                  <span className="font-display text-sm font-black text-amber-700">
+                  <span className="font-display text-sm font-black text-amber-700 dark:text-[#f5d061] tabular-nums">
                     +{topStashedItem?.stashCount ?? 0}{" "}
                     {t("hero.stashes", { defaultValue: "Stashes" })}
                   </span>
                 </div>
-                <h3 className="mt-3 font-display text-base font-bold text-slate-950 line-clamp-1">
+                <h3 className="mt-3 font-display text-base font-bold text-slate-950 dark:text-white line-clamp-1">
                   {topStashedItem?.title ??
                     t("hero.communityFavoriteFallback", {
                       defaultValue: "Community Favorite Brand",
                     })}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
                   {topStashedItem?.description ??
                     t("hero.communityFavoriteDesc", {
                       defaultValue:
@@ -1097,19 +1118,19 @@ export function SotHomeHero() {
                     })}
                 </p>
                 {topStashedItem?.brandName && (
-                  <p className="mt-2 text-xs font-semibold text-slate-600">
+                  <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
                     {t("hero.brandLabel", { defaultValue: "Brand" })}:{" "}
-                    <span translate="no" className="notranslate text-slate-900 font-bold">
+                    <span translate="no" className="notranslate text-slate-900 dark:text-white font-bold">
                       {topStashedItem.brandName}
                     </span>
                   </p>
                 )}
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100">
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <Link
                   to="/feed"
                   search={{ filter: "stash" }}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-950 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-[#f5d061] hover:text-amber-950 dark:hover:text-amber-300 hover:underline"
                 >
                   {t("feed.stashesOfDay", { defaultValue: "Stashes of the Day" })}{" "}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1118,25 +1139,25 @@ export function SotHomeHero() {
             </div>
 
             {/* Top Trashed of the Day */}
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-300 bg-white p-5 shadow-xs">
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-300 dark:border-rose-500/30 bg-white dark:bg-slate-950/90 p-4 sm:p-5 shadow-xs">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-black uppercase tracking-wider text-slate-800">
-                    <AlertTriangle className="h-3.5 w-3.5 text-slate-700" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-rose-500/20 px-3 py-1 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-rose-300">
+                    <AlertTriangle className="h-3.5 w-3.5 text-slate-700 dark:text-rose-400" />
                     {t("hero.topTrashedTitle", { defaultValue: "Top Trashed of the Day" })}
                   </span>
-                  <span className="font-display text-sm font-black text-slate-900">
+                  <span className="font-display text-sm font-black text-slate-900 dark:text-rose-300 tabular-nums">
                     {topTrashedItem?.trashCount ?? 0}{" "}
                     {t("hero.trashes", { defaultValue: "Trashed" })}
                   </span>
                 </div>
-                <h3 className="mt-3 font-display text-base font-bold text-slate-950 line-clamp-1">
+                <h3 className="mt-3 font-display text-base font-bold text-slate-950 dark:text-white line-clamp-1">
                   {topTrashedItem?.title ??
                     t("hero.criticalCalloutFallback", {
                       defaultValue: "Critical Consumer Callout",
                     })}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
                   {topTrashedItem?.description ??
                     t("hero.criticalCalloutDesc", {
                       defaultValue:
@@ -1144,19 +1165,19 @@ export function SotHomeHero() {
                     })}
                 </p>
                 {topTrashedItem?.brandName && (
-                  <p className="mt-2 text-xs font-semibold text-slate-600">
+                  <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
                     {t("hero.brandLabel", { defaultValue: "Brand" })}:{" "}
-                    <span translate="no" className="notranslate text-slate-900 font-bold">
+                    <span translate="no" className="notranslate text-slate-900 dark:text-white font-bold">
                       {topTrashedItem.brandName}
                     </span>
                   </p>
                 )}
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100">
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <Link
                   to="/feed"
                   search={{ filter: "trash" }}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-slate-950 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-rose-300 hover:text-slate-950 dark:hover:text-rose-200 hover:underline"
                 >
                   {t("feed.trashesOfDay", { defaultValue: "Trashes of the Day" })}{" "}
                   <ArrowRight className="h-3.5 w-3.5" />

@@ -795,7 +795,7 @@ Verified on Stash Or Trash Brand Barometer`;
                 role="tab"
                 aria-selected={activeMode === "barcode"}
                 onClick={() => handleModeChange("barcode")}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   activeMode === "barcode"
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -808,7 +808,7 @@ Verified on Stash Or Trash Brand Barometer`;
                 role="tab"
                 aria-selected={activeMode === "qr_code"}
                 onClick={() => handleModeChange("qr_code")}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   activeMode === "qr_code"
                     ? "bg-blue-600 text-white shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -821,7 +821,7 @@ Verified on Stash Or Trash Brand Barometer`;
                 role="tab"
                 aria-selected={activeMode === "logo"}
                 onClick={() => handleModeChange("logo")}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   activeMode === "logo"
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -834,7 +834,7 @@ Verified on Stash Or Trash Brand Barometer`;
                 role="tab"
                 aria-selected={activeMode === "full_product"}
                 onClick={() => handleModeChange("full_product")}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   activeMode === "full_product"
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -848,7 +848,7 @@ Verified on Stash Or Trash Brand Barometer`;
       </div>
 
       {/* Main Viewport Content */}
-      <div className="p-4 sm:p-6 space-y-5">
+      <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-5">
         {/* Shared Hidden File Input (usable in every camera permission state) */}
         <input
           ref={fileInputRef}
@@ -860,7 +860,7 @@ Verified on Stash Or Trash Brand Barometer`;
 
         {/* If Still Live Camera or Preparing */}
         {!scanResult && (
-          <div className="relative w-full aspect-video sm:aspect-[16/9] max-h-[460px] rounded-2xl overflow-hidden bg-black flex items-center justify-center shadow-inner group">
+          <div className="relative w-full min-h-[340px] sm:min-h-[380px] sm:aspect-[16/9] max-h-[480px] rounded-2xl overflow-hidden bg-black flex items-center justify-center shadow-inner group">
             {/* Live Video Feed (Background Layer) */}
             <video
               ref={videoRef}
@@ -973,7 +973,7 @@ Verified on Stash Or Trash Brand Barometer`;
               <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
                 {/* Mode: Barcode Reticle */}
                 {activeMode === "barcode" && (
-                  <div className="relative w-72 sm:w-96 h-48 border-2 border-emerald-400/80 rounded-2xl shadow-[0_0_20px_rgba(52,211,153,0.3)] flex items-center justify-center overflow-hidden">
+                  <div className="relative w-64 sm:w-96 h-40 sm:h-48 border-2 border-emerald-400/80 rounded-2xl shadow-[0_0_20px_rgba(52,211,153,0.3)] flex items-center justify-center overflow-hidden">
                     {/* Corner accents */}
                     <div className="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400" />
                     <div className="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400" />
@@ -983,7 +983,7 @@ Verified on Stash Or Trash Brand Barometer`;
                     {/* Animated scanning laser line */}
                     <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] animate-[bounce_2s_infinite]" />
 
-                    <div className="text-[11px] font-semibold font-mono tracking-wider text-emerald-300 bg-black/60 px-3 py-1 rounded-full backdrop-blur-sm border border-emerald-500/30">
+                    <div className="text-[10px] sm:text-[11px] font-semibold font-mono tracking-wider text-emerald-300 bg-black/60 px-2.5 sm:px-3 py-1 rounded-full backdrop-blur-sm border border-emerald-500/30">
                       1D RETAIL BARCODE (UPC / EAN)
                     </div>
                   </div>
@@ -991,7 +991,7 @@ Verified on Stash Or Trash Brand Barometer`;
 
                 {/* Mode: QR Code & Anti-Counterfeit Reticle */}
                 {activeMode === "qr_code" && (
-                  <div className="relative w-64 sm:w-72 h-64 sm:h-72 border-2 border-blue-400/90 rounded-2xl shadow-[0_0_24px_rgba(96,165,250,0.35)] flex items-center justify-center overflow-hidden">
+                  <div className="relative w-56 sm:w-72 h-56 sm:h-72 border-2 border-blue-400/90 rounded-2xl shadow-[0_0_24px_rgba(96,165,250,0.35)] flex items-center justify-center overflow-hidden">
                     <div className="absolute -top-1 -left-1 w-8 h-8 border-t-4 border-l-4 border-blue-400" />
                     <div className="absolute -top-1 -right-1 w-8 h-8 border-t-4 border-r-4 border-blue-400" />
                     <div className="absolute -bottom-1 -left-1 w-8 h-8 border-b-4 border-l-4 border-blue-400" />
@@ -1003,7 +1003,7 @@ Verified on Stash Or Trash Brand Barometer`;
                     {/* Animated scanning laser line */}
                     <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent shadow-[0_0_12px_#60a5fa] animate-[bounce_1.8s_infinite]" />
 
-                    <div className="absolute bottom-3 text-[11px] font-semibold font-mono tracking-wider text-blue-300 bg-black/70 px-3 py-1 rounded-full backdrop-blur-sm border border-blue-500/30">
+                    <div className="absolute bottom-3 text-[10px] sm:text-[11px] font-semibold font-mono tracking-wider text-blue-300 bg-black/70 px-2.5 sm:px-3 py-1 rounded-full backdrop-blur-sm border border-blue-500/30">
                       AUTHENTICITY QR / GS1 DIGITAL LINK
                     </div>
                   </div>
@@ -1011,7 +1011,7 @@ Verified on Stash Or Trash Brand Barometer`;
 
                 {/* Mode: Logo & Tag Inspection */}
                 {activeMode === "logo" && (
-                  <div className="relative w-56 sm:w-64 h-56 sm:h-64 border-2 border-amber-400/80 rounded-2xl shadow-[0_0_20px_rgba(251,191,36,0.3)] flex items-center justify-center">
+                  <div className="relative w-52 sm:w-64 h-52 sm:h-64 border-2 border-amber-400/80 rounded-2xl shadow-[0_0_20px_rgba(251,191,36,0.3)] flex items-center justify-center">
                     <div className="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 border-amber-400" />
                     <div className="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 border-amber-400" />
                     <div className="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 border-amber-400" />
@@ -1021,7 +1021,7 @@ Verified on Stash Or Trash Brand Barometer`;
                     <div className="w-8 h-0.5 bg-amber-400/60" />
                     <div className="h-8 w-0.5 bg-amber-400/60 absolute" />
 
-                    <div className="absolute bottom-3 text-[11px] font-semibold font-mono tracking-wider text-amber-300 bg-black/60 px-3 py-1 rounded-full backdrop-blur-sm border border-amber-500/30">
+                    <div className="absolute bottom-3 text-[10px] sm:text-[11px] font-semibold font-mono tracking-wider text-amber-300 bg-black/60 px-2.5 sm:px-3 py-1 rounded-full backdrop-blur-sm border border-amber-500/30">
                       LOGO / EMBROIDERY TARGET
                     </div>
                   </div>
@@ -1030,19 +1030,21 @@ Verified on Stash Or Trash Brand Barometer`;
                 {/* Mode: Full Product & Craftsmanship */}
                 {activeMode === "full_product" && (
                   <div className="relative w-4/5 sm:w-3/4 h-3/4 border-2 border-dashed border-primary/70 rounded-3xl flex items-center justify-center">
-                    <div className="absolute top-4 text-[11px] font-semibold font-mono tracking-wider text-primary bg-black/60 px-3 py-1 rounded-full backdrop-blur-sm border border-primary/30">
+                    <div className="absolute top-4 text-[10px] sm:text-[11px] font-semibold font-mono tracking-wider text-primary bg-black/60 px-2.5 sm:px-3 py-1 rounded-full backdrop-blur-sm border border-primary/30">
                       FULL PRODUCT / SEAMS & MATERIALS
                     </div>
                   </div>
                 )}
 
                 {/* Subtitle helper badge */}
-                <div className="absolute bottom-4 bg-black/75 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10 text-xs text-white/90 font-medium shadow-lg flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                  {activeMode === "barcode" && "Point at 1D UPC-A or EAN-13 barcode on retail box / can"}
-                  {activeMode === "qr_code" && "Center QR code or GS1 Digital Link inside the square"}
-                  {activeMode === "logo" && "Center the brand logo, metal badge, or neck tag"}
-                  {activeMode === "full_product" && "Fit the entire garment, sneaker, bottle or accessory"}
+                <div className="absolute bottom-3 max-w-[92%] text-center bg-black/75 backdrop-blur-md px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full border border-white/10 text-[11px] sm:text-xs text-white/90 font-medium shadow-lg flex items-center justify-center gap-2">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 animate-ping" />
+                  <span>
+                    {activeMode === "barcode" && "Point at 1D UPC-A or EAN-13 barcode on retail box / can"}
+                    {activeMode === "qr_code" && "Center QR code or GS1 Digital Link inside the square"}
+                    {activeMode === "logo" && "Center the brand logo, metal badge, or neck tag"}
+                    {activeMode === "full_product" && "Fit the entire garment, sneaker, bottle or accessory"}
+                  </span>
                 </div>
               </div>
             )}
@@ -2253,23 +2255,23 @@ Verified on Stash Or Trash Brand Barometer`;
             )}
 
             {/* Bottom Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-border">
-              <Button variant="outline" onClick={handleReset} className="w-full sm:w-auto gap-2 text-xs">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-border">
+              <Button variant="outline" onClick={handleReset} className="min-h-[42px] w-full sm:w-auto gap-2 text-xs">
                 <RefreshCw className="h-3.5 w-3.5" /> {t("scanner.scanAnother", { defaultValue: "Scan Another Product" })}
               </Button>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+              <div className="grid grid-cols-1 xs:grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto sm:flex-wrap">
                 <Button
                   variant="outline"
                   onClick={() => setShowBrandDossierModal(true)}
-                  className="flex-1 sm:flex-none gap-2 text-xs font-semibold text-primary border-primary/30 hover:bg-primary/5 shadow-sm"
+                  className="min-h-[40px] gap-2 text-xs font-semibold text-primary border-primary/30 hover:bg-primary/5 shadow-sm"
                 >
                   <FileText className="h-3.5 w-3.5" /> View Brand Dossier
                 </Button>
                 <Button
                   variant="outline"
                   onClick={handlePrintCertificate}
-                  className="flex-1 sm:flex-none gap-2 text-xs font-medium"
+                  className="min-h-[40px] gap-2 text-xs font-medium"
                   title={t("scanner.printCertTitle", { defaultValue: "Print Brand PR & Client Verification Certificate" })}
                 >
                   <Printer className="h-3.5 w-3.5 text-primary" /> {t("scanner.printCert", { defaultValue: "Print PR Audit Certificate" })}
@@ -2277,14 +2279,14 @@ Verified on Stash Or Trash Brand Barometer`;
                 <Button
                   variant="outline"
                   onClick={handleCopyReport}
-                  className="flex-1 sm:flex-none gap-2 text-xs"
+                  className="min-h-[40px] gap-2 text-xs"
                 >
                   <Copy className="h-3.5 w-3.5" /> {t("scanner.copyCert", { defaultValue: "Copy Certificate" })}
                 </Button>
                 {onApplyToPost && (
                   <Button
                     onClick={handleApplyPost}
-                    className="flex-1 sm:flex-none gap-2 text-xs font-semibold shadow-md"
+                    className="min-h-[42px] gap-2 text-xs font-semibold shadow-md"
                   >
                     <FileCheck className="h-3.5 w-3.5" /> {t("scanner.postToBarometer", { defaultValue: "Post to Brand Barometer" })}
                   </Button>

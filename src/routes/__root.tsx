@@ -220,8 +220,13 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContentBoundary>
           <HeadContent />
         </HeadContentBoundary>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=localStorage.getItem('sot-theme')||'light';var d=p==='dark'||(p==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`,
+          }}
+        />
       </head>
-      <body suppressHydrationWarning>
+      <body className="bg-background text-foreground" suppressHydrationWarning>
         {children}
         <Scripts />
       </body>
@@ -234,6 +239,9 @@ function RootComponent() {
 
   useEffect(() => {
     installProductionSecurityShield();
+    void import("@/lib/theme").then(({ applyThemePreference, getStoredThemePreference }) => {
+      applyThemePreference(getStoredThemePreference());
+    });
 
     // Activate non-blocking Google Fonts stylesheet immediately after first paint
     if (typeof document !== "undefined") {
@@ -346,7 +354,7 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <div className="pb-16 md:pb-0">
+          <div className="pb-14 md:pb-0">
             <Outlet />
           </div>
           <VerdictSuccess listenGlobal />

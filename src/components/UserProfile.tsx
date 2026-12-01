@@ -17,6 +17,7 @@ import { isVerdictSoundEnabled, setVerdictSoundEnabled, playCoinSpinSound } from
 import { isDeveloperCodeInspectionActive, toggleDeveloperCodeInspection } from "@/lib/security-shield";
 import { APP_SUPPORTED_LOCALES } from "@/lib/locale-app";
 import { switchAppLanguage } from "@/components/LanguageSwitcher";
+import { ThemeModeToggle } from "@/components/ThemeModeToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -877,6 +878,18 @@ export function UserProfile({
             {/* TAB 2: PREFERENCES (AUDIO, CALL ALERTS, LANGUAGE) */}
             <TabsContent value="preferences" className="mt-4 space-y-4">
               <div className="space-y-3">
+                <div className="space-y-2 rounded-lg border border-border p-3">
+                  <div>
+                    <p className="text-xs font-bold text-foreground">
+                      Display Theme (Light / Dark / Auto)
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Choose how SOrT renders on this device.
+                    </p>
+                  </div>
+                  <ThemeModeToggle variant="segmented" />
+                </div>
+
                 <div className="flex items-center justify-between rounded-lg border border-border p-3">
                   <div className="space-y-0.5 pr-3">
                     <p className="text-xs font-bold text-foreground">

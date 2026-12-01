@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
+  ArrowLeft,
   Ban,
   Building2,
   Check,
@@ -73,6 +74,9 @@ function MessagesPage() {
   const { isBrand } = useRoles();
   const { to, name: searchPartnerName, room, call } = Route.useSearch();
   const [active, setActive] = useState<string | null>(to ?? "sot-community-desk");
+  const [mobilePane, setMobilePane] = useState<"list" | "thread">(() =>
+    to ? "thread" : "list",
+  );
   const [body, setBody] = useState("");
   const [contactSearch, setContactSearch] = useState("");
   const [directoryFilter, setDirectoryFilter] = useState<"all" | "users" | "brands">("all");
@@ -81,8 +85,16 @@ function MessagesPage() {
   const [privacyPanelOpen, setPrivacyPanelOpen] = useState(false);
 
   useEffect(() => {
-    if (to) setActive(to);
+    if (to) {
+      setActive(to);
+      setMobilePane("thread");
+    }
   }, [to]);
+
+  const selectConversation = (id: string) => {
+    setActive(id);
+    setMobilePane("thread");
+  };
 
   const { data: inbox, refetch: refetchInbox } = useQuery({
     queryKey: ["inbox", user?.id],
@@ -325,12 +337,12 @@ function MessagesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50/60 via-white to-slate-50 text-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-teal-50/60 via-white to-slate-50 text-slate-900 dark:from-[#081314] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100">
       <Header />
-      <main className="mx-auto grid max-w-5xl gap-4 px-4 py-8 sm:grid-cols-[310px_1fr]">
-        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stash/20 bg-stash/5 px-4 py-3 text-sm">
-          <div>
-            <p className="font-semibold">
+      <main className="mx-auto grid max-w-5xl gap-3 sm:gap-4 px-3 py-4 sm:px-4 sm:py-8 sm:grid-cols-[310px_1fr]">
+        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stash/20 bg-stash/5 p-3 sm:px-4 sm:py-3 text-sm min-w-0">
+          <div className="min-w-0">
+            <p className="font-semibold leading-snug">
               {isBrand
                 ? "Brand-to-User Messaging & Direct Calling Service (No Phone Number Needed)"
                 : "SOT Messaging & Direct Voice / Video Calling Service"}
@@ -347,15 +359,15 @@ function MessagesPage() {
               .
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Button
               size="sm"
               variant={privacyPanelOpen ? "default" : "outline"}
               onClick={() => setPrivacyPanelOpen((prev) => !prev)}
-              className="gap-1.5 font-bold"
+              className="min-h-[38px] gap-1.5 font-bold text-xs"
             >
               <Lock className="h-3.5 w-3.5 text-[#d6a928]" />
-              {privacyPanelOpen ? "Hide Privacy & Circles" : "My Call & Text Privacy"}
+              {privacyPanelOpen ? "Hide Privacy" : "My Call & Text Privacy"}
             </Button>
             <Button
               size="sm"
@@ -364,9 +376,9 @@ function MessagesPage() {
                 setDialerMode("voice_call");
                 setCallDialerOpen(true);
               }}
-              className="gap-1.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 font-bold dark:text-emerald-400"
+              className="min-h-[38px] gap-1.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 font-bold text-xs dark:text-emerald-400"
             >
-              <PhoneCall className="h-3.5 w-3.5" /> Voice Call Dialer
+              <PhoneCall className="h-3.5 w-3.5" /> Voice Dialer
             </Button>
             <Button
               size="sm"
@@ -374,9 +386,9 @@ function MessagesPage() {
                 setDialerMode("video_call");
                 setCallDialerOpen(true);
               }}
-              className="gap-1.5 bg-slate-950 text-[#d6a928] hover:bg-slate-900 font-bold"
+              className="min-h-[38px] gap-1.5 bg-slate-950 text-[#d6a928] hover:bg-slate-900 font-bold text-xs"
             >
-              <Video className="h-3.5 w-3.5" /> Video Call Dialer
+              <Video className="h-3.5 w-3.5" /> Video Dialer
             </Button>
           </div>
         </div>
@@ -387,7 +399,12 @@ function MessagesPage() {
           </div>
         )}
 
-        <aside className="rounded-2xl border border-border bg-card p-2.5 flex flex-col gap-2">
+        <aside
+          className={cn(
+            "min-w-0 rounded-2xl border border-border bg-card p-2.5 flex flex-col gap-2",
+            mobilePane === "thread" ? "hidden sm:flex" : "flex",
+          )}
+        >
           <div className="flex items-center justify-between px-2 py-1">
             <h1 className="font-display text-lg font-bold">{t("messages.title")} &amp; Calls</h1>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600">
@@ -398,17 +415,17 @@ function MessagesPage() {
           {/* Always-available Live Calling Desk channel so users can test/make calls immediately */}
           <button
             type="button"
-            onClick={() => setActive("sot-community-desk")}
+            onClick={() => selectConversation("sot-community-desk")}
             className={cn(
-              "flex w-full flex-col rounded-lg border border-stash/30 bg-stash/5 px-3 py-2.5 text-left transition-colors hover:bg-stash/10",
+              "flex min-h-[48px] w-full flex-col rounded-lg border border-stash/30 bg-stash/5 px-3 py-2.5 text-left transition-colors hover:bg-stash/10 cursor-pointer",
               active === "sot-community-desk" && "bg-stash/15 ring-1 ring-stash/40",
             )}
           >
-            <span className="flex items-center justify-between">
+            <span className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-foreground">
                 SOT Calling &amp; Resolution Desk
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
+              <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-emerald-600">
                 <Phone className="h-3 w-3" /> <Video className="h-3 w-3" /> Online
               </span>
             </span>
@@ -426,14 +443,14 @@ function MessagesPage() {
               {conversations.map((c) => (
                 <button
                   key={c.partnerId}
-                  onClick={() => setActive(c.partnerId)}
+                  onClick={() => selectConversation(c.partnerId)}
                   className={cn(
-                    "flex w-full flex-col rounded-lg px-3 py-2 text-left transition-colors hover:bg-accent",
+                    "flex min-h-[44px] w-full flex-col rounded-lg px-3 py-2 text-left transition-colors hover:bg-accent cursor-pointer",
                     active === c.partnerId && "bg-accent",
                   )}
                 >
-                  <span className="flex items-center justify-between">
-                    <span className="font-medium text-sm">{c.partnerName}</span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm truncate">{c.partnerName}</span>
                     {c.unread > 0 && (
                       <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
                         {c.unread}
@@ -457,23 +474,23 @@ function MessagesPage() {
 
             {/* Search bar to find any user or brand to call */}
             <div className="relative mb-2 px-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
                 value={contactSearch}
                 onChange={(e) => setContactSearch(e.target.value)}
                 placeholder="Search user or brand to call..."
-                className="h-8 w-full rounded-lg border border-border bg-background pr-2 pl-7 text-xs outline-none focus:border-foreground"
+                className="h-10 sm:h-8 w-full rounded-lg border border-border bg-background pr-2 pl-8 text-base sm:text-xs outline-none focus:border-foreground"
               />
             </div>
 
             {/* Filter pills: All / Users / Brands */}
-            <div className="mb-2 flex items-center gap-1 px-1">
+            <div className="mb-2 flex items-center gap-1.5 px-1 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setDirectoryFilter("all")}
                 className={cn(
-                  "rounded-md px-2 py-1 text-[10px] font-bold transition",
+                  "min-h-[34px] shrink-0 rounded-md px-2.5 py-1 text-xs sm:text-[10px] font-bold transition",
                   directoryFilter === "all"
                     ? "bg-foreground text-background"
                     : "bg-secondary text-muted-foreground hover:text-foreground",
@@ -485,25 +502,25 @@ function MessagesPage() {
                 type="button"
                 onClick={() => setDirectoryFilter("users")}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold transition",
+                  "min-h-[34px] shrink-0 inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs sm:text-[10px] font-bold transition",
                   directoryFilter === "users"
                     ? "bg-foreground text-background"
                     : "bg-secondary text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Users className="h-2.5 w-2.5" /> Users ({directoryUsers.length})
+                <Users className="h-3 w-3" /> Users ({directoryUsers.length})
               </button>
               <button
                 type="button"
                 onClick={() => setDirectoryFilter("brands")}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold transition",
+                  "min-h-[34px] shrink-0 inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs sm:text-[10px] font-bold transition",
                   directoryFilter === "brands"
                     ? "bg-foreground text-background"
                     : "bg-secondary text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Building2 className="h-2.5 w-2.5" /> Brands ({directoryBrands.length})
+                <Building2 className="h-3 w-3" /> Brands ({directoryBrands.length})
               </button>
             </div>
 
@@ -512,14 +529,14 @@ function MessagesPage() {
                 <div
                   key={`${c.kind}-${c.id}`}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-secondary/70",
+                    "flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-secondary/70",
                     active === c.id && "bg-secondary ring-1 ring-[#d6a928]/40",
                   )}
                 >
                   <button
                     type="button"
-                    onClick={() => setActive(c.id)}
-                    className="min-w-0 flex-1 text-left"
+                    onClick={() => selectConversation(c.id)}
+                    className="min-w-0 flex-1 text-left cursor-pointer"
                   >
                     <p className="truncate font-bold text-foreground">{c.name}</p>
                     <p className="truncate text-[10px] text-muted-foreground">{c.context}</p>
@@ -528,26 +545,26 @@ function MessagesPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setActive(c.id);
+                        selectConversation(c.id);
                         setDialerMode("voice_call");
                         setCallDialerOpen(true);
                       }}
                       title={`Voice Call ${c.name}`}
-                      className="inline-flex items-center gap-0.5 rounded-md bg-emerald-500/10 px-1.5 py-1 text-[10px] font-bold text-emerald-600 hover:bg-emerald-500/20"
+                      className="inline-flex h-8 w-8 sm:h-6 sm:w-6 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
                     >
-                      <Phone className="h-2.5 w-2.5" />
+                      <Phone className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        setActive(c.id);
+                        selectConversation(c.id);
                         setDialerMode("video_call");
                         setCallDialerOpen(true);
                       }}
                       title={`Video Call ${c.name}`}
-                      className="inline-flex items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-1 text-[10px] font-bold text-primary hover:bg-primary/20"
+                      className="inline-flex h-8 w-8 sm:h-6 sm:w-6 items-center justify-center rounded-md bg-primary/10 text-primary hover:bg-primary/20"
                     >
-                      <Video className="h-2.5 w-2.5" />
+                      <Video className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
                     </button>
                   </div>
                 </div>
@@ -556,17 +573,29 @@ function MessagesPage() {
           </div>
         </aside>
 
-        <section className="flex min-h-[60vh] flex-col rounded-2xl border border-border bg-card overflow-hidden">
+        <section
+          className={cn(
+            "min-w-0 flex min-h-[65dvh] sm:min-h-[60vh] flex-col rounded-2xl border border-border bg-card overflow-hidden",
+            mobilePane === "list" ? "hidden sm:flex" : "flex",
+          )}
+        >
           {!active ? (
-            <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
               Select a user or brand to message or start a voice/video call.
             </div>
           ) : (
             <>
-              <div className="border-b border-border px-4 py-3 font-semibold flex flex-col gap-2">
+              <div className="border-b border-border px-3 sm:px-4 py-3 font-semibold flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span>{activeName ?? t("messages.to")}</span>
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setMobilePane("list")}
+                      className="inline-flex sm:hidden items-center gap-1 rounded-lg border border-border bg-secondary/60 px-2.5 py-1.5 text-xs font-bold text-foreground min-h-[36px] shrink-0 cursor-pointer"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" /> Chats
+                    </button>
+                    <span className="truncate">{activeName ?? t("messages.to")}</span>
                     {active !== "sot-community-desk" && !active.startsWith("brand-") && relationship && (
                       <span
                         className={cn(
@@ -773,8 +802,9 @@ function MessagesPage() {
                   onChange={(e) => setBody(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && send()}
                   placeholder={t("messages.placeholder")}
+                  className="h-11 sm:h-10 text-base sm:text-sm"
                 />
-                <Button onClick={send} disabled={!body.trim()}>
+                <Button onClick={send} disabled={!body.trim()} className="h-11 sm:h-10 px-4">
                   {t("messages.send")}
                 </Button>
               </div>
