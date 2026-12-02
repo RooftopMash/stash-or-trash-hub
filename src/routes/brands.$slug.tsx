@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Header } from "@/components/Header";
+import { DeveloperViewSwitch } from "@/components/DeveloperViewSwitch";
 import { SeoHelmet } from "@/components/SeoHelmet";
 import { SubmitDialog } from "@/components/SubmitDialog";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -10,6 +11,7 @@ import { BrandVerdict } from "@/components/BrandVerdict";
 import { VerdictTally } from "@/components/VerdictTally";
 import { ItemCard } from "@/components/ItemCard";
 import { useAuth } from "@/hooks/useAuth";
+import { useRoles } from "@/hooks/useRoles";
 import {
   fetchBrandBySlug,
   fetchMyVerificationRequest,
@@ -55,6 +57,7 @@ import {
   Globe,
   Handshake,
   Lightbulb,
+  LayoutDashboard,
   Rocket,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -171,6 +174,7 @@ function BrandPage() {
   const { slug } = Route.useParams();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { isDeveloper, persona } = useRoles();
   const navigate = useNavigate();
 
   // Active Hub Tab: "feed" | "releases" | "verifier" | "innovations" | "events_collabs" | "rewards" | "people"
@@ -369,6 +373,13 @@ function BrandPage() {
                 logo: brand.signedLogoUrl || brand.logo_url || undefined,
               }}
             />
+            {isDeveloper && (
+              <DeveloperViewSwitch
+                variant="banner"
+                contextBrand={brand}
+                className="mb-4"
+              />
+            )}
             {/* Brand Core Header Card */}
             <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-6 sm:flex-row shadow-sm">
               <BrandLogo
@@ -563,6 +574,15 @@ function BrandPage() {
                       onClick={toggleBrandFollow}
                     >
                       {isFollowing ? t("social.unfollow") : t("social.follow")}
+                    </Button>
+                  )}
+                  {isDeveloper && persona === "brand_owner" && (
+                    <Button
+                      size="sm"
+                      onClick={() => navigate({ to: "/dashboard" })}
+                      className="gap-1.5 bg-slate-950 font-black text-[#f5d061] hover:bg-slate-900 border border-[#d6a928]/60 text-xs"
+                    >
+                      <LayoutDashboard className="h-3.5 w-3.5" /> Open Brand Command Suite →
                     </Button>
                   )}
                 </div>

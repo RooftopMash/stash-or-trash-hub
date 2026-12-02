@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header";
+import { DeveloperViewSwitch } from "@/components/DeveloperViewSwitch";
 import { useAuth } from "@/hooks/useAuth";
 import { EditProfileDialog } from "@/components/EditProfileDialog";
 import {
@@ -42,7 +43,6 @@ import {
   Coins,
   Gift,
   Rocket,
-  Building2,
   LayoutDashboard,
   Sparkles,
   Copy,
@@ -74,9 +74,10 @@ export const Route = createFileRoute("/_authenticated/profile")({
 
 function ProfilePage() {
   const { user } = useAuth();
-  const { isDeveloper, persona, setPersona } = useRoles();
+  const { isDeveloper, persona } = useRoles();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [claimedPerks, setClaimedPerks] = useState<ClaimedPerkVoucher[]>(() =>
     getClaimedLaunchPerks(),
@@ -107,9 +108,16 @@ function ProfilePage() {
 
   useEffect(() => {
     const syncPerks = () => setClaimedPerks(getClaimedLaunchPerks());
+    const syncManagedBrand = () => {
+      void queryClient.invalidateQueries({ queryKey: ["profile-managed-brands"] });
+    };
     window.addEventListener("sot-live-broadcasts-changed", syncPerks);
-    return () => window.removeEventListener("sot-live-broadcasts-changed", syncPerks);
-  }, []);
+    window.addEventListener("sot-registered-brand-updated", syncManagedBrand);
+    return () => {
+      window.removeEventListener("sot-live-broadcasts-changed", syncPerks);
+      window.removeEventListener("sot-registered-brand-updated", syncManagedBrand);
+    };
+  }, [queryClient]);
 
   const { data: profile, isLoading, refetch } = useQuery({
     queryKey: ["my-profile", user?.id],
@@ -275,49 +283,7 @@ function ProfilePage() {
       <Header />
       <main className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-8">
         {/* DEVELOPER-ONLY INSPECTION TOGGLE (HIDDEN FROM ALL REGULAR PERSONAL USERS & BRAND OWNERS) */}
-        {isDeveloper && (
-          <div className="mb-5 rounded-2xl border border-dashed border-[#d6a928]/60 bg-card p-3 shadow-xs">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs min-w-0">
-                <span className="font-black uppercase tracking-wider text-[#b88914]">
-                  🛠️ Developer-Only Inspection Toggle (Hidden from Users &amp; Brands):
-                </span>{" "}
-                <span className="text-muted-foreground">
-                  Personal Users only see their Consumer Profile; Brand Accounts only see their Corporate Brand Desk.
-                </span>
-              </div>
-
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl bg-secondary p-1 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setPersona("consumer")}
-                  className={cn(
-                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
-                    persona === "consumer"
-                      ? "bg-[#d6a928] text-slate-950 shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <Coins className="h-3.5 w-3.5" />
-                  DEV: Personal User
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPersona("brand_owner")}
-                  className={cn(
-                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
-                    persona === "brand_owner"
-                      ? "bg-slate-950 text-[#f5d061] shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <Building2 className="h-3.5 w-3.5" />
-                  DEV: Brand Desk
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {isDeveloper && <DeveloperViewSwitch variant="banner" className="mb-5" />}
 
         {/* =====================================================================
             WORLD 1: BRAND OWNER EXECUTIVE PROFILE (B2B CORPORATE SUITE)

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header";
+import { DeveloperViewSwitch } from "@/components/DeveloperViewSwitch";
 import { useAuth } from "@/hooks/useAuth";
 import { useRoles } from "@/hooks/useRoles";
 import {
@@ -157,7 +158,7 @@ type DashboardTab =
 
 function DashboardPage() {
   const { user } = useAuth();
-  const { isAdmin, isDeveloper, persona, setPersona } = useRoles();
+  const { isAdmin, isDeveloper, persona } = useRoles();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -507,48 +508,7 @@ function DashboardPage() {
         {/* =====================================================================
             DEVELOPER-ONLY INSPECTION BAR (HIDDEN FROM ALL REGULAR USERS & BRANDS)
            ===================================================================== */}
-        {isDeveloper && (
-          <section className="mb-5 rounded-2xl border border-dashed border-[#d6a928] bg-card p-3 shadow-xs">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs min-w-0">
-                <span className="font-black uppercase tracking-wider text-[#b88914]">
-                  🛠️ Developer-Only Inspection Toggle (Hidden from Users &amp; Brands):
-                </span>{" "}
-                <span className="text-muted-foreground">
-                  Regular Personal Users and Brand Owners only ever see their own isolated account type and never see this toggle.
-                </span>
-              </div>
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 rounded-xl bg-secondary p-1 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setPersona("consumer")}
-                  className={cn(
-                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
-                    persona === "consumer"
-                      ? "bg-[#d6a928] text-slate-950 shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <Coins className="h-3.5 w-3.5" />
-                  DEV: Personal User
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPersona("brand_owner")}
-                  className={cn(
-                    "flex min-h-[38px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer whitespace-nowrap",
-                    persona === "brand_owner"
-                      ? "bg-slate-950 text-[#f5d061] shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <Building2 className="h-3.5 w-3.5 text-[#d6a928]" />
-                  DEV: Brand ({activeBrand.name})
-                </button>
-              </div>
-            </div>
-          </section>
-        )}
+        {isDeveloper && <DeveloperViewSwitch variant="banner" className="mb-5" />}
 
         {/* =====================================================================
             MODE A: PERSONAL CONSUMER HUB (100% ISOLATED CONSUMER VIEW)

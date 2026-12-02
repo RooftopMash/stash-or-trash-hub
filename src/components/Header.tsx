@@ -12,9 +12,9 @@ import { LanguageCornerDropdown } from "@/components/LanguageSwitcher";
 import { ThemeModeToggle } from "@/components/ThemeModeToggle";
 import { UserProfile, getAccountPreferences } from "@/components/UserProfile";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
-import { Bell, Bot, Building2, Coins, Compass, Flame, Globe2, Home, LayoutDashboard, Lightbulb, Menu, MessageCircle, PhoneCall, Plus, Shield, Scan, PhoneIncoming, PhoneOff, Trophy, User, X } from "lucide-react";
+import { Bell, Bot, Building2, Compass, Flame, Globe2, Home, LayoutDashboard, Lightbulb, Menu, MessageCircle, PhoneCall, Plus, Shield, Scan, PhoneIncoming, PhoneOff, Trophy, User, X } from "lucide-react";
 import { SotWordmark } from "@/components/SotWordmark";
-import { getRegisteredBrandIdentity } from "@/lib/brand-operators";
+import { DeveloperViewSwitch } from "@/components/DeveloperViewSwitch";
 import { supabase } from "@/integrations/supabase/client";
 import { usePageTheme } from "@/lib/page-theme";
 import type { AiScanResult } from "@/lib/ai-scanner";
@@ -38,23 +38,11 @@ const MessengerPrivateCallModal = lazy(() =>
 export function Header({ onPosted }: { onPosted?: () => void }) {
   const { user, loading } = useAuth();
   const theme = usePageTheme();
-  const { isAdmin, isDeveloper, isBrand, persona, setPersona } = useRoles();
-  const [registeredBrandName, setRegisteredBrandName] = useState("Nando's South Africa");
+  const { isAdmin, isDeveloper, isBrand, persona } = useRoles();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const unread = useUnreadCount(user?.id);
   const unreadNotifs = useUnreadNotifications(user?.id);
-
-  useEffect(() => {
-    setRegisteredBrandName(getRegisteredBrandIdentity().name);
-    const syncBrand = () => setRegisteredBrandName(getRegisteredBrandIdentity().name);
-    window.addEventListener("sot-registered-brand-updated", syncBrand);
-    window.addEventListener("sot-brand-operator-updated", syncBrand);
-    return () => {
-      window.removeEventListener("sot-registered-brand-updated", syncBrand);
-      window.removeEventListener("sot-brand-operator-updated", syncBrand);
-    };
-  }, []);
 
   const [scannerOpen, setScannerOpen] = useState(false);
   const [liveStudioOpen, setLiveStudioOpen] = useState(false);
@@ -272,40 +260,8 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            {/* DEVELOPER-ONLY PREVIEW SWITCHER */}
-            {isDeveloper && (
-              <button
-                type="button"
-                onClick={() => {
-                  const next = persona === "brand_owner" ? "consumer" : "brand_owner";
-                  setPersona(next);
-                }}
-                title="Developer-Only View Switcher"
-                className={cn(
-                  "hidden xl:inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-black transition cursor-pointer whitespace-nowrap",
-                  persona === "brand_owner"
-                    ? "border-[#d6a928] bg-slate-950 text-[#f5d061]"
-                    : "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-                )}
-              >
-                {persona === "brand_owner" ? (
-                  <>
-                    <Building2 className="h-3 w-3 text-[#d6a928]" />
-                    <span className="max-w-[96px] truncate">
-                      DEV:{" "}
-                      <span translate="no" className="notranslate">
-                        {registeredBrandName}
-                      </span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Coins className="h-3 w-3 text-[#d6a928]" />
-                    <span>DEV: Personal</span>
-                  </>
-                )}
-              </button>
-            )}
+            {/* DEVELOPER-ONLY USER vs BRAND VIEW SWITCHER (visible sm+ across all tablet/laptop/desktop widths) */}
+            {isDeveloper && <DeveloperViewSwitch variant="header" />}
 
             <PWAInstallButton />
 
@@ -400,6 +356,12 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
         {/* Friendly, Inclusive Mobile Navigation & VAS Drawer */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-background/98 backdrop-blur-xl px-3 py-3 shadow-xl max-h-[calc(100dvh-4rem)] overflow-y-auto space-y-3">
+            {isDeveloper && (
+              <DeveloperViewSwitch
+                variant="mobile"
+                onAction={() => setMobileMenuOpen(false)}
+              />
+            )}
             <div>
               <p className="px-1 pb-1.5 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
                 Explore &amp; Rate
@@ -641,25 +603,6 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
                 </Button>
               )}
 
-              {isDeveloper && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-[40px] w-full gap-1.5 text-xs font-black"
-                  onClick={() => {
-                    const next = persona === "brand_owner" ? "consumer" : "brand_owner";
-                    setPersona(next);
-                  }}
-                >
-                  {persona === "brand_owner" ? <Building2 className="h-3.5 w-3.5 text-[#d6a928]" /> : <Coins className="h-3.5 w-3.5 text-[#d6a928]" />}
-                  <span>
-                    {persona === "brand_owner"
-                      ? `DEV Switch → Personal (${registeredBrandName})`
-                      : "DEV Switch → Brand Suite"}
-                  </span>
-                </Button>
-              )}
             </div>
           </div>
         )}
