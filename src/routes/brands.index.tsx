@@ -29,14 +29,17 @@ function BrandsPage() {
       <Header />
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:py-10">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-black uppercase tracking-wider text-blue-700 dark:text-blue-300 shadow-xs mb-3">
-            <Building2 className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-400" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-400/40 bg-blue-50 dark:bg-blue-950/75 px-3 py-1 text-xs font-black uppercase tracking-wider text-blue-700 dark:text-blue-200 shadow-xs dark:shadow-[0_0_16px_rgba(59,130,246,0.22)] mb-3">
+            <Building2 className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-300" />
             <span>The Brand Barometer · Trust &amp; CX Directory</span>
           </div>
-          <h1 className="font-display text-3xl font-extrabold sm:text-4xl text-slate-950 dark:text-white">
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl text-slate-950 dark:text-white dark:drop-shadow-[0_0_16px_rgba(255,255,255,0.25)]">
             {t("brand.title", { defaultValue: "Brand Barometer Directory" })}
           </h1>
-          <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-300 font-medium">
+          <p
+            data-sot-brand-description="true"
+            className="mt-2 max-w-2xl text-slate-700 dark:text-slate-100 font-medium"
+          >
             {t("brand.subtitle", { defaultValue: "Explore live community trust ratings, authentic verified reviews, and official brand accountability dossiers." })}
           </p>
         </div>

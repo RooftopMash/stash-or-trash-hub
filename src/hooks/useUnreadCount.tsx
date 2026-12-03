@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchInbox, subscribeToRealtimeMessages } from "@/lib/messages";
 
 export function useUnreadCount(userId: string | null | undefined) {
   const [count, setCount] = useState(0);
@@ -12,27 +12,24 @@ export function useUnreadCount(userId: string | null | undefined) {
     let mounted = true;
 
     const load = async () => {
-      const { count: c } = await supabase
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("recipient_id", userId)
-        .is("read_at", null);
-      if (mounted) setCount(c ?? 0);
+      try {
+        const conversations = await fetchInbox(userId);
+        const total = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
+        if (mounted) setCount(total);
+      } catch {
+        if (mounted) setCount(0);
+      }
     };
-    load();
+    void load();
 
-    const channel = supabase
-      .channel(`unread-${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "messages", filter: `recipient_id=eq.${userId}` },
-        () => load(),
-      )
-      .subscribe();
+    const unsubscribe = subscribeToRealtimeMessages({
+      userId,
+      onUpdate: () => void load(),
+    });
 
     return () => {
       mounted = false;
-      supabase.removeChannel(channel);
+      unsubscribe();
     };
   }, [userId]);
 

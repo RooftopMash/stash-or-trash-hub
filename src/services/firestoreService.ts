@@ -13,7 +13,7 @@ import {
   deleteDoc,
   type DocumentData,
 } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
+import { auth, db, handleFirestoreError, OperationType } from "@/lib/firebase";
 
 export interface FirestoreBrand {
   id: string;
@@ -144,6 +144,9 @@ export interface FirestoreChatMessage {
   senderId: string;
   receiverId?: string;
   content: string;
+  readAt?: string;
+  roomChannel?: string;
+  messageType?: "text" | "call_invite" | "call_request" | "call_log";
   createdAt: string;
 }
 
@@ -330,21 +333,51 @@ export async function getFirestoreMessages(userId: string): Promise<FirestoreCha
   }
 }
 
-export async function sendFirestoreMessage(senderId: string, receiverId: string | undefined, content: string): Promise<FirestoreChatMessage> {
-  const id = `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+export async function sendFirestoreMessage(
+  senderId: string,
+  receiverId: string | undefined,
+  content: string,
+  extra?: { roomChannel?: string; messageType?: "text" | "call_invite" | "call_request" | "call_log"; id?: string },
+): Promise<FirestoreChatMessage> {
+  const id = extra?.id || `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   const docPath = `messages/${id}`;
   try {
     const payload: FirestoreChatMessage = {
       id,
       senderId,
       ...(receiverId ? { receiverId } : {}),
-      content,
+      content: content.slice(0, 3000),
+      ...(extra?.roomChannel ? { roomChannel: extra.roomChannel.slice(0, 128) } : {}),
+      ...(extra?.messageType ? { messageType: extra.messageType } : {}),
       createdAt: new Date().toISOString(),
     };
     await setDoc(doc(db, "messages", id), payload);
     return payload;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, docPath);
+  }
+}
+
+export async function markFirestoreMessagesRead(userId: string, partnerId: string): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== userId) return;
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, "messages"),
+        where("receiverId", "==", userId),
+        where("senderId", "==", partnerId),
+        limit(50),
+      ),
+    );
+    const nowIso = new Date().toISOString();
+    const updates = snap.docs
+      .filter((d) => !d.data().readAt)
+      .map((d) => updateDoc(doc(db, "messages", d.id), { readAt: nowIso }));
+    if (updates.length > 0) {
+      await Promise.allSettled(updates);
+    }
+  } catch {
+    // Non-blocking read receipt sync
   }
 }
 

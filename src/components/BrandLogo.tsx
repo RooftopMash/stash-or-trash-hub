@@ -28,8 +28,12 @@ export function BrandLogo({
   return (
     <div
       translate="no"
+      data-sot-brand="brand-logo"
       className={cn(
-        "notranslate flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary p-1 font-bold",
+        "notranslate flex shrink-0 items-center justify-center overflow-hidden rounded-lg p-1 font-bold transition-shadow",
+        showImg
+          ? "bg-white/95 ring-1 ring-slate-200 dark:bg-white dark:ring-white/40 dark:shadow-[0_0_20px_rgba(248,250,252,0.22),0_0_8px_rgba(245,208,97,0.22)]"
+          : "bg-secondary text-foreground dark:bg-slate-800/95 dark:text-[#fde047] dark:ring-1 dark:ring-[#f5d061]/45 dark:shadow-[0_0_16px_rgba(245,208,97,0.28)]",
         className,
       )}
     >

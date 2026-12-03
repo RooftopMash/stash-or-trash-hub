@@ -99,6 +99,9 @@
         "senderId": { "type": "string" },
         "receiverId": { "type": "string" },
         "content": { "type": "string", "maxLength": 3000 },
+        "readAt": { "type": "string", "maxLength": 64 },
+        "roomChannel": { "type": "string", "maxLength": 128 },
+        "messageType": { "type": "string", "enum": ["text", "call_invite", "call_request", "call_log"] },
         "createdAt": { "type": "string" }
       },
       "required": ["id", "senderId", "content", "createdAt"]
@@ -305,6 +308,40 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "modelName", "manufacturer", "manufacturerSlug", "originCountry", "sector", "serialPrefix", "autonomyTier", "safetyFirmwareVersion", "safetyStatus", "deploymentCountEst", "stashVotes", "trashVotes", "incidentNotes", "updatedAt"]
+    },
+    "RtcSignal": {
+      "title": "RtcSignal",
+      "description": "WebRTC offer, answer, ICE candidate, and in-call control signal packet",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomChannel": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "signalType": { "type": "string", "enum": ["ready", "join", "offer", "answer", "candidate", "call-declined", "call-ended", "chat", "reaction"] },
+        "payloadJson": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "roomChannel", "senderId", "signalType", "payloadJson", "createdAt"]
+    },
+    "CallInvite": {
+      "title": "CallInvite",
+      "description": "Incoming platform call invitation for cross-device ringing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "callerId": { "type": "string", "maxLength": 128 },
+        "callerName": { "type": "string", "maxLength": 120 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "brandName": { "type": "string", "maxLength": 160 },
+        "topic": { "type": "string", "maxLength": 300 },
+        "mode": { "type": "string", "enum": ["voice_call", "video_call", "broadcast"] },
+        "callDirection": { "type": "string", "enum": ["brand_to_user", "user_to_user", "user_to_brand"] },
+        "roomChannel": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["ringing", "answered", "declined", "ended"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "callerId", "callerName", "recipientId", "recipientName", "brandName", "topic", "mode", "callDirection", "roomChannel", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -375,6 +412,14 @@
     "/robotics_registry/{robotId}": {
       "schema": "RobotRegistryEntry",
       "description": "Global Robotics & Autonomous Systems OEM registry"
+    },
+    "/rtc_signals/{signalId}": {
+      "schema": "RtcSignal",
+      "description": "WebRTC peer-to-peer signaling envelopes keyed by signal ID"
+    },
+    "/call_invites/{inviteId}": {
+      "schema": "CallInvite",
+      "description": "Real-time incoming call ring invitations across devices"
     }
   }
 }

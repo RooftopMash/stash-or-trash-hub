@@ -282,10 +282,10 @@ const COIN_SKY_BANDS = [
 ];
 
 const cascade = [
-  { letter: "S", className: "text-[#d6a928]" },
-  { letter: "O", className: "text-slate-950 dark:text-slate-100" },
-  { letter: "r", className: "text-[#e34b4b]" },
-  { letter: "T", className: "text-[#2563eb] dark:text-[#60a5fa]" },
+  { letter: "S", className: "text-[#d6a928] dark:text-[#fde047] dark:drop-shadow-[0_0_16px_rgba(253,224,71,0.65)]" },
+  { letter: "O", className: "text-slate-950 dark:text-white dark:drop-shadow-[0_0_16px_rgba(255,255,255,0.55)]" },
+  { letter: "r", className: "text-[#e34b4b] dark:text-[#fb7185] dark:drop-shadow-[0_0_16px_rgba(251,113,133,0.65)]" },
+  { letter: "T", className: "text-[#2563eb] dark:text-[#60a5fa] dark:drop-shadow-[0_0_16px_rgba(96,165,250,0.65)]" },
 ];
 
 export function SotHomeHero() {
@@ -579,30 +579,39 @@ export function SotHomeHero() {
 
         <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-3 py-5 sm:gap-10 sm:px-6 lg:py-12">
           {/* Top Header Text: Crisp Editorial Kicker + Signature Black & Gold Contrast */}
-          <div className="mx-auto max-w-3xl rounded-2xl sm:rounded-3xl bg-white/85 dark:bg-slate-950/80 dark:border dark:border-slate-800/80 px-3 py-3 text-center backdrop-blur-[2px] sm:px-8 sm:py-4">
+          <div
+            data-sot-brand="hero-surface"
+            className="mx-auto max-w-3xl rounded-2xl sm:rounded-3xl bg-white/85 dark:bg-slate-950/88 dark:border dark:border-[#f5d061]/35 px-3 py-3 text-center backdrop-blur-[2px] sm:px-8 sm:py-4"
+          >
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#855e00] dark:text-[#f5d061]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#855e00] dark:text-[#fde047] dark:drop-shadow-[0_0_10px_rgba(253,224,71,0.4)]">
                 {t("hero.badge", { defaultValue: "The Brand Barometer" })}
               </p>
               <SotPlatformDomainSeal variant="pill" />
             </div>
 
             <h1 className="mt-2.5 sm:mt-3 font-display text-2xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
-              <span className="block text-slate-950 dark:text-white">
+              <span className="block text-slate-950 dark:text-white dark:drop-shadow-[0_0_18px_rgba(255,255,255,0.28)]">
                 {t("hero.headlineBlack", { defaultValue: "Keep what serves you." })}
               </span>
-              <span className="mt-1 block text-[#855e00] dark:text-[#f5d061]">
+              <span className="mt-1 block text-[#855e00] dark:text-[#fde047] dark:drop-shadow-[0_0_18px_rgba(253,224,71,0.4)]">
                 {t("hero.headlineGold", { defaultValue: "Challenge what does not." })}
               </span>
             </h1>
 
-            <p className="mx-auto mt-3.5 max-w-2xl text-sm font-semibold leading-6 text-slate-800 dark:text-slate-200 sm:text-base">
+            <p
+              data-sot-brand-description="true"
+              className="mx-auto mt-3.5 max-w-2xl text-sm font-semibold leading-6 text-slate-800 dark:text-slate-100 sm:text-base"
+            >
               {t("hero.subtitle", {
                 defaultValue:
                   "Vote Stash or Trash on your real brand experiences — the CX & PR signal that matters.",
               })}
             </p>
-            <p className="mx-auto mt-1 max-w-xl text-xs font-medium leading-5 text-slate-600 dark:text-slate-400 sm:text-sm">
+            <p
+              data-sot-brand-description="true"
+              className="mx-auto mt-1 max-w-xl text-xs font-medium leading-5 text-slate-600 dark:text-amber-100/95 sm:text-sm"
+            >
             {t("hero.tagline", {
               defaultValue:
                 "Every verdict brings brands closer to the people they serve. Cast yours.",

@@ -43,11 +43,19 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useRoles } from "@/hooks/useRoles";
 import { fetchFeed } from "@/lib/stash";
 import { sendMessage } from "@/lib/messages";
+import {
+  FALLBACK_ICE_SERVERS,
+  acquireCallMediaStream,
+  attachUnifiedRtcSignaling,
+  createPoliteWebRtcController,
+  createStablePeerId,
+  publishCallInvite,
+  type RtcSignalMessage,
+} from "@/lib/rtc-signaling";
 import { playCoinSpinSound, playTrashSound } from "@/lib/verdict-sounds";
 import {
   BRAND_BROADCAST_CATEGORIES,
@@ -195,8 +203,10 @@ export function LiveBroadcastModal({
   const agoraClientRef = useRef<IAgoraRTCClient | null>(null);
   const agoraAudioRef = useRef<IMicrophoneAudioTrack | null>(null);
   const agoraVideoRef = useRef<ICameraVideoTrack | null>(null);
-  const bcRef = useRef<BroadcastChannel | null>(null);
-  const supaChanRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const signalingCleanupRef = useRef<(() => void) | null>(null);
+  const emitSignalRef = useRef<
+    ((payload: Omit<RtcSignalMessage, "sender" | "sentAt">) => void) | null
+  >(null);
 
   const cleanupSession = useCallback(async () => {
     try {
@@ -215,14 +225,11 @@ export function LiveBroadcastModal({
       pcRef.current.close();
       pcRef.current = null;
     }
-    if (bcRef.current) {
-      bcRef.current.close();
-      bcRef.current = null;
+    if (signalingCleanupRef.current) {
+      signalingCleanupRef.current();
+      signalingCleanupRef.current = null;
     }
-    if (supaChanRef.current) {
-      void supabase.removeChannel(supaChanRef.current);
-      supaChanRef.current = null;
-    }
+    emitSignalRef.current = null;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -304,7 +311,7 @@ export function LiveBroadcastModal({
             );
           }
           setPlatformContacts(list.slice(0, 20));
-          if (!initialRecipientName && list[0]) {
+          if (!initialRecipientId && !initialRecipientName && list[0]) {
             setTargetRecipientId(list[0].id);
             setTargetRecipientName(list[0].name);
           }
@@ -335,22 +342,23 @@ export function LiveBroadcastModal({
         customRoomChannel ||
         `sot-call-${(targetRecipientId || brandName).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 22)}`;
       setRoomChannel(slug);
-      navigator.mediaDevices
-        ?.getUserMedia({ video: sessionMode !== "voice_call", audio: true })
-        .then((s) => {
+      void acquireCallMediaStream(sessionMode === "voice_call" ? "voice" : "video").then(
+        (acquired) => {
           if (!active) {
-            s.getTracks().forEach((t) => t.stop());
+            acquired.stream?.getTracks().forEach((t) => t.stop());
             return;
           }
-          streamRef.current = s;
-          if (videoRef.current && sessionMode !== "voice_call") {
-            videoRef.current.srcObject = s;
+          streamRef.current = acquired.stream;
+          setCameraOn(acquired.hasVideo);
+          setMicOn(acquired.hasAudio);
+          if (videoRef.current && acquired.stream && acquired.hasVideo) {
+            videoRef.current.srcObject = acquired.stream;
           }
-        })
-        .catch((err) => {
-          console.warn("Camera/mic permission notice:", err);
-          toast.warning("Camera or microphone permission not granted. Preview mode enabled.");
-        });
+          if (acquired.mediaNotice) {
+            toast.info(acquired.mediaNotice);
+          }
+        },
+      );
     } else {
       void cleanupSession();
     }
@@ -408,8 +416,10 @@ export function LiveBroadcastModal({
 
   const ringRecipientOnPlatform = useCallback(
     async (channelToRing: string) => {
-      const resolvedRecipientName = targetRecipientName.trim() || brandName || "SOT User";
-      const resolvedRecipientId = targetRecipientId.trim() || "sot-community-member";
+      const resolvedRecipientName =
+        (targetRecipientName || initialRecipientName || brandName || "SOT User").trim();
+      const resolvedRecipientId =
+        (initialRecipientId || targetRecipientId || "").trim() || "sot-community-member";
       const callerDisplay =
         callDirection === "brand_to_user"
           ? `${brandName} (Brand Owner / CX Desk)`
@@ -429,30 +439,10 @@ export function LiveBroadcastModal({
         timestamp: new Date().toISOString(),
       };
 
-      // 1. Ring in real-time via BroadcastChannel (same browser / multi-tab preview)
-      if (typeof BroadcastChannel !== "undefined") {
-        const ringBc = new BroadcastChannel("sot-call-ring");
-        ringBc.postMessage(ringPayload);
-        ringBc.close();
-      }
+      // 1 & 2. Ring across browser tabs, /api/rtc-signal SSE/REST, and Firestore call_invites
+      await publishCallInvite(ringPayload);
 
-      // 2. Ring across devices via Supabase Realtime broadcast channel
-      try {
-        const ringChan = supabase.channel("sot-call-ring");
-        ringChan.subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            void ringChan.send({
-              type: "broadcast",
-              event: "incoming-call",
-              payload: ringPayload,
-            });
-          }
-        });
-      } catch {
-        // ignore
-      }
-
-      // 3. Also drop an automatic Direct Call Alert in the user's SOT Inbox (in case they aren't on their phone)
+      // 3. Also drop an automatic Direct Call Alert in the user's SOT Inbox
       if (user?.id && resolvedRecipientId && resolvedRecipientId !== user.id) {
         const origin = typeof window !== "undefined" ? window.location.origin : "https://sort.app";
         const callLink = `${origin}/messages?to=${encodeURIComponent(user.id)}&room=${encodeURIComponent(channelToRing)}`;
@@ -467,6 +457,8 @@ export function LiveBroadcastModal({
         void sendMessage({
           senderId: user.id,
           recipientId: resolvedRecipientId,
+          roomChannel: channelToRing,
+          messageType: "call_invite",
           body: `📞 INCOMING ${modeLabel.toUpperCase()} ON SOT from ${callerDisplay} (regarding ${brandName} — ${broadcastHeadline}). Click to join our live room (${channelToRing}): ${callLink}`,
         });
       }
@@ -476,7 +468,7 @@ export function LiveBroadcastModal({
         `Ringing ${resolvedRecipientName} directly on SOT (${sessionMode === "voice_call" ? "Voice" : "Video"}) + sent direct link to their SOT Inbox!`,
       );
     },
-    [targetRecipientName, targetRecipientId, brandName, broadcastHeadline, productName, callDirection, sessionMode, studioPersona, user],
+    [initialRecipientId, initialRecipientName, targetRecipientName, targetRecipientId, brandName, broadcastHeadline, productName, callDirection, sessionMode, studioPersona, user],
   );
 
   const toggleCamera = () => {
@@ -587,14 +579,19 @@ export function LiveBroadcastModal({
       } else {
         setEngineUsed("Google WebRTC (stun.l.google.com)");
         const pc = new RTCPeerConnection({
-          iceServers: tokenData.iceServers ?? GOOGLE_STUN_SERVERS,
+          iceServers: tokenData.iceServers ?? FALLBACK_ICE_SERVERS ?? GOOGLE_STUN_SERVERS,
         });
         pcRef.current = pc;
 
-        if (streamRef.current) {
+        if (streamRef.current && streamRef.current.getTracks().length > 0) {
           streamRef.current.getTracks().forEach((track) => {
             if (streamRef.current) pc.addTrack(track, streamRef.current);
           });
+        } else {
+          pc.addTransceiver("audio", { direction: "recvonly" });
+          if (sessionMode !== "voice_call") {
+            pc.addTransceiver("video", { direction: "recvonly" });
+          }
         }
 
         pc.ontrack = (ev) => {
@@ -605,86 +602,52 @@ export function LiveBroadcastModal({
           }
         };
 
-        const emitSignal = (payload: Record<string, any>) => {
-          bcRef.current?.postMessage(payload);
-          void supaChanRef.current?.send({
-            type: "broadcast",
-            event: "sot-live-signal",
-            payload,
-          });
-          void supaChanRef.current?.send({
-            type: "broadcast",
-            event: "webrtc-signal",
-            payload,
-          });
-        };
+        const peerId = createStablePeerId(user?.id);
+        let controller: ReturnType<typeof createPoliteWebRtcController> | null = null;
+
+        const bridge = attachUnifiedRtcSignaling({
+          roomChannel: channel,
+          peerId,
+          onSignal: (msg) => controller?.handleSignal(msg),
+          onSubscribed: () => {
+            bridge.emit({ type: "ready" });
+          },
+        });
+        signalingCleanupRef.current = bridge.cleanup;
+        emitSignalRef.current = bridge.emit;
+
+        controller = createPoliteWebRtcController({
+          pc,
+          peerId,
+          emit: bridge.emit,
+          onRemoteJoined: () => {
+            setPeerJoined(true);
+            setViewerCount((v) => v + 1);
+          },
+          onCallDeclined: (reason) => {
+            toast.info(reason || "Recipient declined the call.");
+            void cleanupSession();
+          },
+          onCallEnded: () => {
+            toast.info("Live peer left the call.");
+            setPeerJoined(false);
+          },
+          onChatMessage: (msg) => {
+            setChatMessages((prev) => [...prev, msg]);
+          },
+          onLiveVote: (verdict) => {
+            if (verdict === "stash") setLiveStashVotes((v) => v + 1);
+            else setLiveTrashVotes((v) => v + 1);
+          },
+        });
 
         pc.onicecandidate = (ev) => {
           if (ev.candidate) {
-            emitSignal({ type: "candidate", candidate: ev.candidate.toJSON() });
+            bridge.emit({ type: "candidate", candidate: ev.candidate.toJSON() });
           }
         };
 
-        const handleSignal = async (data: Record<string, any>) => {
-          if (!pcRef.current) return;
-          try {
-            if (data.type === "call-declined") {
-              toast.info(data.reason || "Recipient declined the call.");
-              void cleanupSession();
-              return;
-            }
-            if (data.type === "chat" && data.message) {
-              setChatMessages((prev) => [...prev, data.message]);
-              return;
-            }
-            if (data.type === "live-vote" && (data.verdict === "stash" || data.verdict === "trash")) {
-              if (data.verdict === "stash") setLiveStashVotes((v) => v + 1);
-              else setLiveTrashVotes((v) => v + 1);
-              return;
-            }
-            if (data.type === "join" || data.type === "ready") {
-              setViewerCount((v) => v + 1);
-              const offer = await pcRef.current.createOffer();
-              await pcRef.current.setLocalDescription(offer);
-              emitSignal({ type: "offer", sdp: offer });
-            } else if (data.type === "offer") {
-              await pcRef.current.setRemoteDescription(new RTCSessionDescription(data.sdp));
-              const answer = await pcRef.current.createAnswer();
-              await pcRef.current.setLocalDescription(answer);
-              emitSignal({ type: "answer", sdp: answer });
-              setPeerJoined(true);
-            } else if (data.type === "answer" && pcRef.current.signalingState === "have-local-offer") {
-              await pcRef.current.setRemoteDescription(new RTCSessionDescription(data.sdp));
-              setPeerJoined(true);
-            } else if (data.type === "candidate" && data.candidate) {
-              await pcRef.current.addIceCandidate(new RTCIceCandidate(data.candidate));
-            }
-          } catch {
-            // ignore transient signaling states
-          }
-        };
-
-        if (typeof BroadcastChannel !== "undefined") {
-          const bc = new BroadcastChannel(`sot-rtc-${channel}`);
-          bc.onmessage = (e) => void handleSignal(e.data);
-          bcRef.current = bc;
-        }
-
-        const supaChan = supabase
-          .channel(`sot-rtc-${channel}`)
-          .on("broadcast", { event: "sot-live-signal" }, ({ payload }) => {
-            if (payload) void handleSignal(payload as Record<string, any>);
-          })
-          .on("broadcast", { event: "webrtc-signal" }, ({ payload }) => {
-            if (payload) void handleSignal(payload as Record<string, any>);
-          })
-          .subscribe((status) => {
-            if (status === "SUBSCRIBED") {
-              emitSignal({ type: "join" });
-            }
-          });
-        supaChanRef.current = supaChan;
-        emitSignal({ type: "join" });
+        bridge.emit({ type: "ready" });
       }
 
       // Publish to the Home & Feed Live Broadcast Stage!
@@ -843,8 +806,8 @@ export function LiveBroadcastModal({
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
     setChatMessages((prev) => [...prev, pulseMsg]);
-    bcRef.current?.postMessage({ type: "live-vote", verdict });
-    bcRef.current?.postMessage({ type: "chat", message: pulseMsg });
+    emitSignalRef.current?.({ type: "live-vote", verdict });
+    emitSignalRef.current?.({ type: "chat", message: pulseMsg });
     toast.success(
       verdict === "stash"
         ? `🪙 Stashed! Your live verdict boosted ${brandName}'s Launch Pulse.`
@@ -875,7 +838,7 @@ export function LiveBroadcastModal({
       isPerkDrop: true,
     };
     setChatMessages((prev) => [...prev, dropMsg]);
-    bcRef.current?.postMessage({ type: "chat", message: dropMsg });
+    emitSignalRef.current?.({ type: "chat", message: dropMsg });
     toast.success("Dropped live launch voucher into the broadcast stream & chat!");
   };
 
@@ -889,12 +852,7 @@ export function LiveBroadcastModal({
       isHost: true,
     };
     setChatMessages((prev) => [...prev, msg]);
-    bcRef.current?.postMessage({ type: "chat", message: { ...msg, isHost: false } });
-    void supaChanRef.current?.send({
-      type: "broadcast",
-      event: "sot-live-signal",
-      payload: { type: "chat", message: { ...msg, isHost: false } },
-    });
+    emitSignalRef.current?.({ type: "chat", message: { ...msg, isHost: false } });
     setChatInput("");
   };
 

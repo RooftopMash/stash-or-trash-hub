@@ -15,7 +15,7 @@ import { PWAInstallButton } from "@/components/PWAInstallButton";
 import { Bell, Bot, Building2, Compass, Flame, Globe2, Home, LayoutDashboard, Lightbulb, Menu, MessageCircle, PhoneCall, Plus, Shield, Scan, PhoneIncoming, PhoneOff, Trophy, User, X } from "lucide-react";
 import { SotWordmark } from "@/components/SotWordmark";
 import { DeveloperViewSwitch } from "@/components/DeveloperViewSwitch";
-import { supabase } from "@/integrations/supabase/client";
+import { broadcastCallStatus, subscribeCallInvites } from "@/lib/rtc-signaling";
 import { usePageTheme } from "@/lib/page-theme";
 import type { AiScanResult } from "@/lib/ai-scanner";
 import { cn } from "@/lib/utils";
@@ -61,50 +61,39 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const handleIncoming = (payload: IncomingSotCallPayload, fromLocalTab = false) => {
-      if (!payload || !payload.roomChannel) return;
-      if (!getAccountPreferences().callRingAlerts) return;
-      if (user?.id && payload.callerId === user.id && !fromLocalTab) return;
+    return subscribeCallInvites({
+      userId: user?.id,
+      isBrand,
+      onInvite: (payload, fromLocalTab) => {
+        if (!payload || !payload.roomChannel) return;
+        if (!getAccountPreferences().callRingAlerts) return;
+        if (user?.id && payload.callerId === user.id && !fromLocalTab) return;
 
-      const isDirectTarget = Boolean(user?.id && payload.recipientId === user.id);
-      const isOpenDeskTarget =
-        !payload.recipientId ||
-        payload.recipientId === "community" ||
-        payload.recipientId === "sot-community-desk" ||
-        (payload.recipientId.startsWith("brand-") && isBrand);
-      const isSameBrowserTabPreview = fromLocalTab && payload.callerId !== user?.id;
+        const isDirectTarget = Boolean(user?.id && payload.recipientId === user.id);
+        const isOpenDeskTarget =
+          !payload.recipientId ||
+          payload.recipientId === "community" ||
+          payload.recipientId === "sot-community-desk" ||
+          (payload.recipientId.startsWith("brand-") && isBrand);
+        const isSameBrowserTabPreview = fromLocalTab && payload.callerId !== user?.id;
 
-      if (isDirectTarget || isOpenDeskTarget || isSameBrowserTabPreview) {
-        setIncomingCall(payload);
-      }
-    };
-
-    let bc: BroadcastChannel | null = null;
-    if (typeof BroadcastChannel !== "undefined") {
-      bc = new BroadcastChannel("sot-call-ring");
-      bc.onmessage = (ev) => handleIncoming(ev.data as IncomingSotCallPayload, true);
-    }
-
-    let chan: ReturnType<typeof supabase.channel> | null = null;
-    if (user?.id) {
-      try {
-        chan = supabase
-          .channel("sot-call-ring")
-          .on("broadcast", { event: "incoming-call" }, ({ payload }) => {
-            if (payload) handleIncoming(payload as IncomingSotCallPayload, false);
-          })
-          .subscribe();
-      } catch {
-        // Non-blocking realtime guard
-      }
-    }
-
-    return () => {
-      bc?.close();
-      if (chan) {
-        void supabase.removeChannel(chan);
-      }
-    };
+        if (isDirectTarget || isOpenDeskTarget || isSameBrowserTabPreview) {
+          setIncomingCall(payload);
+        }
+      },
+      onStatus: (ev) => {
+        setIncomingCall((current) => {
+          if (!current) return null;
+          if (
+            (ev.callId && ev.callId === current.callId) ||
+            ev.roomChannel === current.roomChannel
+          ) {
+            return null;
+          }
+          return current;
+        });
+      },
+    });
   }, [user?.id, isBrand]);
 
   // Play & dispose subtle Web Audio ringtone while incoming call banner is active
@@ -176,12 +165,12 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
                 translate="no"
                 aria-label="SOrT — Stash Or Trash logo"
                 data-sot-brand="logo"
-                className="notranslate flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border-2 border-slate-950 dark:border-[#d6a928] bg-white text-xs sm:text-sm font-black tracking-[-0.08em] shadow-xs transition-transform group-hover:scale-105 select-none"
+                className="notranslate flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border-2 border-slate-950 dark:border-[#f5d061] bg-white dark:bg-slate-950 text-xs sm:text-sm font-black tracking-[-0.08em] shadow-xs transition-transform group-hover:scale-105 select-none"
               >
-                <span translate="no" className="notranslate text-[#d6a928]">S</span>
-                <span translate="no" className="notranslate text-slate-950">O</span>
-                <span translate="no" className="notranslate text-[#e34b4b]">r</span>
-                <span translate="no" className="notranslate text-[#2563eb]">T</span>
+                <span translate="no" className="notranslate text-[#d6a928] dark:text-[#fde047]">S</span>
+                <span translate="no" className="notranslate text-slate-950 dark:text-white">O</span>
+                <span translate="no" className="notranslate text-[#e34b4b] dark:text-[#fb7185]">r</span>
+                <span translate="no" className="notranslate text-[#2563eb] dark:text-[#60a5fa]">T</span>
               </span>
               <SotWordmark className="inline-flex text-sm sm:text-base md:hidden xl:inline-flex whitespace-nowrap" />
             </Link>
@@ -636,11 +625,18 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
               <Button
                 size="sm"
                 onClick={() => {
+                  broadcastCallStatus({
+                    callId: incomingCall.callId,
+                    roomChannel: incomingCall.roomChannel,
+                    senderId: user?.id || "recipient",
+                    type: "answered",
+                  });
                   setMessengerCallSession({
                     roomChannel: incomingCall.roomChannel,
                     partnerId: incomingCall.callerId,
                     partnerName: incomingCall.callerName,
                     isBrandCall: incomingCall.callDirection === "brand_to_user" || incomingCall.callDirection === "user_to_brand",
+                    isIncoming: true,
                     brandName: incomingCall.brandName,
                     mode: incomingCall.mode === "video_call" ? "video" : "voice",
                     callDirection: incomingCall.callDirection,
@@ -656,13 +652,12 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  void import("@/lib/rtc-signaling").then(({ broadcastCallStatus }) => {
-                    broadcastCallStatus({
-                      roomChannel: incomingCall.roomChannel,
-                      senderId: user?.id || "recipient",
-                      type: "call-declined",
-                      reason: `${user?.email?.split("@")[0] || "Recipient"} declined the call.`,
-                    });
+                  broadcastCallStatus({
+                    callId: incomingCall.callId,
+                    roomChannel: incomingCall.roomChannel,
+                    senderId: user?.id || "recipient",
+                    type: "call-declined",
+                    reason: `${user?.email?.split("@")[0] || "Recipient"} declined the call.`,
                   });
                   setIncomingCall(null);
                 }}

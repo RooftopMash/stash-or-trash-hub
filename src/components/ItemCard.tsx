@@ -141,25 +141,27 @@ export function ItemCard({
         <Link
           to="/items/$id"
           params={{ id: item.id }}
-          className="flex aspect-video w-full items-center justify-center bg-secondary/40 p-8"
+          className="flex aspect-video w-full items-center justify-center bg-secondary/40 dark:bg-slate-900/90 p-8"
         >
-          <img
-            src={item.brandLogoUrl}
-            alt={item.brandName ?? ""}
-            className="max-h-full max-w-[60%] object-contain"
-            loading="lazy"
-            onError={() => setMediaFailed(true)}
-          />
+          <div className="flex h-full max-h-28 items-center justify-center rounded-2xl bg-white/95 px-6 py-4 ring-1 ring-slate-200 dark:ring-white/35 dark:shadow-[0_0_24px_rgba(248,250,252,0.2)]">
+            <img
+              src={item.brandLogoUrl}
+              alt={item.brandName ?? ""}
+              className="max-h-full max-w-[180px] object-contain"
+              loading="lazy"
+              onError={() => setMediaFailed(true)}
+            />
+          </div>
         </Link>
       ) : (item.signedImageUrl || item.brandLogoUrl) && mediaFailed ? (
         <Link
           to="/items/$id"
           params={{ id: item.id }}
-          className="flex aspect-video w-full items-center justify-center bg-secondary/40 p-8 text-center"
+          className="flex aspect-video w-full items-center justify-center bg-secondary/40 dark:bg-slate-900/90 p-8 text-center"
         >
           <span
             translate="no"
-            className="notranslate font-display text-2xl font-black tracking-tight text-muted-foreground"
+            className="notranslate font-display text-2xl font-black tracking-tight text-slate-900 dark:text-white dark:drop-shadow-[0_0_12px_rgba(245,208,97,0.35)]"
           >
             {item.brandName || item.title}
           </span>

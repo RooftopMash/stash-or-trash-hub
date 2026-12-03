@@ -13,6 +13,7 @@ import {
   sendMessage,
   markThreadRead,
   partnerName,
+  subscribeToRealtimeMessages,
 } from "@/lib/messages";
 import {
   followUser,
@@ -32,7 +33,6 @@ import {
 } from "@/lib/communication-privacy";
 import { fetchFeed } from "@/lib/stash";
 import { fetchBrands } from "@/lib/brands";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -82,6 +82,7 @@ function MessagesPage() {
   const [directoryFilter, setDirectoryFilter] = useState<"all" | "users" | "brands">("all");
   const [callDialerOpen, setCallDialerOpen] = useState(false);
   const [dialerMode, setDialerMode] = useState<"voice_call" | "video_call">("voice_call");
+  const [pendingCallRoom, setPendingCallRoom] = useState<string | undefined>(undefined);
   const [privacyPanelOpen, setPrivacyPanelOpen] = useState(false);
 
   useEffect(() => {
@@ -124,12 +125,41 @@ function MessagesPage() {
         });
       }
     }
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("sot_users_v1");
+        if (raw) {
+          const localUsers = JSON.parse(raw) as Array<{
+            id?: string;
+            email?: string;
+            user_metadata?: { display_name?: string; full_name?: string };
+          }>;
+          for (const u of localUsers) {
+            if (u.id && u.id !== user?.id && !map.has(u.id)) {
+              const label =
+                u.user_metadata?.display_name ||
+                u.user_metadata?.full_name ||
+                u.email?.split("@")[0] ||
+                `Member ${u.id.slice(0, 6)}`;
+              map.set(u.id, {
+                id: u.id,
+                name: label,
+                context: "Registered SOT Member",
+                kind: "user",
+              });
+            }
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
     return [...map.values()];
   }, [feedItems, user?.id]);
 
   const directoryBrands = useMemo(() => {
     return (brandsList ?? []).slice(0, 20).map((b) => ({
-      id: b.owner_id || `brand-${b.slug}`,
+      id: b.owner_id && b.owner_id !== "brand-system" ? b.owner_id : `brand-${b.slug}`,
       name: b.name,
       context: `${b.category || "Verified Brand"} · Direct Brand Line`,
       kind: "brand" as const,
@@ -144,7 +174,14 @@ function MessagesPage() {
         : directoryFilter === "brands"
           ? directoryBrands
           : [...directoryUsers, ...directoryBrands];
-    return combined
+    const seenIds = new Set<string>();
+    const unique: typeof combined = [];
+    for (const c of combined) {
+      if (seenIds.has(c.id)) continue;
+      seenIds.add(c.id);
+      unique.push(c);
+    }
+    return unique
       .filter(
         (c) =>
           !q ||
@@ -165,6 +202,12 @@ function MessagesPage() {
       if (fromBrandDir) return fromBrandDir.name;
       return partnerName(active!);
     },
+    initialData:
+      active === "sot-community-desk"
+        ? "SOT Consumer & Brand Calling Desk"
+        : searchPartnerName && active === to
+          ? searchPartnerName
+          : undefined,
     enabled: !!active,
   });
 
@@ -180,33 +223,17 @@ function MessagesPage() {
     }
   }, [user, active, thread?.length, refetchInbox]);
 
-  // Realtime: live inbox + open thread updates + local desk message sync.
+  // Realtime: live inbox + open thread updates across SSE, Firestore, and local desk sync.
   useEffect(() => {
-    if (!user) return;
-    const onLocalUpdate = () => {
-      void refetchInbox();
-      void refetchThread();
-    };
-    window.addEventListener("sot-messages-updated", onLocalUpdate);
-
-    const channel = supabase
-      .channel(`messages-${user.id}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `recipient_id=eq.${user.id}` },
-        () => { refetchInbox(); refetchThread(); },
-      )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `sender_id=eq.${user.id}` },
-        () => { refetchInbox(); refetchThread(); },
-      )
-      .subscribe();
-    return () => {
-      window.removeEventListener("sot-messages-updated", onLocalUpdate);
-      void supabase.removeChannel(channel);
-    };
-  }, [user, refetchInbox, refetchThread]);
+    if (!user?.id) return;
+    return subscribeToRealtimeMessages({
+      userId: user.id,
+      onUpdate: () => {
+        void refetchInbox();
+        void refetchThread();
+      },
+    });
+  }, [user?.id, refetchInbox, refetchThread]);
 
   const conversations = useMemo(() => inbox ?? [], [inbox]);
 
@@ -748,8 +775,13 @@ function MessagesPage() {
                 )}
                 {(thread ?? []).map((m) => {
                   const isCallRequest =
-                    m.body.startsWith("📩 [SOT CALL REQUEST]") || m.body.startsWith("📞 Incoming");
+                    m.body.startsWith("📩 [SOT CALL REQUEST]") || /^📞\s*incoming/i.test(m.body);
                   const isFromOther = m.sender_id !== user?.id;
+                  const roomMatch =
+                    m.body.match(/[?&]room=([^&\s]+)/) ||
+                    m.body.match(/\(([a-zA-Z0-9_-]{4,})\)/) ||
+                    m.body.match(/Room:\s*([a-zA-Z0-9_-]+)/i);
+                  const extractedRoom = roomMatch?.[1];
                   return (
                     <div
                       key={m.id}
@@ -768,6 +800,7 @@ function MessagesPage() {
                             size="sm"
                             onClick={() => {
                               approveCallerForSession(user.id, m.sender_id);
+                              setPendingCallRoom(extractedRoom);
                               setDialerMode("voice_call");
                               setCallDialerOpen(true);
                               toast.success("Call Request approved — connecting SOT call!");
@@ -782,6 +815,7 @@ function MessagesPage() {
                             variant="outline"
                             onClick={() => {
                               approveCallerForSession(user.id, m.sender_id);
+                              setPendingCallRoom(extractedRoom);
                               setDialerMode("video_call");
                               setCallDialerOpen(true);
                               toast.success("Call Request approved — connecting SOT Video Call!");
@@ -815,14 +849,17 @@ function MessagesPage() {
 
       <LiveBroadcastModal
         open={callDialerOpen}
-        onOpenChange={setCallDialerOpen}
+        onOpenChange={(open) => {
+          setCallDialerOpen(open);
+          if (!open) setPendingCallRoom(undefined);
+        }}
         brandName={activeName ?? "Direct SOT Call"}
         brandOwner={isBrand ? "Brand-to-User Direct Call" : "User-to-User Direct Call"}
         productName={`Messaging Call with ${activeName ?? "SOT Member"}`}
         recipientId={active ?? undefined}
         recipientName={activeName ?? undefined}
         defaultMode={dialerMode}
-        customRoomChannel={room}
+        customRoomChannel={pendingCallRoom || room}
         callDirection={isBrand ? "brand_to_user" : "user_to_user"}
       />
     </div>

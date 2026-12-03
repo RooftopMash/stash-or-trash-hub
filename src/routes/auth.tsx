@@ -34,6 +34,7 @@ import {
 } from "@/lib/brand-domain-verification";
 import { Button } from "@/components/ui/button";
 import { SotPlatformDomainSeal } from "@/components/SotPlatformDomainSeal";
+import { SotWordmark } from "@/components/SotWordmark";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -497,14 +498,33 @@ function AuthPage() {
       )}
     >
       <div className="w-full max-w-lg min-w-0">
-        <Link to="/" className="mb-4 sm:mb-5 flex items-center justify-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Recycle className="h-5 w-5" />
-          </span>
-          <span className="font-display text-xl font-extrabold">
-            Stash<span className="text-muted-foreground"> or </span>
-            <span className="text-trash">Trash</span>
-          </span>
+        <Link
+          to="/"
+          className={cn(
+            "mb-4 sm:mb-5 flex flex-col items-center justify-center gap-1.5 text-center group",
+            accountDoor === "brand_owner" && "dark",
+          )}
+        >
+          <div className="flex items-center justify-center gap-2.5">
+            <span
+              translate="no"
+              aria-label="SOrT — Stash Or Trash logo"
+              data-sot-brand="logo"
+              className="notranslate flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-slate-950 dark:border-[#f5d061] bg-white dark:bg-slate-950 text-sm font-black tracking-[-0.08em] shadow-sm transition-transform group-hover:scale-105 select-none"
+            >
+              <span translate="no" className="notranslate text-[#d6a928] dark:text-[#fde047]">S</span>
+              <span translate="no" className="notranslate text-slate-950 dark:text-white">O</span>
+              <span translate="no" className="notranslate text-[#e34b4b] dark:text-[#fb7185]">r</span>
+              <span translate="no" className="notranslate text-[#2563eb] dark:text-[#60a5fa]">T</span>
+            </span>
+            <SotWordmark size="lg" className="text-xl" />
+          </div>
+          <p
+            data-sot-brand-description="true"
+            className="text-xs font-semibold text-slate-700 dark:text-slate-100"
+          >
+            The Brand Barometer · Keep what serves you. Challenge what does not.
+          </p>
         </Link>
 
         {/* SEPARATE LOGIN DOORS: PERSONAL MEMBER vs OFFICIAL BRAND ACCOUNT */}

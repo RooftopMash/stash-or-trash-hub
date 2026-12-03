@@ -8,7 +8,6 @@ import type {
   IMicrophoneAudioTrack,
 } from "agora-rtc-sdk-ng";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import {
   Camera,
   Copy,
@@ -29,10 +28,12 @@ import { sendMessage } from "@/lib/messages";
 import type { IncomingSotCallPayload } from "@/components/LiveBroadcastModal";
 import {
   FALLBACK_ICE_SERVERS,
+  acquireCallMediaStream,
   attachUnifiedRtcSignaling,
   broadcastCallStatus,
   createPoliteWebRtcController,
   createStablePeerId,
+  publishCallInvite,
   samplePeerConnectionQuality,
   type RtcNetworkQuality,
 } from "@/lib/rtc-signaling";
@@ -219,12 +220,16 @@ export function LiveCollaborationPanel({
     mode: "voice" | "video" | "broadcast",
     iceServers: RTCIceServer[],
   ) => {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: mode !== "voice",
-    });
+    const acquired = await acquireCallMediaStream(mode);
+    const stream = acquired.stream;
     localStreamRef.current = stream;
-    if (localVideoElRef.current && mode !== "voice") {
+    setCameraOn(acquired.hasVideo);
+    setMicrophoneOn(acquired.hasAudio);
+    if (acquired.mediaNotice) {
+      toast.info(acquired.mediaNotice);
+    }
+
+    if (localVideoElRef.current && stream && acquired.hasVideo) {
       localVideoElRef.current.srcObject = stream;
     }
 
@@ -233,7 +238,14 @@ export function LiveCollaborationPanel({
     });
     pcRef.current = pc;
 
-    stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+    if (stream && stream.getTracks().length > 0) {
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+    } else {
+      pc.addTransceiver("audio", { direction: "recvonly" });
+      if (mode !== "voice") {
+        pc.addTransceiver("video", { direction: "recvonly" });
+      }
+    }
 
     pc.ontrack = (event) => {
       const [remoteStream] = event.streams;
@@ -329,29 +341,15 @@ export function LiveCollaborationPanel({
         timestamp: new Date().toISOString(),
       };
 
-      if (typeof BroadcastChannel !== "undefined") {
-        const ringBc = new BroadcastChannel("sot-call-ring");
-        ringBc.postMessage(ringPayload);
-        ringBc.close();
-      }
-
-      const ringChan = supabase.channel("sot-call-ring");
-      ringChan.subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          void ringChan.send({
-            type: "broadcast",
-            event: "incoming-call",
-            payload: ringPayload,
-          });
-          window.setTimeout(() => void supabase.removeChannel(ringChan), 800);
-        }
-      });
+      await publishCallInvite(ringPayload);
 
       if (user?.id && partnerId && partnerId !== user.id) {
         try {
           await sendMessage({
             senderId: user.id,
             recipientId: partnerId,
+            roomChannel: room,
+            messageType: "call_invite",
             body: `📞 Incoming ${mode === "voice" ? "Voice Call" : "Video Call"} on SOT from ${callerDisplayName} — Room: ${room}.`,
           });
         } catch {
@@ -415,59 +413,80 @@ export function LiveCollaborationPanel({
       void ringRecipientOnSot(resolvedChannel, mode);
 
       if (payload.provider === "agora" && payload.appId && payload.token && payload.uid) {
-        setEngineLabel("Agora Global RTC");
-        const { default: AgoraRTC } = await import("agora-rtc-sdk-ng");
-        const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-        clientRef.current = client;
+        try {
+          setEngineLabel("Agora Global RTC");
+          const { default: AgoraRTC } = await import("agora-rtc-sdk-ng");
+          const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+          clientRef.current = client;
 
-        // Subscribe to decline / end events in case callee rejects via Header banner
-        const controlBridge = attachUnifiedRtcSignaling({
-          roomChannel: resolvedChannel,
-          peerId: createStablePeerId(user?.id),
-          onSignal: (msg) => {
-            if (msg.type === "call-declined") {
-              void leaveCall({
-                reason: msg.reason || `${partnerName} declined the call.`,
-                skipStatusBroadcast: true,
-              });
+          // Subscribe to decline / end events in case callee rejects via Header banner
+          const controlBridge = attachUnifiedRtcSignaling({
+            roomChannel: resolvedChannel,
+            peerId: createStablePeerId(user?.id),
+            onSignal: (msg) => {
+              if (msg.type === "call-declined") {
+                void leaveCall({
+                  reason: msg.reason || `${partnerName} declined the call.`,
+                  skipStatusBroadcast: true,
+                });
+              }
+            },
+          });
+          signalingCleanupRef.current = controlBridge.cleanup;
+          emitSignalRef.current = controlBridge.emit;
+
+          client.on("user-joined", () => setRemoteConnected(true));
+          client.on("user-published", async (remoteUser, mediaType) => {
+            await client.subscribe(remoteUser, mediaType);
+            if (mediaType === "audio") remoteUser.audioTrack?.play();
+            if (mediaType === "video" && remoteVideoElRef.current) {
+              remoteUser.videoTrack?.play(remoteVideoElRef.current);
             }
-          },
-        });
-        signalingCleanupRef.current = controlBridge.cleanup;
-        emitSignalRef.current = controlBridge.emit;
+            setRemoteConnected(true);
+          });
+          client.on("user-left", () => {
+            void leaveCall({ reason: `${partnerName} left the call.`, skipStatusBroadcast: true });
+          });
+          client.on("network-quality", (stats) => {
+            const worst = Math.max(stats.uplinkNetworkQuality, stats.downlinkNetworkQuality);
+            const label: RtcNetworkQuality["label"] =
+              worst === 0 ? "Connecting" : worst <= 2 ? "HD" : worst === 3 ? "Good" : worst === 4 ? "Fair" : "Weak";
+            setNetworkQuality((prev) => ({ ...prev, label }));
+          });
 
-        client.on("user-joined", () => setRemoteConnected(true));
-        client.on("user-published", async (remoteUser, mediaType) => {
-          await client.subscribe(remoteUser, mediaType);
-          if (mediaType === "audio") remoteUser.audioTrack?.play();
-          if (mediaType === "video" && remoteVideoElRef.current) {
-            remoteUser.videoTrack?.play(remoteVideoElRef.current);
+          await client.join(payload.appId, resolvedChannel, payload.token, payload.uid);
+          audioRef.current = await AgoraRTC.createMicrophoneAudioTrack();
+          await client.publish(audioRef.current);
+          if (mode !== "voice") {
+            videoRef.current = await AgoraRTC.createCameraVideoTrack();
+            await client.publish(videoRef.current);
+            if (localVideoElRef.current) {
+              videoRef.current.play(localVideoElRef.current);
+            }
           }
-          setRemoteConnected(true);
-        });
-        client.on("user-left", () => {
-          void leaveCall({ reason: `${partnerName} left the call.`, skipStatusBroadcast: true });
-        });
-        client.on("network-quality", (stats) => {
-          const worst = Math.max(stats.uplinkNetworkQuality, stats.downlinkNetworkQuality);
-          const label: RtcNetworkQuality["label"] =
-            worst === 0 ? "Connecting" : worst <= 2 ? "HD" : worst === 3 ? "Good" : worst === 4 ? "Fair" : "Weak";
-          setNetworkQuality((prev) => ({ ...prev, label }));
-        });
-
-        await client.join(payload.appId, resolvedChannel, payload.token, payload.uid);
-        audioRef.current = await AgoraRTC.createMicrophoneAudioTrack();
-        await client.publish(audioRef.current);
-        if (mode !== "voice") {
-          videoRef.current = await AgoraRTC.createCameraVideoTrack();
-          await client.publish(videoRef.current);
-          if (localVideoElRef.current) {
-            videoRef.current.play(localVideoElRef.current);
+          setConnected(true);
+          toast.success(`Ringing ${partnerName} via Agora RTC...`);
+          return;
+        } catch (agoraErr) {
+          console.warn("Agora setup failed cleanly; falling back to Google WebRTC:", agoraErr);
+          try {
+            audioRef.current?.close();
+            videoRef.current?.close();
+            audioRef.current = null;
+            videoRef.current = null;
+            if (clientRef.current) {
+              await clientRef.current.leave();
+              clientRef.current = null;
+            }
+          } catch {
+            // ignore cleanup errors
           }
+          if (signalingCleanupRef.current) {
+            signalingCleanupRef.current();
+            signalingCleanupRef.current = null;
+          }
+          emitSignalRef.current = null;
         }
-        setConnected(true);
-        toast.success(`Ringing ${partnerName} via Agora RTC...`);
-        return;
       }
 
       setEngineLabel(

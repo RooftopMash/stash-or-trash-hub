@@ -116,7 +116,7 @@ export function SotPlatformDomainSeal({
       <div
         data-sot-exclusive-domain-seal="true"
         className={cn(
-          "inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-slate-800 bg-slate-950 px-3 py-1 text-xs text-white shadow-xs overflow-hidden",
+          "inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-slate-800 dark:border-[#4ade80]/40 bg-slate-950 px-3 py-1 text-xs text-white shadow-xs dark:shadow-[0_0_18px_rgba(74,222,128,0.18)] overflow-hidden",
           className,
         )}
       >
@@ -134,7 +134,7 @@ export function SotPlatformDomainSeal({
       <div
         data-sot-exclusive-domain-seal="true"
         className={cn(
-          "flex w-full max-w-full flex-wrap items-center justify-between gap-2 overflow-hidden rounded-xl border border-slate-300/80 bg-slate-950 px-2.5 py-2 text-xs text-white shadow-xs sm:px-3",
+          "flex w-full max-w-full flex-wrap items-center justify-between gap-2 overflow-hidden rounded-xl border border-slate-300/80 dark:border-[#4ade80]/35 bg-slate-950 px-2.5 py-2 text-xs text-white shadow-xs dark:shadow-[0_0_20px_rgba(74,222,128,0.16)] sm:px-3",
           className,
         )}
       >
@@ -156,7 +156,7 @@ export function SotPlatformDomainSeal({
     <div
       data-sot-exclusive-domain-seal="true"
       className={cn(
-        "mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 px-3 py-3 text-center text-white shadow-sm sm:flex-row sm:gap-4 sm:px-5 sm:py-3.5",
+        "mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-slate-200 dark:border-[#4ade80]/40 bg-slate-950 px-3 py-3 text-center text-white shadow-sm dark:shadow-[0_0_26px_rgba(74,222,128,0.18)] sm:flex-row sm:gap-4 sm:px-5 sm:py-3.5",
         className,
       )}
     >

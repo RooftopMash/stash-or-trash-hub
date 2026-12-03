@@ -1,7 +1,16 @@
-import { supabase } from "@/integrations/supabase/client";
-import { db } from "@/lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { getFirestoreUserProfile, sendFirestoreMessage } from "@/services/firestoreService";
+import {
+  collection,
+  getDocs,
+  onSnapshot,
+  query,
+  where,
+} from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+import {
+  getFirestoreUserProfile,
+  markFirestoreMessagesRead,
+  sendFirestoreMessage,
+} from "@/services/firestoreService";
 
 export type ChatMessage = {
   id: string;
@@ -38,78 +47,133 @@ function readLocalMessages(userId: string): ChatMessage[] {
   }
 }
 
-function appendLocalMessage(userId: string, msg: ChatMessage) {
+function writeLocalMessages(userId: string, messages: ChatMessage[]) {
   if (typeof window === "undefined") return;
   try {
-    const current = readLocalMessages(userId);
-    const updated = [...current, msg].slice(-250);
-    window.localStorage.setItem(`${LOCAL_MESSAGES_KEY}:${userId}`, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent("sot-messages-updated"));
+    window.localStorage.setItem(
+      `${LOCAL_MESSAGES_KEY}:${userId}`,
+      JSON.stringify(messages.slice(-250)),
+    );
   } catch {
-    // ignore storage quota errors
+    // ignore quota errors
+  }
+}
+
+function appendLocalMessage(userId: string, msg: ChatMessage) {
+  if (typeof window === "undefined") return;
+  const current = readLocalMessages(userId);
+  if (current.some((m) => m.id === msg.id)) {
+    window.dispatchEvent(new CustomEvent("sot-messages-updated"));
+    return;
+  }
+  writeLocalMessages(userId, [...current, msg]);
+  window.dispatchEvent(new CustomEvent("sot-messages-updated"));
+}
+
+function mergeUniqueMessages(lists: ChatMessage[][]): ChatMessage[] {
+  const map = new Map<string, ChatMessage>();
+  for (const list of lists) {
+    for (const m of list) {
+      if (!m || !m.id || !m.body) continue;
+      const existing = map.get(m.id);
+      if (!existing) {
+        map.set(m.id, m);
+      } else if (!existing.read_at && m.read_at) {
+        map.set(m.id, { ...existing, read_at: m.read_at });
+      }
+    }
+  }
+  return [...map.values()];
+}
+
+function getLocalFallbackProfileName(userId: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem("sot_users_v1");
+    if (!raw) return null;
+    const users = JSON.parse(raw) as Array<{
+      id?: string;
+      email?: string;
+      user_metadata?: { display_name?: string; full_name?: string };
+    }>;
+    const match = users.find((u) => u.id === userId);
+    if (!match) return null;
+    return (
+      match.user_metadata?.display_name ||
+      match.user_metadata?.full_name ||
+      match.email?.split("@")[0] ||
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
+async function fetchRelayMessages(userId: string, partnerId?: string): Promise<ChatMessage[]> {
+  if (typeof window === "undefined") return [];
+  try {
+    const params = new URLSearchParams({ userId });
+    if (partnerId) params.set("partnerId", partnerId);
+    const res = await fetch(`/api/rtc-signal?${params.toString()}`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { messages?: ChatMessage[] };
+    return Array.isArray(data.messages) ? data.messages : [];
+  } catch {
+    return [];
   }
 }
 
 export async function fetchInbox(userId: string): Promise<Conversation[]> {
-  const rows: ChatMessage[] = [...readLocalMessages(userId)];
+  const localRows = readLocalMessages(userId);
+  const relayRows = await fetchRelayMessages(userId);
+  const firestoreRows: ChatMessage[] = [];
 
-  // 1. Fetch Firestore messages
-  try {
-    const q1 = query(collection(db, "messages"), where("senderId", "==", userId));
-    const q2 = query(collection(db, "messages"), where("receiverId", "==", userId));
-    const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-
-    const docMap = new Map<string, ChatMessage>();
-    [...snap1.docs, ...snap2.docs].forEach((d) => {
-      if (!docMap.has(d.id)) {
+  if (auth.currentUser?.uid === userId) {
+    try {
+      const q1 = query(collection(db, "messages"), where("senderId", "==", userId));
+      const q2 = query(collection(db, "messages"), where("receiverId", "==", userId));
+      const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+      [...snap1.docs, ...snap2.docs].forEach((d) => {
         const data = d.data();
-        docMap.set(d.id, {
+        firestoreRows.push({
           id: d.id,
-          sender_id: data.senderId,
-          recipient_id: data.receiverId || "",
-          body: data.content,
-          read_at: data.read_at || null,
-          created_at: data.createdAt || new Date().toISOString(),
+          sender_id: String(data.senderId || ""),
+          recipient_id: String(data.receiverId || ""),
+          body: String(data.content || ""),
+          read_at: data.readAt ? String(data.readAt) : null,
+          created_at: String(data.createdAt || new Date().toISOString()),
         });
-      }
-    });
-    rows.push(...docMap.values());
-  } catch (err) {
-    console.warn("Firestore fetchInbox note:", err);
+      });
+    } catch {
+      // Firestore offline / permissions non-blocking
+    }
   }
 
-  // 2. Fetch Supabase messages if available
-  try {
-    const { data } = await supabase
-      .from("messages")
-      .select("*")
-      .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`)
-      .order("created_at", { ascending: false });
-    if (data) {
-      rows.push(...data);
-    }
-  } catch {
-    // legacy store unavailable
-  }
+  const rows = mergeUniqueMessages([firestoreRows, relayRows, localRows]);
 
   const byPartner = new Map<string, ChatMessage[]>();
   for (const m of rows) {
-    const partner = m.sender_id === userId ? m.recipient_id : m.sender_id;
+    const partner =
+      m.recipient_id === "sot-community-desk"
+        ? "sot-community-desk"
+        : m.sender_id === userId
+          ? m.recipient_id
+          : m.sender_id;
     if (!partner) continue;
     if (!byPartner.has(partner)) byPartner.set(partner, []);
     byPartner.get(partner)!.push(m);
   }
 
-  const partnerIds = [...byPartner.keys()].filter((id) => !isVirtualDeskPartner(id));
+  const directPartnerIds = [...byPartner.keys()].filter((id) => !isVirtualDeskPartner(id));
   const nameById = new Map<string, string>();
-  try {
-    const { data: profiles } = partnerIds.length
-      ? await supabase.from("profiles").select("id, display_name").in("id", partnerIds)
-      : { data: [] as { id: string; display_name: string }[] };
-    (profiles ?? []).forEach((p) => nameById.set(p.id, p.display_name));
-  } catch {
-    // profiles unavailable
-  }
+  await Promise.all(
+    directPartnerIds.map(async (pid) => {
+      const resolved = await partnerName(pid);
+      if (resolved && resolved !== "User") {
+        nameById.set(pid, resolved);
+      }
+    }),
+  );
 
   return [...byPartner.entries()]
     .map(([partnerId, msgs]) => {
@@ -119,151 +183,175 @@ export async function fetchInbox(userId: string): Promise<Conversation[]> {
         partnerId === "sot-community-desk"
           ? "SOT Calling & Resolution Desk"
           : partnerId.startsWith("brand-")
-            ? partnerId.replace(/^brand-/, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-            : "User";
+            ? partnerId
+                .replace(/^brand-/, "")
+                .replace(/-/g, " ")
+                .replace(/\b\w/g, (c) => c.toUpperCase())
+            : getLocalFallbackProfileName(partnerId) || `Member ${partnerId.slice(0, 6)}`;
       return {
         partnerId,
         partnerName: nameById.get(partnerId) ?? fallbackName,
         lastMessage: last.body,
         lastAt: last.created_at,
-        unread: msgs.filter((m) => m.recipient_id === userId && !m.read_at).length,
+        unread: msgs.filter(
+          (m) => m.recipient_id === userId && m.sender_id !== userId && !m.read_at,
+        ).length,
       };
     })
     .sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1));
 }
 
 export async function fetchThread(userId: string, partnerId: string): Promise<ChatMessage[]> {
-  const localMatches = readLocalMessages(userId).filter(
-    (m) =>
-      (m.sender_id === userId && m.recipient_id === partnerId) ||
-      (m.sender_id === partnerId && m.recipient_id === userId),
-  );
-
-  if (isVirtualDeskPartner(partnerId)) {
-    return localMatches.sort((a, b) => (a.created_at > b.created_at ? 1 : -1));
-  }
-
-  const messages: ChatMessage[] = [...localMatches];
-
-  // Firestore thread
-  try {
-    const q1 = query(
-      collection(db, "messages"),
-      where("senderId", "==", userId),
-      where("receiverId", "==", partnerId),
-    );
-    const q2 = query(
-      collection(db, "messages"),
-      where("senderId", "==", partnerId),
-      where("receiverId", "==", userId),
-    );
-    const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-
-    const docMap = new Map<string, ChatMessage>();
-    [...snap1.docs, ...snap2.docs].forEach((d) => {
-      const data = d.data();
-      docMap.set(d.id, {
-        id: d.id,
-        sender_id: data.senderId,
-        recipient_id: data.receiverId,
-        body: data.content,
-        read_at: data.read_at || null,
-        created_at: data.createdAt,
-      });
-    });
-    messages.push(...docMap.values());
-  } catch (err) {
-    console.warn("Firestore fetchThread note:", err);
-  }
-
-  // Supabase thread
-  try {
-    const { data } = await supabase
-      .from("messages")
-      .select("*")
-      .or(
-        `and(sender_id.eq.${userId},recipient_id.eq.${partnerId}),and(sender_id.eq.${partnerId},recipient_id.eq.${userId})`,
-      )
-      .order("created_at", { ascending: true });
-    if (data) {
-      messages.push(...data);
+  const localMatches = readLocalMessages(userId).filter((m) => {
+    if (partnerId === "sot-community-desk") {
+      return m.recipient_id === "sot-community-desk";
     }
-  } catch {
-    // legacy store unavailable
+    return (
+      (m.sender_id === userId && m.recipient_id === partnerId) ||
+      (m.sender_id === partnerId && m.recipient_id === userId)
+    );
+  });
+
+  const relayMatches = await fetchRelayMessages(userId, partnerId);
+  const firestoreMatches: ChatMessage[] = [];
+
+  if (auth.currentUser?.uid === userId) {
+    try {
+      if (partnerId === "sot-community-desk") {
+        const snap = await getDocs(
+          query(collection(db, "messages"), where("receiverId", "==", "sot-community-desk")),
+        );
+        snap.docs.forEach((d) => {
+          const data = d.data();
+          firestoreMatches.push({
+            id: d.id,
+            sender_id: String(data.senderId || ""),
+            recipient_id: String(data.receiverId || ""),
+            body: String(data.content || ""),
+            read_at: data.readAt ? String(data.readAt) : null,
+            created_at: String(data.createdAt || new Date().toISOString()),
+          });
+        });
+      } else {
+        const q1 = query(
+          collection(db, "messages"),
+          where("senderId", "==", userId),
+          where("receiverId", "==", partnerId),
+        );
+        const q2 = query(
+          collection(db, "messages"),
+          where("senderId", "==", partnerId),
+          where("receiverId", "==", userId),
+        );
+        const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+        [...snap1.docs, ...snap2.docs].forEach((d) => {
+          const data = d.data();
+          firestoreMatches.push({
+            id: d.id,
+            sender_id: String(data.senderId || ""),
+            recipient_id: String(data.receiverId || ""),
+            body: String(data.content || ""),
+            read_at: data.readAt ? String(data.readAt) : null,
+            created_at: String(data.createdAt || new Date().toISOString()),
+          });
+        });
+      }
+    } catch {
+      // Non-blocking fallback
+    }
   }
 
-  const seen = new Set<string>();
-  return messages
-    .filter((m) => {
-      if (seen.has(m.id)) return false;
-      seen.add(m.id);
-      return true;
-    })
-    .sort((a, b) => (a.created_at > b.created_at ? 1 : -1));
+  return mergeUniqueMessages([firestoreMatches, relayMatches, localMatches]).sort((a, b) =>
+    a.created_at > b.created_at ? 1 : -1,
+  );
 }
 
-export async function sendMessage(input: { senderId: string; recipientId: string; body: string }) {
+export async function sendMessage(input: {
+  senderId: string;
+  recipientId: string;
+  body: string;
+  roomChannel?: string;
+  messageType?: "text" | "call_invite" | "call_request" | "call_log";
+}) {
   const trimmed = input.body.trim();
   if (!trimmed) return;
 
-  if (isVirtualDeskPartner(input.recipientId)) {
-    appendLocalMessage(input.senderId, {
-      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      sender_id: input.senderId,
-      recipient_id: input.recipientId,
-      body: trimmed,
-      read_at: new Date().toISOString(),
-      created_at: new Date().toISOString(),
-    });
-    return;
+  const messageId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const nowIso = new Date().toISOString();
+  const messageRecord: ChatMessage = {
+    id: messageId,
+    sender_id: input.senderId,
+    recipient_id: input.recipientId,
+    body: trimmed.slice(0, 3000),
+    read_at: isVirtualDeskPartner(input.recipientId) ? nowIso : null,
+    created_at: nowIso,
+  };
+
+  // Optimistic local write for instant UI responsiveness
+  appendLocalMessage(input.senderId, messageRecord);
+
+  // Real-time cross-device server relay (works for direct chats, community desk, brands, and fallback users)
+  if (typeof window !== "undefined") {
+    try {
+      await fetch("/api/rtc-signal", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "chat-send",
+          message: messageRecord,
+        }),
+      });
+    } catch {
+      // Non-blocking relay notice
+    }
   }
 
-  // Always cache optimistically in local storage only if remote stores both fail
-  let delivered = false;
-
-  // 1. Send via Firestore
-  try {
-    await sendFirestoreMessage(input.senderId, input.recipientId, trimmed);
-    delivered = true;
-  } catch (fsErr) {
-    console.warn("Firestore sendMessage note:", fsErr);
-  }
-
-  // 2. Legacy Supabase
-  try {
-    const { error } = await supabase.from("messages").insert({
-      sender_id: input.senderId,
-      recipient_id: input.recipientId,
-      body: trimmed,
-    });
-    if (!error) delivered = true;
-  } catch {
-    // legacy store unavailable
-  }
-
-  if (!delivered) {
-    appendLocalMessage(input.senderId, {
-      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      sender_id: input.senderId,
-      recipient_id: input.recipientId,
-      body: trimmed,
-      read_at: null,
-      created_at: new Date().toISOString(),
-    });
+  // Persist permanently to Firestore when Firebase Auth matches sender
+  if (auth.currentUser?.uid === input.senderId) {
+    try {
+      await sendFirestoreMessage(input.senderId, input.recipientId, trimmed, {
+        id: messageId,
+        roomChannel: input.roomChannel,
+        messageType: input.messageType,
+      });
+    } catch {
+      // Local + relay already persisted message
+    }
   }
 }
 
 export async function markThreadRead(userId: string, partnerId: string) {
-  if (isVirtualDeskPartner(partnerId)) return;
-  try {
-    await supabase
-      .from("messages")
-      .update({ read_at: new Date().toISOString() })
-      .eq("recipient_id", userId)
-      .eq("sender_id", partnerId)
-      .is("read_at", null);
-  } catch {
-    // legacy store unavailable
+  if (!userId || !partnerId || isVirtualDeskPartner(partnerId)) return;
+
+  const nowIso = new Date().toISOString();
+  const local = readLocalMessages(userId);
+  let changed = false;
+  const nextLocal = local.map((m) => {
+    if (m.recipient_id === userId && m.sender_id === partnerId && !m.read_at) {
+      changed = true;
+      return { ...m, read_at: nowIso };
+    }
+    return m;
+  });
+  if (changed) {
+    writeLocalMessages(userId, nextLocal);
+    window.dispatchEvent(new CustomEvent("sot-messages-updated"));
+  }
+
+  if (typeof window !== "undefined") {
+    void fetch("/api/rtc-signal", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        action: "chat-mark-read",
+        userId,
+        partnerId,
+      }),
+    }).catch(() => {});
+  }
+
+  if (auth.currentUser?.uid === userId) {
+    await markFirestoreMessagesRead(userId, partnerId);
   }
 }
 
@@ -276,23 +364,76 @@ export async function partnerName(partnerId: string): Promise<string> {
       .replace(/\b\w/g, (c) => c.toUpperCase());
   }
 
-  try {
-    const { data } = await supabase
-      .from("profiles")
-      .select("display_name")
-      .eq("id", partnerId)
-      .maybeSingle();
-    if (data?.display_name) return data.display_name;
-  } catch {
-    // legacy store unavailable
+  const localName = getLocalFallbackProfileName(partnerId);
+  if (localName) return localName;
+
+  if (auth.currentUser) {
+    try {
+      const userDoc = await getFirestoreUserProfile(partnerId);
+      if (userDoc?.displayName) return String(userDoc.displayName);
+      if (userDoc?.username) return String(userDoc.username);
+    } catch {
+      // ignore unavailable user doc
+    }
   }
 
-  try {
-    const userDoc = await getFirestoreUserProfile(partnerId);
-    if (userDoc?.displayName) return userDoc.displayName;
-  } catch {
-    // firestore profile lookup note
+  return `Member ${partnerId.slice(0, 6)}`;
+}
+
+/**
+ * Subscribe to real-time incoming/outgoing chat messages over SSE, Firestore onSnapshot,
+ * and local custom events.
+ */
+export function subscribeToRealtimeMessages(options: {
+  userId?: string | null;
+  onUpdate: () => void;
+}): () => void {
+  if (typeof window === "undefined" || !options.userId) return () => {};
+  const userId = options.userId;
+  let closed = false;
+
+  const trigger = () => {
+    if (!closed) options.onUpdate();
+  };
+
+  window.addEventListener("sot-messages-updated", trigger);
+
+  let es: EventSource | null = null;
+  if (typeof EventSource !== "undefined") {
+    try {
+      es = new EventSource(`/api/rtc-signal?stream=1&userId=${encodeURIComponent(userId)}`);
+      es.addEventListener("chat", trigger);
+    } catch {
+      es = null;
+    }
   }
 
-  return "User";
+  const pollTimer = window.setInterval(trigger, 5000);
+
+  const fsUnsubs: Array<() => void> = [];
+  if (auth.currentUser?.uid === userId) {
+    try {
+      const qRecv = query(collection(db, "messages"), where("receiverId", "==", userId));
+      const qDesk = query(
+        collection(db, "messages"),
+        where("receiverId", "==", "sot-community-desk"),
+      );
+      fsUnsubs.push(onSnapshot(qRecv, trigger, () => {}));
+      fsUnsubs.push(onSnapshot(qDesk, trigger, () => {}));
+    } catch {
+      // ignore
+    }
+  }
+
+  return () => {
+    closed = true;
+    window.removeEventListener("sot-messages-updated", trigger);
+    try {
+      es?.close();
+    } catch {
+      // ignore
+    }
+    window.clearInterval(pollTimer);
+    fsUnsubs.forEach((u) => u());
+  };
 }

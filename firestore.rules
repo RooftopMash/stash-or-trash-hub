@@ -129,10 +129,44 @@ service cloud.firestore {
     }
 
     function isValidChatMessage(data) {
-      return data.keys().hasAll(['id', 'senderId', 'content']) &&
-        data.keys().hasOnly(['id', 'senderId', 'receiverId', 'content', 'createdAt']) &&
+      return data.keys().hasAll(['id', 'senderId', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'senderId', 'receiverId', 'content', 'readAt', 'roomChannel', 'messageType', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
         data.senderId == request.auth.uid &&
-        data.content is string && data.content.size() > 0 && data.content.size() <= 3000;
+        (!('receiverId' in data) || (data.receiverId is string && data.receiverId.size() <= 128)) &&
+        data.content is string && data.content.size() > 0 && data.content.size() <= 3000 &&
+        (!('readAt' in data) || (data.readAt is string && data.readAt.size() <= 64)) &&
+        (!('roomChannel' in data) || (data.roomChannel is string && data.roomChannel.size() <= 128)) &&
+        (!('messageType' in data) || (data.messageType in ['text', 'call_invite', 'call_request', 'call_log'])) &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidRtcSignal(data) {
+      return data.keys().hasAll(['id', 'roomChannel', 'senderId', 'signalType', 'payloadJson', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'roomChannel', 'senderId', 'signalType', 'payloadJson', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.roomChannel is string && data.roomChannel.size() > 0 && data.roomChannel.size() <= 128 &&
+        data.senderId == request.auth.uid &&
+        (data.signalType in ['ready', 'join', 'offer', 'answer', 'candidate', 'call-declined', 'call-ended', 'chat', 'reaction']) &&
+        data.payloadJson is string && data.payloadJson.size() > 0 && data.payloadJson.size() <= 8000 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidCallInvite(data) {
+      return data.keys().hasAll(['id', 'callerId', 'callerName', 'recipientId', 'recipientName', 'brandName', 'topic', 'mode', 'callDirection', 'roomChannel', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'callerId', 'callerName', 'recipientId', 'recipientName', 'brandName', 'topic', 'mode', 'callDirection', 'roomChannel', 'status', 'createdAt']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.callerId == request.auth.uid &&
+        data.callerName is string && data.callerName.size() > 0 && data.callerName.size() <= 120 &&
+        data.recipientId is string && data.recipientId.size() > 0 && data.recipientId.size() <= 128 &&
+        data.recipientName is string && data.recipientName.size() > 0 && data.recipientName.size() <= 120 &&
+        data.brandName is string && data.brandName.size() <= 160 &&
+        data.topic is string && data.topic.size() <= 300 &&
+        (data.mode in ['voice_call', 'video_call', 'broadcast']) &&
+        (data.callDirection in ['brand_to_user', 'user_to_user', 'user_to_brand']) &&
+        data.roomChannel is string && data.roomChannel.size() > 0 && data.roomChannel.size() <= 128 &&
+        (data.status in ['ringing', 'answered', 'declined', 'ended']) &&
+        data.createdAt is string && data.createdAt.size() <= 64;
     }
 
     function isValidNotification(data) {
@@ -352,15 +386,29 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidId(messageId) && (
         existing().senderId == request.auth.uid ||
         existing().receiverId == request.auth.uid ||
+        existing().receiverId == 'sot-community-desk' ||
         isAdmin()
       );
       allow list: if isSignedIn() && (
         existing().senderId == request.auth.uid ||
         existing().receiverId == request.auth.uid ||
+        existing().receiverId == 'sot-community-desk' ||
         isAdmin()
       );
       allow create: if isSignedIn() && isValidId(messageId) && isValidChatMessage(incoming());
-      allow update: if false; // Messages are immutable
+      allow update: if isSignedIn() && isValidId(messageId) && (
+        isAdmin() ||
+        (
+          existing().receiverId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['readAt']) &&
+          incoming().readAt is string && incoming().readAt.size() <= 64 &&
+          incoming().id == existing().id &&
+          incoming().senderId == existing().senderId &&
+          incoming().receiverId == existing().receiverId &&
+          incoming().content == existing().content &&
+          incoming().createdAt == existing().createdAt
+        )
+      );
       allow delete: if isSignedIn() && (existing().senderId == request.auth.uid || isAdmin());
     }
 
@@ -466,6 +514,36 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['stashVotes', 'trashVotes', 'updatedAt'])
         );
       allow delete: if isAdmin();
+    }
+
+    // WebRTC Peer-to-Peer Signaling (SDP, ICE, live session control)
+    match /rtc_signals/{signalId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(signalId) && isValidRtcSignal(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && (existing().senderId == request.auth.uid || isAdmin());
+    }
+
+    // Cross-Device Incoming Call Ring Invitations
+    match /call_invites/{inviteId} {
+      allow get, list: if isSignedIn() && (
+        existing().callerId == request.auth.uid ||
+        existing().recipientId == request.auth.uid ||
+        existing().recipientId == 'sot-community-desk' ||
+        existing().recipientId == 'community' ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(inviteId) && isValidCallInvite(incoming());
+      allow update: if isSignedIn() && isValidId(inviteId) && (
+        existing().callerId == request.auth.uid ||
+        existing().recipientId == request.auth.uid ||
+        existing().recipientId == 'sot-community-desk' ||
+        existing().recipientId == 'community' ||
+        isAdmin()
+      ) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        (incoming().status in ['ringing', 'answered', 'declined', 'ended']);
+      allow delete: if isSignedIn() && (existing().callerId == request.auth.uid || isAdmin());
     }
   }
 }

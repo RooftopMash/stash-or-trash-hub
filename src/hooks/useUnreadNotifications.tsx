@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+import { getFirestoreNotifications } from "@/services/firestoreService";
 
 /** Live unread notification count for the signed-in user. */
 export function useUnreadNotifications(userId: string | null | undefined) {
@@ -12,28 +14,44 @@ export function useUnreadNotifications(userId: string | null | undefined) {
     }
     let mounted = true;
 
-    const load = async () => {
-      const { count: c } = await supabase
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .is("read_at", null);
-      if (mounted) setCount(c ?? 0);
+    const loadFromFirestore = async () => {
+      if (auth.currentUser?.uid !== userId) {
+        if (mounted) setCount(0);
+        return;
+      }
+      try {
+        const list = await getFirestoreNotifications(userId);
+        if (mounted) setCount(list.filter((n) => !n.read).length);
+      } catch {
+        if (mounted) setCount(0);
+      }
     };
-    load();
 
-    const channel = supabase
-      .channel(`unread-notifs-${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        () => load(),
-      )
-      .subscribe();
+    void loadFromFirestore();
+
+    let unsub: (() => void) | null = null;
+    if (auth.currentUser?.uid === userId) {
+      try {
+        const q = query(collection(db, "notifications"), where("userId", "==", userId));
+        unsub = onSnapshot(
+          q,
+          (snap) => {
+            if (!mounted) return;
+            const unread = snap.docs.filter((d) => !d.data().read).length;
+            setCount(unread);
+          },
+          () => {
+            // Non-blocking listener
+          },
+        );
+      } catch {
+        unsub = null;
+      }
+    }
 
     return () => {
       mounted = false;
-      supabase.removeChannel(channel);
+      unsub?.();
     };
   }, [userId]);
 

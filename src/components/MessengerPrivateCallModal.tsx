@@ -30,10 +30,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { sendMessage } from "@/lib/messages";
 import {
   FALLBACK_ICE_SERVERS,
+  acquireCallMediaStream,
   attachUnifiedRtcSignaling,
   broadcastCallStatus,
   createPoliteWebRtcController,
   createStablePeerId,
+  publishCallInvite,
   samplePeerConnectionQuality,
   type RtcNetworkQuality,
 } from "@/lib/rtc-signaling";
@@ -46,6 +48,7 @@ export interface MessengerCallSession {
   partnerAvatar?: string;
   partnerRole?: string;
   isBrandCall?: boolean;
+  isIncoming?: boolean;
   brandName?: string;
   mode: "voice" | "video";
   callDirection: "user_to_user" | "brand_to_user" | "user_to_brand";
@@ -271,6 +274,30 @@ export function MessengerPrivateCallModal({
       if (!session) return;
       const room = session.roomChannel;
 
+      if (!session.isIncoming && session.partnerId) {
+        const callerName = user?.email?.split("@")[0] || "SOT Member";
+        void publishCallInvite({
+          callId: `call-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          callerId: user?.id || "sot-caller",
+          callerName,
+          callDirection: session.callDirection,
+          recipientId: session.partnerId,
+          recipientName: session.partnerName,
+          brandName: session.brandName || "Direct SOT Call",
+          topic: session.mode === "video" ? "Live Video Inspection" : "Direct SOT Voice Call",
+          mode: session.mode === "video" ? "video_call" : "voice_call",
+          roomChannel: room,
+          timestamp: new Date().toISOString(),
+        });
+        if (user?.id && session.partnerId !== user.id) {
+          void sendMessage(
+            user.id,
+            session.partnerId,
+            `📞 Incoming ${session.mode === "video" ? "Video Call" : "Voice Call"} from ${callerName} (${room}). Click Answer to connect live on SOT.`,
+          ).catch(() => {});
+        }
+      }
+
       let fetchedIceServers: RTCIceServer[] = FALLBACK_ICE_SERVERS;
       let agoraData: {
         provider?: "agora" | "google-webrtc";
@@ -409,23 +436,37 @@ export function MessengerPrivateCallModal({
       if (!isSubscribed) return;
       setEngineType("webrtc");
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-          video: session.mode !== "voice",
-        });
+        const acquired = await acquireCallMediaStream(session.mode);
+        const stream = acquired.stream;
         if (!isSubscribed) {
-          stream.getTracks().forEach((t) => t.stop());
+          stream?.getTracks().forEach((t) => t.stop());
           return;
         }
         localStreamRef.current = stream;
-        if (localVideoElRef.current && session.mode !== "voice") {
+        if (acquired.downgradedToAudio || !acquired.hasVideo) {
+          setIsVideoDisabled(true);
+        }
+        if (!acquired.hasAudio) {
+          setIsMuted(true);
+        }
+        if (acquired.mediaNotice) {
+          toast.info(acquired.mediaNotice);
+        }
+        if (localVideoElRef.current && stream && acquired.hasVideo) {
           localVideoElRef.current.srcObject = stream;
         }
         void refreshDeviceList();
 
         const pc = new RTCPeerConnection({ iceServers: fetchedIceServers });
         pcRef.current = pc;
-        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+        if (stream && stream.getTracks().length > 0) {
+          stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+        } else {
+          pc.addTransceiver("audio", { direction: "recvonly" });
+          if (session.mode !== "voice") {
+            pc.addTransceiver("video", { direction: "recvonly" });
+          }
+        }
 
         pc.ontrack = (event) => {
           const [remoteStream] = event.streams;

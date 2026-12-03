@@ -381,7 +381,7 @@ function BrandPage() {
               />
             )}
             {/* Brand Core Header Card */}
-            <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-6 sm:flex-row shadow-sm">
+            <section className="flex flex-col gap-4 rounded-2xl border border-border dark:border-slate-700/80 bg-card dark:shadow-[0_0_28px_rgba(59,130,246,0.14)] p-4 sm:p-6 sm:flex-row shadow-sm">
               <BrandLogo
                 name={brand.name}
                 url={brand.signedLogoUrl}
@@ -389,7 +389,12 @@ function BrandPage() {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 translate="no" className="notranslate font-display text-2xl font-extrabold">{brand.name}</h1>
+                  <h1
+                    translate="no"
+                    className="notranslate font-display text-2xl font-extrabold text-slate-950 dark:text-white dark:drop-shadow-[0_0_14px_rgba(255,255,255,0.22)]"
+                  >
+                    {brand.name}
+                  </h1>
                   {brand.verified && <BadgeCheck className="h-5 w-5 text-primary" />}
                   {brand.claimStatus === "claimed" && brand.verifiedDomain && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
@@ -418,8 +423,19 @@ function BrandPage() {
                     );
                   })()}
                 </div>
-                {brand.category && <p className="text-sm text-muted-foreground mt-0.5">{brand.category}</p>}
-                {brand.description && <p className="mt-2 text-sm text-foreground/80 leading-relaxed">{brand.description}</p>}
+                {brand.category && (
+                  <p className="mt-0.5 text-sm font-medium text-muted-foreground dark:text-slate-300">
+                    {brand.category}
+                  </p>
+                )}
+                {brand.description && (
+                  <p
+                    data-sot-brand-description="true"
+                    className="mt-2 text-sm text-foreground/90 dark:text-slate-100 leading-relaxed"
+                  >
+                    {brand.description}
+                  </p>
+                )}
 
                 <div className="mt-4"><PeopleTrustFactor signals={{ evidence: Math.min(100, 50 + (feed?.length ?? 0) * 2), response: Math.min(100, 40 + (feed?.filter((item) => (item as any).status === "resolved").length ?? 0) * 10), experience: Math.min(100, Math.max(0, brand.trust_score)), trust: Math.min(100, Math.max(0, brand.trust_score)) }} compact /></div>
 
