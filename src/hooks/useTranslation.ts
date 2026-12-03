@@ -28,14 +28,18 @@ export function useTranslation() {
     return lower.split("-")[0];
   };
 
-  // Read current locale from i18n or localStorage
+  // Read current locale from i18n or localStorage safely
   const getActiveLocaleCode = useCallback(() => {
     if (i18n?.language) {
       return normalizeLocaleKey(i18n.language);
     }
     if (typeof window !== "undefined") {
-      const stored = window.localStorage.getItem("sot-lang");
-      if (stored) return normalizeLocaleKey(stored);
+      try {
+        const stored = window.localStorage.getItem("sot-lang");
+        if (stored) return normalizeLocaleKey(stored);
+      } catch {
+        // Ignore restricted WebView storage errors
+      }
     }
     if (typeof document !== "undefined" && document.documentElement.lang) {
       return normalizeLocaleKey(document.documentElement.lang);
@@ -142,7 +146,11 @@ export function useTranslation() {
         await i18n.changeLanguage(code);
       }
       if (typeof window !== "undefined") {
-        window.localStorage.setItem("sot-lang", code);
+        try {
+          window.localStorage.setItem("sot-lang", code);
+        } catch {
+          // Ignore restricted WebView storage errors
+        }
       }
       if (typeof document !== "undefined") {
         document.documentElement.lang = code;

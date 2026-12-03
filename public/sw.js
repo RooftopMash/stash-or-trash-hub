@@ -3,10 +3,9 @@
  * Version 4: Never intercepts Vite dev modules/chunks and purges legacy dev caches.
  */
 
-const CACHE_NAME = 'sot-pwa-v4';
+const CACHE_NAME = 'sot-pwa-v5';
 const OFFLINE_URL = '/';
 const PRECACHE_ASSETS = [
-  '/site.webmanifest',
   '/manifest.json',
   '/favicon.ico',
   '/favicon-96x96.png',
@@ -15,11 +14,12 @@ const PRECACHE_ASSETS = [
   '/apple-touch-icon.png',
 ];
 
-function isDevEnvironmentHost(hostname) {
+function isDevOrPreviewHost(hostname) {
   return (
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
-    hostname.startsWith('ais-dev-')
+    hostname.startsWith('ais-dev-') ||
+    hostname.startsWith('ais-pre-')
   );
 }
 
@@ -37,17 +37,21 @@ function isViteOrDynamicModuleRequest(url) {
   );
 }
 
-// 1. Installation: Pre-cache static icon/manifest assets and take control immediately
+// 1. Installation: Pre-cache static icon/manifest assets gracefully and take control immediately
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_ASSETS.map((asset) => cache.add(asset).catch(() => undefined)),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });
 
-// 2. Activation: Purge ALL older cache versions (including legacy sot-pwa-v2 dev caches)
+// 2. Activation: Purge ALL older cache versions
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
@@ -65,7 +69,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. Fetch Event: Never intercept Vite dev requests; network-first for navigation; cache immutable production assets
+// 3. Fetch Event: Never intercept dev/preview requests; network-first for navigation; cache immutable production assets
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -73,23 +77,24 @@ self.addEventListener('fetch', (event) => {
   if (
     req.method !== 'GET' ||
     url.protocol.startsWith('ws') ||
-    isDevEnvironmentHost(url.hostname) ||
+    isDevOrPreviewHost(url.hostname) ||
     isViteOrDynamicModuleRequest(url)
   ) {
     return;
   }
 
-  // Navigation requests: Network-first with offline shell fallback
+  // Navigation requests: Network-first with proper async offline fallback
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() => {
-        return (
-          caches.match(OFFLINE_URL) ||
-          caches.match('/index.html') ||
-          new Response(
-            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>SOT Offline</title></head><body><h1>SOT is offline</h1><p>Please check your connection and reload.</p></body></html>',
-            { headers: { 'Content-Type': 'text/html' } },
-          )
+      fetch(req).catch(async () => {
+        const cachedRoot =
+          (await caches.match(OFFLINE_URL)) || (await caches.match('/index.html'));
+        if (cachedRoot) {
+          return cachedRoot;
+        }
+        return new Response(
+          '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOT Offline</title></head><body><h1>SOT is offline</h1><p>Please check your connection and reload.</p></body></html>',
+          { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
         );
       }),
     );

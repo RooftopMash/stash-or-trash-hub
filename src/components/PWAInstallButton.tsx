@@ -3,7 +3,7 @@ import { Download, Smartphone, X } from "lucide-react";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
 import { Button } from "@/components/ui/button";
 
-export function PWAInstallButton() {
+export function PWAInstallButton({ variant = "menu" }: { variant?: "header" | "menu" }) {
   const [mounted, setMounted] = useState(false);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -12,40 +12,47 @@ export function PWAInstallButton() {
     setMounted(true);
   }, []);
 
-  // Return null during SSR and initial hydration so server and client match
+  // Return null during SSR/hydration, when already installed, or on default web visits
+  // unless an explicit opt-in menu row is rendered and install is supported.
   if (!mounted || isInstalled) {
     return null;
   }
 
-  // Android / Windows / Desktop / Chrome flow
+  if (variant === "header") {
+    return null;
+  }
+
+  // Android / Windows / Desktop / Chrome opt-in flow (inside menu only)
   if (isInstallable) {
     return (
       <Button
+        type="button"
         variant="outline"
         size="sm"
         onClick={() => void install()}
-        className="h-8 shrink-0 gap-1.5 border-[#d6a928]/40 bg-[#d6a928]/10 text-xs font-bold text-slate-900 hover:bg-[#d6a928]/20 dark:text-[#d6a928]"
-        title="Install SOrT App to Home Screen"
+        className="min-h-[40px] w-full justify-center gap-1.5 border-[#d6a928]/40 bg-[#d6a928]/10 text-xs font-bold text-slate-900 hover:bg-[#d6a928]/20 dark:text-[#d6a928]"
+        title="Optional: Add SOrT shortcut to Home Screen"
       >
         <Download className="h-3.5 w-3.5 text-[#d6a928]" />
-        <span className="hidden sm:inline">Install App</span>
+        <span>Add Shortcut to Home Screen</span>
       </Button>
     );
   }
 
-  // iOS Safari flow
+  // Optional iOS Safari Home Screen shortcut (inside menu only, never pushed in top navbar)
   if (isIOS) {
     return (
       <>
         <Button
+          type="button"
           variant="outline"
           size="sm"
           onClick={() => setShowIOSGuide(true)}
-          className="h-8 shrink-0 gap-1.5 border-[#d6a928]/40 bg-[#d6a928]/10 text-xs font-bold text-slate-900 hover:bg-[#d6a928]/20 dark:text-[#d6a928]"
-          title="Install SOrT on iPhone or iPad"
+          className="min-h-[40px] w-full justify-center gap-1.5 border-[#d6a928]/40 bg-[#d6a928]/10 text-xs font-bold text-slate-900 hover:bg-[#d6a928]/20 dark:text-[#d6a928]"
+          title="Optional: Add SOrT shortcut to iPhone Home Screen"
         >
           <Smartphone className="h-3.5 w-3.5 text-[#d6a928]" />
-          <span className="hidden sm:inline">Get App</span>
+          <span>Add to Home Screen (Optional)</span>
         </Button>
 
         {showIOSGuide && (

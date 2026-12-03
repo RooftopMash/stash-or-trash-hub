@@ -22,14 +22,24 @@ export function usePWAInstall() {
 
     if (typeof window === "undefined") return;
 
+    const host = window.location.hostname;
+    const ua = window.navigator.userAgent.toLowerCase();
+    const isPreviewOrInApp =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.startsWith("ais-dev-") ||
+      host.startsWith("ais-pre-") ||
+      /fban|fbav|instagram|whatsapp|line\/|tiktok|bytedancewebview|micromessenger|snapchat/.test(ua);
+
     // Detect iOS devices
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
+    const isIOSDevice = /iphone|ipad|ipod/.test(ua);
+    setIsIOS(isIOSDevice && !isPreviewOrInApp);
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      if (!isPreviewOrInApp) {
+        setDeferredPrompt(e as BeforeInstallPromptEvent);
+      }
     };
 
     const handleAppInstalled = () => {

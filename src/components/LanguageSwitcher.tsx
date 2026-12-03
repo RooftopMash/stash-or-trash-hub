@@ -19,7 +19,11 @@ export async function switchAppLanguage(
 ) {
   await i18nInstance.changeLanguage(code);
   if (typeof window !== "undefined") {
-    window.localStorage.setItem("sot-lang", code);
+    try {
+      window.localStorage.setItem("sot-lang", code);
+    } catch {
+      // Ignore restricted WebView storage errors
+    }
   }
   if (typeof document !== "undefined") {
     document.documentElement.lang = code;

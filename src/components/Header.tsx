@@ -252,8 +252,6 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
             {/* DEVELOPER-ONLY USER vs BRAND VIEW SWITCHER (visible sm+ across all tablet/laptop/desktop widths) */}
             {isDeveloper && <DeveloperViewSwitch variant="header" />}
 
-            <PWAInstallButton />
-
             {/* Top-Corner Compact Language / Country Dropdown + Light/Dark Mode Switcher */}
             <LanguageCornerDropdown />
             <ThemeModeToggle variant="icon" />
@@ -593,6 +591,8 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
               )}
 
             </div>
+
+            <PWAInstallButton variant="menu" />
           </div>
         )}
 

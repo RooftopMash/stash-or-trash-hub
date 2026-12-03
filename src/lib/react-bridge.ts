@@ -90,4 +90,32 @@ if (typeof window !== "undefined") {
       event.stopPropagation();
     }
   });
+
+  // React 19 official resilience guard when mobile Chrome / Samsung Internet / Google Translate
+  // wraps React-managed text nodes inside <font> tags during browsing.
+  if (typeof Node === "function" && Node.prototype) {
+    const isDomTranslationActive = () =>
+      document.documentElement.classList.contains("translated-ltr") ||
+      document.documentElement.classList.contains("translated-rtl") ||
+      Boolean(document.querySelector("font.goog-text-highlight, .goog-te-combo, font[style]"));
+
+    const originalRemoveChild = Node.prototype.removeChild;
+    Node.prototype.removeChild = function <T extends Node>(child: T): T {
+      if (child && child.parentNode !== this && isDomTranslationActive()) {
+        return child;
+      }
+      return originalRemoveChild.call(this, child) as T;
+    };
+
+    const originalInsertBefore = Node.prototype.insertBefore;
+    Node.prototype.insertBefore = function <T extends Node>(
+      newNode: T,
+      referenceNode: Node | null,
+    ): T {
+      if (referenceNode && referenceNode.parentNode !== this && isDomTranslationActive()) {
+        return newNode;
+      }
+      return originalInsertBefore.call(this, newNode, referenceNode) as T;
+    };
+  }
 }

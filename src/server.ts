@@ -42,10 +42,23 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-const DEV_SW_RECOVERY_SCRIPT = `<script>(function(){try{var s=document.currentScript;if(s&&s.parentNode)s.parentNode.removeChild(s);var h=location.hostname;var isDev=h==='localhost'||h==='127.0.0.1'||h.indexOf('ais-dev-')===0;if(!isDev||!('serviceWorker' in navigator))return;var ctrl=navigator.serviceWorker.controller;Promise.all([navigator.serviceWorker.getRegistrations().then(function(regs){return Promise.all(regs.map(function(r){return r.unregister();}));}),'caches' in window?caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){if(ctrl&&!sessionStorage.getItem('__sot_sw_escaped')){sessionStorage.setItem('__sot_sw_escaped','1');location.reload();}else if(!ctrl){sessionStorage.removeItem('__sot_sw_escaped');}}).catch(function(){});}catch(e){}})();</script>`;
+const DEV_SW_RECOVERY_SCRIPT = `<script>(function(){try{var s=document.currentScript;if(s&&s.parentNode)s.parentNode.removeChild(s);var h=location.hostname;var isNonSw=h==='localhost'||h==='127.0.0.1'||h.indexOf('ais-dev-')===0||h.indexOf('ais-pre-')===0;if(!isNonSw||!('serviceWorker' in navigator))return;var ctrl=navigator.serviceWorker.controller;Promise.all([navigator.serviceWorker.getRegistrations().then(function(regs){return Promise.all(regs.map(function(r){return r.unregister();}));}),'caches' in window?caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){if(ctrl&&!sessionStorage.getItem('__sot_sw_escaped')){sessionStorage.setItem('__sot_sw_escaped','1');location.reload();}else if(!ctrl){sessionStorage.removeItem('__sot_sw_escaped');}}).catch(function(){});}catch(e){}})();</script>`;
 
-function injectDevSwRecoveryIntoHtml(response: Response): Response {
-  if (process.env.NODE_ENV === "production") return response;
+function injectDevSwRecoveryIntoHtml(request: Request, response: Response): Response {
+  const reqHost = (() => {
+    try {
+      return new URL(request.url).hostname;
+    } catch {
+      return "";
+    }
+  })();
+  const isPreviewOrDev =
+    process.env.NODE_ENV !== "production" ||
+    reqHost.startsWith("ais-dev-") ||
+    reqHost.startsWith("ais-pre-") ||
+    reqHost === "localhost" ||
+    reqHost === "127.0.0.1";
+  if (!isPreviewOrDev) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("text/html") || !response.body) return response;
 
@@ -115,7 +128,7 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      return withSecurityHeaders(injectDevSwRecoveryIntoHtml(normalized));
+      return withSecurityHeaders(injectDevSwRecoveryIntoHtml(request, normalized));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

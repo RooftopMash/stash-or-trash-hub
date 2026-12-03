@@ -856,7 +856,7 @@ export function SotHomeHero() {
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-slate-600 dark:text-slate-300">
               <span>
-                {totalVotes.toLocaleString()}{" "}
+                {totalVotes.toLocaleString("en-US")}{" "}
                 {t("hero.realPeopleVerdicts", { defaultValue: "Total Community Votes" })}
               </span>
               <span className="hidden sm:inline h-3 w-px bg-slate-300 dark:bg-slate-700" />
@@ -872,12 +872,12 @@ export function SotHomeHero() {
               <span className="flex items-center gap-1.5 text-amber-700 dark:text-[#f5d061]">
                 <Coins className="h-4 w-4 text-[#d6a928]" />
                 {stashPct}% {t("vote.stash", { defaultValue: "Stash" })} (
-                {totalStashes.toLocaleString()})
+                {totalStashes.toLocaleString("en-US")})
               </span>
               <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                 <Recycle className="h-4 w-4 text-slate-500 dark:text-rose-400" />
                 {trashPct}% {t("vote.trash", { defaultValue: "Trash" })} (
-                {totalTrashes.toLocaleString()})
+                {totalTrashes.toLocaleString("en-US")})
               </span>
             </div>
             <div className="mt-2 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800 p-0.5 shadow-inner">

@@ -10,32 +10,24 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Production code protection & console-stripping plugin:
- * - Strips console.log / console.debug / console.info / console.trace / debugger statements in production client bundles
- * - Strips source-location attributes (data-tsd-source, data-lov-id) so internal file paths never appear in the DOM
+ * Ensures production builds ALWAYS use the production automatic JSX transform (`jsx` / `jsxs`)
+ * rather than `jsxDEV`, even when the container environment sets `NODE_ENV=development`.
  */
-function sotProductionShieldPlugin(): Plugin {
-  let isBuild = false;
+function sotProductionJsxPlugin(): Plugin {
   return {
-    name: "sot-production-shield",
+    name: "sot-production-jsx",
     enforce: "post",
-    configResolved(resolved) {
-      isBuild = resolved.command === "build";
-    },
-    transform(code, id) {
-      if (!isBuild) return null;
-      if (id.includes("node_modules")) return null;
-      if (!/\.[cm]?[jt]sx?$/.test(id)) return null;
-
-      const transformed = code
-        .replace(/\bdebugger\s*;?/g, "")
-        .replace(
-          /\bconsole\.(log|debug|info|trace|table|dir)\s*\([^;]*?\)\s*;?/g,
-          "void 0;",
-        );
-
-      if (transformed !== code) {
-        return { code: transformed, map: null };
+    config(_userConfig, { command, mode }) {
+      if (command === "build" && mode !== "development") {
+        return {
+          oxc: {
+            jsx: {
+              runtime: "automatic",
+              development: false,
+              refresh: false,
+            },
+          },
+        };
       }
       return null;
     },
@@ -108,7 +100,9 @@ export default defineConfig({
           ],
         }
       : {
-          preset: process.env.NITRO_PRESET || "cloudflare-module",
+          preset:
+            process.env.NITRO_PRESET ||
+            (process.env.CF_PAGES || process.env.CLOUDFLARE ? "cloudflare-module" : "node-server"),
           compatibilityDate: "2025-05-01",
           alias: {
             "@zxing/library": path.resolve(process.cwd(), "src/lib/stubs/empty-scanner.ts"),
@@ -129,7 +123,7 @@ export default defineConfig({
   },
   vite: {
     envPrefix: ["VITE_"],
-    plugins: [sotProductionShieldPlugin()],
+    plugins: [sotProductionJsxPlugin()],
     resolve: {
       dedupe: [
         "react",
@@ -230,10 +224,6 @@ export default defineConfig({
       host: "0.0.0.0",
       port: 3000,
       hmr: false,
-    },
-    esbuild: {
-      drop: process.env.NODE_ENV === "production" ? ["console", "debugger"] : [],
-      legalComments: "none",
     },
     build: {
       sourcemap: true,

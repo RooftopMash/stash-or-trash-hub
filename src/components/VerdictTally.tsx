@@ -106,7 +106,7 @@ export function VerdictTally({
           <div className="flex items-center gap-1.5 text-stash">
             <img src={coinIcon} alt="" aria-hidden className="h-4 w-4 object-contain" />
             <span>
-              {t("vote.stash", "Stash")}: {stash.toLocaleString()}
+              {t("vote.stash", "Stash")}: {stash.toLocaleString("en-US")}
             </span>
             <span className="text-[10px] font-normal text-muted-foreground">
               ({hasVotes ? `${stashPct}%` : "—"})
@@ -129,7 +129,7 @@ export function VerdictTally({
               </span>
             )}
             <span>
-              · {total.toLocaleString()} {t("brand.votes", "votes")}
+              · {total.toLocaleString("en-US")} {t("brand.votes", "votes")}
             </span>
           </div>
 
@@ -138,7 +138,7 @@ export function VerdictTally({
               ({hasVotes ? `${trashPct}%` : "—"})
             </span>
             <span>
-              {t("vote.trash", "Trash")}: {trash.toLocaleString()}
+              {t("vote.trash", "Trash")}: {trash.toLocaleString("en-US")}
             </span>
             <img src={binIcon} alt="" aria-hidden className="h-4 w-4 object-contain" />
           </div>
@@ -219,7 +219,7 @@ export function VerdictTally({
 
           {/* Total Badge */}
           <div className="rounded-lg bg-secondary px-2.5 py-1 text-xs font-bold text-foreground">
-            {isLoading ? "..." : `${total.toLocaleString()} ${total === 1 ? "vote" : "votes"}`}
+            {isLoading ? "..." : `${total.toLocaleString("en-US")} ${total === 1 ? "vote" : "votes"}`}
           </div>
         </div>
       </div>
@@ -261,7 +261,7 @@ export function VerdictTally({
 
           <div className="mt-3 flex items-baseline justify-between">
             <span className="font-display text-xl sm:text-2xl font-black tracking-tight text-foreground">
-              {stash.toLocaleString()}
+              {stash.toLocaleString("en-US")}
             </span>
             <span className="text-xs sm:text-sm font-bold text-stash">
               {hasVotes ? `${stashPct}%` : "50%"}
@@ -304,7 +304,7 @@ export function VerdictTally({
 
           <div className="mt-3 flex items-baseline justify-between">
             <span className="font-display text-xl sm:text-2xl font-black tracking-tight text-foreground">
-              {trash.toLocaleString()}
+              {trash.toLocaleString("en-US")}
             </span>
             <span className="text-xs sm:text-sm font-bold text-trash">
               {hasVotes ? `${trashPct}%` : "50%"}

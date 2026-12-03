@@ -275,7 +275,7 @@ export function HeroInteractiveStage({
           </div>
 
           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 tabular-nums hidden md:inline">
-            {totalVotes.toLocaleString()}{" "}
+            {totalVotes.toLocaleString("en-US")}{" "}
             {t("hero.realPeopleVerdicts", { defaultValue: "Community Verdicts" })}
           </span>
 

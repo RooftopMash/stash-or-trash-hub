@@ -175,7 +175,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512x512.png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "manifest", href: "/site.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -194,9 +193,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   shellComponent: RootShell,
   component: RootComponent,
+  pendingComponent: RootPendingComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
+
+function RootPendingComponent() {
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <div className="h-14 border-b border-border bg-background/95 px-4 flex items-center justify-between">
+        <div className="h-7 w-28 animate-pulse rounded-lg bg-muted" />
+        <div className="h-7 w-24 animate-pulse rounded-lg bg-muted" />
+      </div>
+      <div className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-8">
+        <div className="h-28 w-full animate-pulse rounded-2xl bg-muted" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="h-36 animate-pulse rounded-2xl bg-muted" />
+          <div className="h-36 animate-pulse rounded-2xl bg-muted" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 class HeadContentBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   constructor(props: { children: ReactNode }) {
@@ -278,16 +296,26 @@ function RootComponent() {
       }
     }
 
-    // In dev mode, unregister any stale service workers and clear old SW caches
-    // so Vite prebundled dependency hashes never mismatch across restarts.
+    // In dev, AI Studio shared preview links (ais-pre-), or mobile in-app browsers,
+    // unregister any stale service workers and clear old SW caches so shared links always
+    // open reliably as a standard mobile webpage without app-download friction or stale cache errors.
+    let langTimer: ReturnType<typeof setTimeout> | null = null;
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      const isDevHost =
+      const host = window.location.hostname;
+      const ua = window.navigator.userAgent || "";
+      const isInAppWebView =
+        /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|BytedanceWebview|MicroMessenger|Snapchat/i.test(
+          ua,
+        );
+      const isNonSwHost =
         import.meta.env.DEV ||
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1" ||
-        window.location.hostname.startsWith("ais-dev-");
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host.startsWith("ais-dev-") ||
+        host.startsWith("ais-pre-") ||
+        isInAppWebView;
 
-      if (isDevHost) {
+      if (isNonSwHost) {
         navigator.serviceWorker
           .getRegistrations()
           .then((regs) => Promise.all(regs.map((r) => r.unregister())))
@@ -313,32 +341,39 @@ function RootComponent() {
       }
     }
 
-    // Sync preferred language post-hydration to eliminate SSR text mismatch
+    // Apply explicitly saved language preference ONLY AFTER initial hydration settles.
+    // Never auto-trigger Google Website Translate from navigator.language on first link open,
+    // as DOM node mutations during hydration trigger React removeChild/hydration errors on mobile.
     if (typeof window !== "undefined") {
       try {
         const savedLang = window.localStorage.getItem("sot-lang");
-        const browserLang = (navigator.language || "").split("-")[0];
-        const rawTarget = savedLang || browserLang;
-        const matched = LANGUAGES.find(
-          (l) =>
-            l.code.toLowerCase() === rawTarget.toLowerCase() ||
-            l.code.toLowerCase() === rawTarget.split("-")[0].toLowerCase(),
-        );
-        const target = matched?.code;
-        if (target && target !== "en") {
-          document.documentElement.lang = target;
-          document.documentElement.dir = matched?.direction === "rtl" ? "rtl" : "ltr";
-          void i18n.changeLanguage(target);
-          void import("@/lib/google-translate").then(({ applyGoogleDomTranslation }) => {
-            applyGoogleDomTranslation(target);
-          });
+        if (savedLang) {
+          const matched = LANGUAGES.find(
+            (l) =>
+              l.code.toLowerCase() === savedLang.toLowerCase() ||
+              l.code.toLowerCase() === savedLang.split("-")[0].toLowerCase(),
+          );
+          const target = matched?.code;
+          if (target && target !== "en") {
+            langTimer = globalThis.setTimeout(() => {
+              document.documentElement.lang = target;
+              document.documentElement.dir = matched?.direction === "rtl" ? "rtl" : "ltr";
+              void i18n.changeLanguage(target);
+              void import("@/lib/google-translate").then(({ applyGoogleDomTranslation }) => {
+                applyGoogleDomTranslation(target);
+              });
+            }, 150);
+          }
         }
       } catch {
-        // ignore
+        // Ignore restricted WebView storage errors
       }
     }
 
     return () => {
+      if (langTimer !== null) {
+        globalThis.clearTimeout(langTimer);
+      }
       if (idleTimer !== null && typeof window !== "undefined") {
         if (usedIdleCallback && typeof window.cancelIdleCallback === "function") {
           window.cancelIdleCallback(idleTimer as number);

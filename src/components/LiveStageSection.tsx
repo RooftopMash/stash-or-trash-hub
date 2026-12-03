@@ -329,7 +329,7 @@ export function LiveStageSection({
                     </span>
                     {session.followersNotified ? (
                       <span className="text-[10px] text-slate-300">
-                        · 🔔 {session.followersNotified.toLocaleString()} alerted
+                        · 🔔 {session.followersNotified.toLocaleString("en-US")} alerted
                       </span>
                     ) : null}
                   </div>

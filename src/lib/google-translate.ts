@@ -116,30 +116,34 @@ function reinforceNotranslateElements(): void {
 function setGoogleTranslateCookie(targetLang: string) {
   if (typeof document === "undefined") return;
 
-  if (targetLang === "en" || !targetLang) {
-    const past = "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    document.cookie = `googtrans${past}`;
+  try {
+    if (targetLang === "en" || !targetLang) {
+      const past = "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = `googtrans${past}`;
+      if (typeof window !== "undefined") {
+        document.cookie = `googtrans${past} domain=${window.location.hostname};`;
+        document.cookie = `googtrans${past} domain=.${window.location.hostname};`;
+        const hostParts = window.location.hostname.split(".");
+        if (hostParts.length > 1) {
+          const apex = hostParts.slice(-2).join(".");
+          document.cookie = `googtrans${past} domain=.${apex};`;
+        }
+      }
+      return;
+    }
+
+    const value = `/en/${targetLang}`;
+    document.cookie = `googtrans=${value}; path=/;`;
     if (typeof window !== "undefined") {
-      document.cookie = `googtrans${past} domain=${window.location.hostname};`;
-      document.cookie = `googtrans${past} domain=.${window.location.hostname};`;
+      document.cookie = `googtrans=${value}; path=/; domain=${window.location.hostname};`;
       const hostParts = window.location.hostname.split(".");
       if (hostParts.length > 1) {
         const apex = hostParts.slice(-2).join(".");
-        document.cookie = `googtrans${past} domain=.${apex};`;
+        document.cookie = `googtrans=${value}; path=/; domain=.${apex};`;
       }
     }
-    return;
-  }
-
-  const value = `/en/${targetLang}`;
-  document.cookie = `googtrans=${value}; path=/;`;
-  if (typeof window !== "undefined") {
-    document.cookie = `googtrans=${value}; path=/; domain=${window.location.hostname};`;
-    const hostParts = window.location.hostname.split(".");
-    if (hostParts.length > 1) {
-      const apex = hostParts.slice(-2).join(".");
-      document.cookie = `googtrans=${value}; path=/; domain=.${apex};`;
-    }
+  } catch {
+    // Ignore cookie errors in restricted mobile WebViews
   }
 }
 

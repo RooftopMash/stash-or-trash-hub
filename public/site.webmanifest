@@ -17,25 +17,12 @@
   "dir": "ltr",
   "lang": "en",
   "prefer_related_applications": false,
-  "handle_links": "preferred",
   "categories": [
     "business",
     "shopping",
     "lifestyle",
     "utilities"
   ],
-  "launch_handler": {
-    "client_mode": "auto"
-  },
-  "share_target": {
-    "action": "/feed",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  },
   "icons": [
     {
       "src": "/favicon-96x96.png",

@@ -5,7 +5,12 @@ import { StartClient } from "@tanstack/react-start/client";
 
 if (
   typeof window !== "undefined" &&
-  (import.meta.env.DEV || window.location.hostname.startsWith("ais-dev-"))
+  (import.meta.env.DEV ||
+    window.location.hostname.startsWith("ais-dev-") ||
+    window.location.hostname.startsWith("ais-pre-") ||
+    /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|BytedanceWebview|MicroMessenger|Snapchat/i.test(
+      window.navigator.userAgent || "",
+    ))
 ) {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
