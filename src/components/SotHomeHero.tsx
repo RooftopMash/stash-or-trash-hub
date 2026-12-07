@@ -585,7 +585,7 @@ export function SotHomeHero() {
           >
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#855e00] dark:text-[#fde047] dark:drop-shadow-[0_0_10px_rgba(253,224,71,0.4)]">
-                {t("hero.badge", { defaultValue: "The Brand Barometer" })}
+                {t("hero.badge", { defaultValue: "Open Brand Ledger" })}
               </p>
               <SotPlatformDomainSeal variant="pill" />
             </div>
@@ -739,7 +739,7 @@ export function SotHomeHero() {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <BadgeCheck className="h-4 w-4 text-[#d6a928]" />
-              Every global brand, stock-listed firm, sports team &amp; rating agency can be rated and claimed via domain email.
+              Every global brand, stock-listed firm, sports team &amp; rating agency can receive public verdicts, surveys, and inspections via domain verification.
             </span>
             <div className="flex flex-wrap items-center gap-3">
               <Link
@@ -747,7 +747,7 @@ export function SotHomeHero() {
                 search={{ view: "agencies" }}
                 className="font-extrabold text-slate-950 dark:text-[#f5d061] hover:underline"
               >
-                Audit Moody&apos;s &amp; S&amp;P →
+                External Rating Agencies →
               </Link>
               <Link
                 to="/awards"
@@ -781,7 +781,7 @@ export function SotHomeHero() {
                 <p className="mt-1.5 max-w-2xl text-xs font-medium leading-relaxed text-slate-300 sm:text-sm">
                   {t("hero.brandSuiteDesc", {
                     defaultValue:
-                      "Access your single-brand intelligence barometer, host live product launches & relaunches, manage corporate desk operator seats, and resolve customer issues within the CPA with your chosen teams.",
+                      "Access your single-brand intelligence ledger, host live product launches & relaunches, manage corporate desk operator seats, and resolve customer issues within the CPA with your chosen teams.",
                   })}
                 </p>
               </div>
@@ -851,7 +851,7 @@ export function SotHomeHero() {
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
               </span>
               <h2 className="font-display text-base sm:text-lg font-black uppercase tracking-wide text-slate-950 dark:text-white">
-                {t("hero.liveSentiment", { defaultValue: "Live Brand Barometer & Daily Verdicts" })}
+                {t("hero.liveSentiment", { defaultValue: "Live Brand Ledger & Daily Verdicts" })}
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-slate-600 dark:text-slate-300">
@@ -900,7 +900,7 @@ export function SotHomeHero() {
                   <Layers className="h-4 w-4 text-primary" />
                   <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-slate-950 dark:text-white">
                     {t("hero.barometerSegmentation", {
-                      defaultValue: "Barometer Tier Segmentation",
+                      defaultValue: "Market Tier Segmentation",
                     })}
                   </h3>
                   <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
@@ -921,11 +921,11 @@ export function SotHomeHero() {
                   htmlFor="barometer-sort-select"
                   className="text-xs font-semibold text-slate-600 dark:text-slate-400"
                 >
-                  {t("hero.sortBy", { defaultValue: "Sort Barometer:" })}
+                  {t("hero.sortBy", { defaultValue: "Sort Index:" })}
                 </label>
                 <select
                   id="barometer-sort-select"
-                  aria-label={t("hero.sortBy", { defaultValue: "Sort Barometer:" })}
+                  aria-label={t("hero.sortBy", { defaultValue: "Sort Index:" })}
                   value={barometerSort}
                   onChange={(e) => setBarometerSort(e.target.value as "trust" | "tier" | "name")}
                   className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

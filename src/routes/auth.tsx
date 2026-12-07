@@ -523,7 +523,7 @@ function AuthPage() {
             data-sot-brand-description="true"
             className="text-xs font-semibold text-slate-700 dark:text-slate-100"
           >
-            The Brand Barometer · Keep what serves you. Challenge what does not.
+            Open Brand Ledger · Keep what serves you. Challenge what does not.
           </p>
         </Link>
 

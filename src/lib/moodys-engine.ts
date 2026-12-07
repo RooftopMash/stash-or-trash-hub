@@ -1,7 +1,7 @@
 /**
- * Moody's-Grade Brand Trust Scoring Engine & Immutable Historical Snapshots
+ * SOrT Multi-Source Trust Ledger Engine & Immutable Historical Snapshots
  *
- * Non-copyable methodology (SOT-Moodys-v2.0):
+ * Transparent aggregation methodology (SOT-Ledger-v2.0):
  *  1. Proof-Weighted Trust Score:
  *     - Receipt / OEM-Batch-Scan verified buyer votes carry 5x weight.
  *     - Standard verified-account votes carry 1x weight.
@@ -56,7 +56,7 @@ export interface MoodysScoringInput {
 }
 
 export interface MoodysRatingResult {
-  methodologyVersion: "SOT-Moodys-v2.0";
+  methodologyVersion: "SOT-Ledger-v2.0";
   proofWeightMultiplier: 5;
   standardWeightMultiplier: 1;
   proofWeightedTrustScore: number; // 0-100
@@ -211,7 +211,7 @@ export function calculateMoodysTrustRating(input: MoodysScoringInput): MoodysRat
           : `Stable Sovereign Standing: Verified buyer sentiment and counterfeit intercept posture remain balanced.`;
 
   return {
-    methodologyVersion: "SOT-Moodys-v2.0",
+    methodologyVersion: "SOT-Ledger-v2.0",
     proofWeightMultiplier: 5,
     standardWeightMultiplier: 1,
     proofWeightedTrustScore,

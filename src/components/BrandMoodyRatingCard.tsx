@@ -159,14 +159,14 @@ export function BrandMoodyRatingCard({
               <Award className="h-4 w-4" />
             </span>
             <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-              {sovereignRating.methodologyVersion} · Sovereign Brand Credit Rating
+              {sovereignRating.methodologyVersion} · Open Multi-Source Ledger Summary
             </span>
           </div>
           <h3 className="mt-2 text-2xl font-black tracking-tight text-foreground">
             <span translate="no" className="notranslate">
               {brandName}
             </span>{" "}
-            Moody&apos;s Trust Audit
+            Submitted Evidence Summary
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             Proof-weighted consensus (5× verified scan/receipt vs 1× standard) · 14-day cure SLA ·
@@ -205,7 +205,7 @@ export function BrandMoodyRatingCard({
         </div>
       </div>
 
-      {/* Deterministic Moody's 3-Pillar Breakdown Strip */}
+      {/* Deterministic 3-Pillar Submitted Evidence Breakdown Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
         <div className="rounded-xl border border-border bg-background/60 p-3.5">
           <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">

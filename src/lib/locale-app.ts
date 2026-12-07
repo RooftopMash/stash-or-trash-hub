@@ -85,7 +85,7 @@ export const appTranslations: Record<
 > = {
   en: {
     hero: {
-      badge: "The Brand Barometer",
+      badge: "Open Brand Ledger",
       headlineBlack: "Keep what serves you.",
       headlineGold: "Challenge what does not.",
       subtitle: "Vote Stash or Trash on your real brand experiences — the CX & PR signal that matters.",
@@ -122,7 +122,7 @@ export const appTranslations: Record<
       trashes: "Trashes",
       brandAccountActive: "🏛️ Official Registered Brand Account Active",
       brandSuiteTitle: "Open Your Dedicated Brand Command & Launch Suite",
-      brandSuiteDesc: "Access your single-brand intelligence barometer, host live product launches & relaunches, manage corporate desk operator seats, and resolve customer issues within the CPA with your chosen teams.",
+      brandSuiteDesc: "Access your single-brand intelligence ledger, host live product launches & relaunches, manage corporate desk operator seats, and resolve customer issues within the CPA with your chosen teams.",
       openBrandSuite: "Open Brand Command Suite",
       openBrandDesk: "Open Corporate Brand Desk",
       consumerFreeBadge: "🎉 100% Free Forever for Everyday Consumers & Voters",
@@ -130,7 +130,7 @@ export const appTranslations: Record<
       consumerFreeDesc: "Spin the South African Zwepe Gold Coin, slam Randy the Hungry Trash Can, scan product barcodes before you buy, connect with mutual Friends, and claim instant promo vouchers.",
       openMyProfile: "Open My Personal Profile",
       scanBarcodeBtn: "Scan Product Barcode",
-      barometerSegmentation: "Barometer Tier Segmentation",
+      barometerSegmentation: "Brand Tier Segmentation",
       luxury: "Luxury",
       premium: "Premium",
       massMarket: "Mass Market",
@@ -168,7 +168,7 @@ export const appTranslations: Record<
     feed: {
       pulse: "Community pulse",
       title: "Stash Or Trash",
-      subtitle: "The Brand Barometer. Post about any brand and let the community deliver its verdict in real time.",
+      subtitle: "SOrT Open Brand Ledger. Post about any brand and let the community deliver its verdict in real time.",
       hook: "Every verdict brings brands closer to the people they serve. Cast yours.",
       searchPlaceholder: "Search posts or brands",
       allVerdicts: "All verdicts",
@@ -183,7 +183,7 @@ export const appTranslations: Record<
       emptyBody: "Try another country, category, or search term.",
     },
     scanner: {
-      badge: "AI Product & Authenticity Barometer",
+      badge: "AI Product & Authenticity Ledger",
       title: "Scan Barcodes and Logos to Verify Authenticity",
       subtitle: "Point your camera at packaging, barcodes, luxury logos or tags. Track the parent owner and verify genuine vs replica.",
       fashionTitle: "Fashion & Retail Anti-Counterfeit Verification",
@@ -237,7 +237,7 @@ export const appTranslations: Record<
   },
   es: {
     hero: {
-      badge: "El Barómetro de Marcas",
+      badge: "Registro Abierto de Marcas",
       headlineBlack: "Conserva lo que te sirve.",
       headlineGold: "Cuestiona lo que no.",
       subtitle: "Vota Guardar o Tirar según tus experiencias reales — la señal de CX y RP que importa.",
@@ -274,7 +274,7 @@ export const appTranslations: Record<
       trashes: "Tirados",
       brandAccountActive: "🏛️ Cuenta Oficial Registrada de Marca Activa",
       brandSuiteTitle: "Abre tu Centro de Mando y Lanzamientos de Marca",
-      brandSuiteDesc: "Accede a tu barómetro de inteligencia de marca, transmite lanzamientos en vivo, gestiona operadores corporativos y resuelve casos de clientes.",
+      brandSuiteDesc: "Accede a tu registro de inteligencia de marca, transmite lanzamientos en vivo, gestiona operadores corporativos y resuelve casos de clientes.",
       openBrandSuite: "Abrir Centro de Marca",
       openBrandDesk: "Abrir Mesa Corporativa",
       consumerFreeBadge: "🎉 100% Gratis para Siempre para Consumidores y Votantes",
@@ -282,7 +282,7 @@ export const appTranslations: Record<
       consumerFreeDesc: "Gira la moneda de oro Zwepe, azota el bote de basura Randy, escanea códigos de barras antes de comprar y reclama cupones al instante.",
       openMyProfile: "Abrir Mi Perfil",
       scanBarcodeBtn: "Escanear Código de Barras",
-      barometerSegmentation: "Segmentación por Categoría del Barómetro",
+      barometerSegmentation: "Segmentación por Categoría de Marca",
       luxury: "Lujo",
       premium: "Prémium",
       massMarket: "Mercado Masivo",
@@ -320,7 +320,7 @@ export const appTranslations: Record<
     feed: {
       pulse: "Pulso comunitario",
       title: "Stash Or Trash",
-      subtitle: "El Barómetro de Marcas. Publica sobre cualquier marca y deja que la comunidad emita su veredicto en tiempo real.",
+      subtitle: "Registro Abierto de Marcas. Publica sobre cualquier marca y deja que la comunidad emita su veredicto en tiempo real.",
       hook: "Cada veredicto acerca las marcas a sus usuarios. Da el tuyo.",
       searchPlaceholder: "Buscar publicaciones o marcas",
       allVerdicts: "Todos los veredictos",
@@ -335,7 +335,7 @@ export const appTranslations: Record<
       emptyBody: "Prueba con otro país, categoría o término de búsqueda.",
     },
     scanner: {
-      badge: "Barómetro de Autenticidad y Producto con IA",
+      badge: "Registro de Autenticidad y Producto con IA",
       title: "Escanea Códigos de Barras y Logos para Verificar Autenticidad",
       subtitle: "Apunta tu cámara al empaque, código de barras, logo de lujo o etiqueta. Rastrea al propietario corporativo y verifica si el producto es genuino o una réplica.",
       fashionTitle: "Verificación Antifalsificación de Moda y Comercio",
@@ -390,7 +390,7 @@ export const appTranslations: Record<
 
   fr: {
     hero: {
-      badge: "Le Baromètre des Marques",
+      badge: "Le Registre Ouvert des Marques",
       headlineBlack: "Gardez ce qui vous sert.",
       headlineGold: "Défiez ce qui ne vous sert pas.",
       subtitle: "Votez Garder ou Jeter selon vos expériences réelles — le signal CX & RP qui compte.",
@@ -427,7 +427,7 @@ export const appTranslations: Record<
       trashes: "Jetés",
       brandAccountActive: "🏛️ Compte Officiel de Marque Enregistré Actif",
       brandSuiteTitle: "Ouvrez Votre Suite Dédiée de Commandement et Lancement de Marque",
-      brandSuiteDesc: "Accédez au baromètre d'intelligence de votre marque, diffusez des lancements de produits en direct et résolvez les litiges clients.",
+      brandSuiteDesc: "Accédez au registre d'intelligence de votre marque, diffusez des lancements de produits en direct et résolvez les litiges clients.",
       openBrandSuite: "Ouvrir le Centre de Marque",
       openBrandDesk: "Ouvrir le Bureau Entreprise",
       consumerFreeBadge: "🎉 100% Gratuit pour Toujours pour les Consommateurs et Votants",
@@ -435,7 +435,7 @@ export const appTranslations: Record<
       consumerFreeDesc: "Faites tourner la pièce d'or Zwepe, claquez la poubelle Randy, scannez les codes-barres avant d'acheter et obtenez des bons d'achat.",
       openMyProfile: "Ouvrir Mon Profil",
       scanBarcodeBtn: "Scanner le Code-Barres",
-      barometerSegmentation: "Segmentation par Niveau du Baromètre",
+      barometerSegmentation: "Segmentation par Niveau de Marque",
       luxury: "Luxe",
       premium: "Haut de Gamme",
       massMarket: "Grand Public",
@@ -473,7 +473,7 @@ export const appTranslations: Record<
     feed: {
       pulse: "Pouls de la communauté",
       title: "Stash Or Trash",
-      subtitle: "Le Baromètre des Marques. Publiez sur n'importe quelle marque et laissez la communauté donner son verdict en direct.",
+      subtitle: "Le Registre Ouvert des Marques. Publiez sur n'importe quelle marque et laissez la communauté donner son verdict en direct.",
       hook: "Chaque verdict rapproche les marques de leurs utilisateurs. Donnez le vôtre.",
       searchPlaceholder: "Rechercher des publications ou marques",
       allVerdicts: "Tous les verdicts",
@@ -488,7 +488,7 @@ export const appTranslations: Record<
       emptyBody: "Essayez un autre pays, catégorie ou mot-clé.",
     },
     scanner: {
-      badge: "Baromètre d'Authenticité Produit par IA",
+      badge: "Registre d'Authenticité Produit par IA",
       title: "Scannez Codes-Barres et Logos pour Vérifier l'Authenticité",
       subtitle: "Pointez votre caméra vers l'emballage, le code-barres, le logo ou l'étiquette. Identifiez le propriétaire légal et vérifiez si le produit est authentique ou une réplique.",
       fashionTitle: "Vérification Anti-Contrefaçon Mode & Commerce",
@@ -849,7 +849,7 @@ export const appTranslations: Record<
 
   af: { // Afrikaans (South Africa)
     hero: {
-      badge: "Die Handelsmerk-Barometer",
+      badge: "Oop Handelsmerk-Register",
       headlineBlack: "Hou wat jou dien.",
       headlineGold: "Daag uit wat nie werk nie.",
       subtitle: "Stem Hou of Gooi weg op grond van jou ware ervarings — die kliëntediens- en PR-sein wat tel.",
@@ -886,15 +886,15 @@ export const appTranslations: Record<
       trashes: "Weggegooi",
       brandAccountActive: "🏛️ Amptelike Geregistreerde Handelsmerkrekening Aktief",
       brandSuiteTitle: "Maak Jou Toegewyde Handelsmerk-beheersentrum Oop",
-      brandSuiteDesc: "Kry toegang tot jou handelsmerk-intelligensie-barometer, bied regstreekse produkbekendstellings aan en los kliëntedienskwessies op.",
+      brandSuiteDesc: "Kry toegang tot jou handelsmerk-intelligensieregister, bied regstreekse produkbekendstellings aan en los kliëntedienskwessies op.",
       openBrandSuite: "Maak Beheersentrum Oop",
       openBrandDesk: "Maak Korporatiewe Hulpbank Oop",
       consumerFreeBadge: "🎉 100% Gratis Vir Altyd vir Gewone Verbruikers en Stemmers",
       consumerFreeTitle: "Stem Hou of Gooi weg, Skandeer Strepieskodes en Eis Geskenke op",
-      consumerFreeDesc: "Draai die Suid-Afrikaanse Zwepe-goudmunt, slaan Randy se asblik toe, skandeer strepieskodes voor jy koop en eis promosiekoepons op.",
+      consumerFreeDesc: "Draai die Suid-Afrikaanse Zwepe-goudmunt, slaan Randy se asblik toe, skena strepieskodes voor jy koop en eis promosiekoepons op.",
       openMyProfile: "Maak My Profiel Oop",
       scanBarcodeBtn: "Skandeer Produk-strepieskode",
-      barometerSegmentation: "Barometer-vlaksegmentering",
+      barometerSegmentation: "Handelsmerk-vlaksegmentering",
       luxury: "Weelde (Luxury)",
       premium: "Premium",
       massMarket: "Massamark",
@@ -932,7 +932,7 @@ export const appTranslations: Record<
     feed: {
       pulse: "Gemeenskapspols",
       title: "Stash Or Trash",
-      subtitle: "Die Handelsmerk-Barometer. Plaas enigiets oor 'n handelsmerk en laat die gemeenskap intyds oordeel.",
+      subtitle: "Die Oop Handelsmerk-Register. Plaas enigiets oor 'n handelsmerk en laat die gemeenskap intyds oordeel.",
       hook: "Elke oordeel bring handelsmerke nader aan mense. Lewer joune.",
       searchPlaceholder: "Soek plasings of handelsmerke",
       allVerdicts: "Alle oordele",
@@ -947,7 +947,7 @@ export const appTranslations: Record<
       emptyBody: "Probeer 'n ander land, kategorie of soekterm.",
     },
     scanner: {
-      badge: "KI Produk- en Egtheidsbarometer",
+      badge: "KI Produk- en Egtheidsregister",
       title: "Skandeer Strepieskodes en Logo's om Egtheid te Verifieer",
       subtitle: "Rig jou kamera op verpakking, strepieskode, luukse logo of etiket. Spoor die korporatiewe eienaar op en kyk of die produk eg of nagemaak is.",
       fashionTitle: "Mode- en Kleinhandel-teenvervalsing",
@@ -1155,7 +1155,7 @@ export const appTranslations: Record<
 
   de: { // Deutsch
     hero: {
-      badge: "Das Marken-Barometer",
+      badge: "Offenes Markenregister",
       headlineBlack: "Behalte, was dir dient.",
       headlineGold: "Hinterfrage, was es nicht tut.",
       subtitle: "Stimme Behalten oder Wegwerfen basierend auf deinen echten Erfahrungen ab — das entscheidende CX- & PR-Signal.",
@@ -1192,7 +1192,7 @@ export const appTranslations: Record<
       trashes: "Weggeworfen",
       brandAccountActive: "🏛️ Offizielles registriertes Markenkonto aktiv",
       brandSuiteTitle: "Öffne deine dedizierte Marken-Kommando- und Launch-Suite",
-      brandSuiteDesc: "Erhalte Zugriff auf dein Marken-Barometer, veranstalte Live-Produktlaunches und löse Kundenprobleme mit deinen Teams.",
+      brandSuiteDesc: "Erhalte Zugriff auf dein Markenregister, veranstalte Live-Produktlaunches und löse Kundenprobleme mit deinen Teams.",
       openBrandSuite: "Marken-Suite öffnen",
       openBrandDesk: "Corporate Desk öffnen",
       consumerFreeBadge: "🎉 100% Kostenlos für immer für Verbraucher & Wähler",
@@ -1200,7 +1200,7 @@ export const appTranslations: Record<
       consumerFreeDesc: "Drehe die südafrikanische Zwepe-Goldmünze, schlage Randys Mülltonne zu, scanne Barcodes vor dem Kauf und sichere dir Gutscheine.",
       openMyProfile: "Mein Profil öffnen",
       scanBarcodeBtn: "Produkt-Barcode scannen",
-      barometerSegmentation: "Barometer-Stufensegmentierung",
+      barometerSegmentation: "Marken-Stufensegmentierung",
       luxury: "Luxus",
       premium: "Premium",
       massMarket: "Massenmarkt",
@@ -1238,7 +1238,7 @@ export const appTranslations: Record<
     feed: {
       pulse: "Community-Puls",
       title: "Stash Or Trash",
-      subtitle: "Das Marken-Barometer. Poste alles über eine Marke und lass die Community in Echtzeit ihr Urteil fällen.",
+      subtitle: "Das Offene Markenregister. Poste alles über eine Marke und lass die Community in Echtzeit ihr Urteil fällen.",
       hook: "Jedes Urteil bringt Marken ihren Kunden näher. Gib deins ab.",
       searchPlaceholder: "Beiträge oder Marken suchen",
       allVerdicts: "Alle Urteile",
@@ -1253,7 +1253,7 @@ export const appTranslations: Record<
       emptyBody: "Versuche es mit einem anderen Land, einer anderen Kategorie oder einem Suchbegriff.",
     },
     scanner: {
-      badge: "KI-Produkt- & Echtheits-Barometer",
+      badge: "KI-Produkt- & Echtheitsregister",
       title: "Barcodes & Logos scannen, um Echtheit zu prüfen",
       subtitle: "Richte die Kamera auf Verpackung, Barcode, Luxus-Logo oder Pflegeetikett. Finde den Markeninhaber und prüfe, ob das Produkt echt oder eine Fälschung ist.",
       fashionTitle: "Fälschungsschutz für Mode & Einzelhandel",
@@ -1308,7 +1308,7 @@ export const appTranslations: Record<
 
   pt: { // Português
     hero: {
-      badge: "O Barómetro das Marcas",
+      badge: "Registo Aberto de Marcas",
       headlineBlack: "Guarda o que te serve.",
       headlineGold: "Desafia o que não serve.",
       subtitle: "Vota Guardar ou Deitar fora com base nas tuas experiências reais — o sinal de CX e RP que importa.",
@@ -1345,7 +1345,7 @@ export const appTranslations: Record<
       trashes: "Deitados fora",
       brandAccountActive: "🏛️ Conta Oficial Registada da Marca Ativa",
       brandSuiteTitle: "Abre o teu Centro de Controlo e Lançamento da Marca",
-      brandSuiteDesc: "Acede ao barómetro de inteligência da tua marca, realiza lançamentos em direto e resolve problemas de clientes rapidamente.",
+      brandSuiteDesc: "Acede ao registo de inteligência da tua marca, realiza lançamentos em direto e resolve problemas de clientes rapidamente.",
       openBrandSuite: "Abrir Centro da Marca",
       openBrandDesk: "Abrir Balcão Corporativo",
       consumerFreeBadge: "🎉 100% Grátis para Sempre para Consumidores e Votantes",
@@ -1353,7 +1353,7 @@ export const appTranslations: Record<
       consumerFreeDesc: "Gira a moeda de ouro Zwepe, bate no caixote Randy, digitaliza códigos de barras antes de comprar e ganha cupões imediatos.",
       openMyProfile: "Abrir Meu Perfil",
       scanBarcodeBtn: "Digitalizar Código de Barras",
-      barometerSegmentation: "Segmentação por Níveis do Barómetro",
+      barometerSegmentation: "Segmentação por Níveis de Marca",
       luxury: "Luxo",
       premium: "Premium",
       massMarket: "Mercado de Massa",
@@ -1391,7 +1391,7 @@ export const appTranslations: Record<
     feed: {
       pulse: "Pulso da comunidade",
       title: "Stash Or Trash",
-      subtitle: "O Barómetro das Marcas. Publica sobre qualquer marca e deixa a comunidade ditar o veredicto.",
+      subtitle: "O Registo Aberto de Marcas. Publica sobre qualquer marca e deixa a comunidade ditar o veredicto.",
       hook: "Cada veredicto aproxima as marcas dos utilizadores. Dá o teu.",
       searchPlaceholder: "Pesquisar publicações ou marcas",
       allVerdicts: "Todos os veredictos",
@@ -1406,7 +1406,7 @@ export const appTranslations: Record<
       emptyBody: "Tenta outro país, categoria ou termo de pesquisa.",
     },
     scanner: {
-      badge: "Barómetro de Autenticidade e Produto com IA",
+      badge: "Registo de Autenticidade e Produto com IA",
       title: "Digitaliza Códigos de Barras e Logótipos para Verificar Autenticidade",
       subtitle: "Aponta a câmara para embalagens, códigos de barras, logótipos ou etiquetas. Rastreia o proprietário legal e verifica se é autêntico ou uma réplica.",
       fashionTitle: "Verificação Anti-Contrafação de Moda e Retalho",

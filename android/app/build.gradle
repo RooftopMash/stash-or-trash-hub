@@ -16,10 +16,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            def storeFilePath = System.getenv("SOT_UPLOAD_STORE_FILE") ?: project.findProperty("SOT_UPLOAD_STORE_FILE")
+            def storePasswordVal = System.getenv("SOT_UPLOAD_STORE_PASSWORD") ?: project.findProperty("SOT_UPLOAD_STORE_PASSWORD")
+            def keyAliasVal = System.getenv("SOT_UPLOAD_KEY_ALIAS") ?: project.findProperty("SOT_UPLOAD_KEY_ALIAS")
+            def keyPasswordVal = System.getenv("SOT_UPLOAD_KEY_PASSWORD") ?: project.findProperty("SOT_UPLOAD_KEY_PASSWORD")
+            if (storeFilePath && storePasswordVal && keyAliasVal && keyPasswordVal) {
+                storeFile file(storeFilePath)
+                storePassword storePasswordVal
+                keyAlias keyAliasVal
+                keyPassword keyPasswordVal
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/hashtags/$tag")({
       {
         name: "description",
         content:
-          "Every post carrying this hashtag, with the live community verdict on SOT — the Brand Barometer.",
+          "Every post carrying this hashtag, with live public verdicts on SOT Open Brand Ledger.",
       },
       { property: "og:title", content: "Hashtag — SOT · Stash Or Trash" },
       {

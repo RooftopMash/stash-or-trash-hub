@@ -80,7 +80,7 @@ function ScanPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-white to-teal-50/30 text-slate-900 dark:from-[#081310] dark:via-[#090d16] dark:to-slate-950 dark:text-slate-100 flex flex-col">
       <SeoHelmet
-        title="AI Product & Counterfeit Verifier — SOT Brand Barometer"
+        title="AI Product & Counterfeit Verifier — SOT Brand Ledger"
         description="Scan product packaging, barcodes, luxury logos, and care tags to verify genuine origin, detect counterfeits, and check brand trust ratings."
         ogType="website"
       />

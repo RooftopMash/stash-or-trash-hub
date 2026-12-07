@@ -484,7 +484,7 @@ export async function verifyBatchAndLocationAgainstRegistry(params: {
     confidencePct = 94;
     headline = `OEM Registry Match Verified (${matchedBatch.sku_code})`;
     explanation = `${normalizedCode} matches ${params.brandName}'s authenticated OEM batch/serial specification (${matchedBatch.industry_sector.replace(/_/g, " ")}).${matchedDealer ? ` Authorized dealer coverage confirmed in ${matchedDealer.city} (${matchedDealer.dealer_name}).` : ""}`;
-    nextAction = "Eligible for 5× Proof-Weighted Stash/Trash vote on the Moody's Trust Ledger.";
+    nextAction = "Eligible for 5× Proof-Weighted Stash/Trash vote on the Open SOrT Trust Ledger.";
   } else {
     outcome = "unverified_batch";
     authentic = false;

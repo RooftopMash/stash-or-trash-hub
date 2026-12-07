@@ -131,7 +131,7 @@ export function BrandDossierModal({
             <p style="font-size:12px; color:#475569; margin-top:4px;">Replica Risk: ${replicaRiskScore}% • Confidence: HIGH</p>
           </div>
           <div class="card">
-            <div style="font-size:12px; color:#64748b; font-weight:bold; text-transform:uppercase;">People's SOT Trust Barometer</div>
+            <div style="font-size:12px; color:#64748b; font-weight:bold; text-transform:uppercase;">SOrT Public Trust Ledger</div>
             <div class="score" style="color: #0284c7;">${trustScore}/100 (${gradeInfo.grade})</div>
             <p style="font-size:12px; color:#475569; margin-top:4px;">${gradeInfo.label} • Stash or Trash Verified</p>
           </div>
@@ -329,7 +329,7 @@ Issued: ${new Date().toISOString()}`;
             <div className="p-3 rounded-xl bg-background/80 border border-border space-y-0.5">
               <div className="text-[10px] text-muted-foreground uppercase font-mono">Trust Score</div>
               <div className="text-xl font-black text-primary">{trustScore}/100</div>
-              <div className="text-[10px] text-muted-foreground font-medium">SOT Barometer</div>
+              <div className="text-[10px] text-muted-foreground font-medium">SOT Ledger</div>
             </div>
             <div className="p-3 rounded-xl bg-background/80 border border-border space-y-0.5">
               <div className="text-[10px] text-muted-foreground uppercase font-mono">Market Tier</div>
@@ -361,7 +361,7 @@ Issued: ${new Date().toISOString()}`;
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Scale className="h-4 w-4" /> SOT Barometer & Trust
+            <Scale className="h-4 w-4" /> SOT Ledger &amp; Trust
           </button>
           <button
             onClick={() => setActiveTab("qr_passport")}
@@ -439,8 +439,8 @@ Issued: ${new Date().toISOString()}`;
               <div className="p-5 rounded-2xl border border-border bg-muted/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-foreground">SOT Public Trust Rating</h4>
-                    <p className="text-xs text-muted-foreground">{gradeInfo.label} on the Brand Barometer</p>
+                    <h4 className="text-sm font-bold text-foreground">SOT Public Trust Ledger</h4>
+                    <p className="text-xs text-muted-foreground">{gradeInfo.label} · Aggregated Multi-Source Record</p>
                   </div>
                   <Badge className={`text-sm px-3 py-1 font-bold ${gradeInfo.color}`}>
                     {gradeInfo.grade} ({trustScore}/100)
@@ -649,7 +649,7 @@ Issued: ${new Date().toISOString()}`;
                 onClick={handleForwardToBarometer}
                 className="flex-1 sm:flex-none gap-1.5 text-xs font-semibold bg-primary text-primary-foreground shadow-sm"
               >
-                <FileCheck className="h-3.5 w-3.5" /> Post to Barometer
+                <FileCheck className="h-3.5 w-3.5" /> Post to Ledger
               </Button>
             )}
             <Button

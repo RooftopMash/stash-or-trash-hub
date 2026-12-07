@@ -7,7 +7,7 @@
  * - Mass Market: Commercial giants, everyday staples, supermarkets, telcos ($$)
  * - Budget: Value-first retailers, discount fast-casual, affordable essentials ($)
  *
- * Enhances the Brand Barometer UX by enabling level-playing-field sentiment,
+ * Enhances the Open Brand Ledger UX by enabling level-playing-field sentiment,
  * fair award leaderboards, and meaningful comparative CX analytics.
  */
 

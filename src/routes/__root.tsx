@@ -33,15 +33,15 @@ const BRAND_BAROMETER_SCHEMA = {
       url: "https://stash-or-trash-hub.vercel.app",
       logo: "https://stash-or-trash-hub.vercel.app/apple-touch-icon.png",
       description:
-        "SOT is the global Brand Barometer providing authentic customer reviews, trust ratings, and anti-counterfeit verification.",
+        "SOT is an open brand transparency platform where citizens, independent systems, and external rating bodies publish verdicts, surveys, and inspections.",
     },
     {
       "@type": "WebApplication",
       "@id": "https://stash-or-trash-hub.vercel.app/#webapp",
-      name: "SOT — Stash Or Trash | Brand Barometer",
+      name: "SOT — Stash Or Trash | Open Brand Ledger",
       url: "https://stash-or-trash-hub.vercel.app",
       description:
-        "Live CX & PR platform where consumers deliver real-time verdicts on brands with verified proof.",
+        "Live CX & PR platform where consumers, systems, and rating bodies publish real-time verdicts and inspections with verified proof.",
       applicationCategory: "BusinessApplication",
       operatingSystem: "All",
       offers: {
@@ -142,26 +142,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "SOrT" },
-      { title: "SOT — Stash Or Trash | Brand Barometer & Consumer Reviews" },
+      { title: "SOT — Stash Or Trash | Open Brand Ledger & Consumer Verdicts" },
       {
         name: "description",
         content:
-          "SOT (Stash Or Trash) is the Brand Barometer — a live CX/UX verdict platform for authentic consumer brand reviews and accountability. Cast your verdict now.",
+          "SOT (Stash Or Trash) is an open brand transparency platform where citizens, systems, and external rating agencies publish verifiable verdicts, surveys, and inspections.",
       },
       { name: "author", content: "SOT — Stash Or Trash" },
-      { property: "og:title", content: "SOT — Stash Or Trash | Brand Barometer & Consumer Reviews" },
+      { property: "og:title", content: "SOT — Stash Or Trash | Open Brand Ledger & Consumer Verdicts" },
       {
         property: "og:description",
         content:
-          "SOT (Stash Or Trash) is the Brand Barometer — a live CX/UX verdict platform for authentic consumer brand reviews and accountability. Cast your verdict now.",
+          "SOT (Stash Or Trash) is an open brand transparency platform where citizens, systems, and external rating agencies publish verifiable verdicts, surveys, and inspections.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "SOT — Stash Or Trash | Brand Barometer & Consumer Reviews" },
+      { name: "twitter:title", content: "SOT — Stash Or Trash | Open Brand Ledger & Consumer Verdicts" },
       {
         name: "twitter:description",
         content:
-          "SOT (Stash Or Trash) is the Brand Barometer — a live CX/UX verdict platform for authentic consumer brand reviews and accountability. Cast your verdict now.",
+          "SOT (Stash Or Trash) is an open brand transparency platform where citizens, systems, and external rating agencies publish verifiable verdicts, surveys, and inspections.",
       },
     ],
     links: [

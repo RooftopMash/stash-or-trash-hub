@@ -47,7 +47,7 @@ export const Route = createFileRoute("/users/$id")({
       {
         name: "description",
         content:
-          "See this member's verdicts, trust score and posts on SOT — the Brand Barometer built on real people's feedback.",
+          "See this member's verdicts, trust record, and posts on SOT Open Brand Ledger.",
       },
       { property: "og:title", content: "Profile — SOT · Stash Or Trash" },
       {

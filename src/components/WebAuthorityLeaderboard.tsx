@@ -129,7 +129,7 @@ export function WebAuthorityLeaderboard({
         <div>
           <p className="text-[11px] font-black uppercase tracking-wider text-[#b88914] dark:text-[#f5d061] flex items-center gap-1.5">
             <Globe2 className="h-3.5 w-3.5" />
-            SOrT Web Authority Index · Closing the Alexa.com Gap
+            SOrT Web Authority Index · Open Domain Trust Ledger
           </p>
           <h3 className="mt-0.5 font-display text-lg sm:text-xl font-black text-foreground">
             Social Media, Search Engines &amp; AI Platforms Leaderboard

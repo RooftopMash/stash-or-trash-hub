@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "TEAM_ID.com.stashortrashhub.app"
+        ],
+        "components": [
+          {
+            "/": "/*",
+            "comment": "Matches all public SOrT routes once TEAM_ID is replaced with your Apple Developer Team ID"
+          }
+        ]
+      }
+    ]
+  }
+}

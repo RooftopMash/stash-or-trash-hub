@@ -14,9 +14,9 @@ export interface SeoHelmetProps {
   structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const DEFAULT_TITLE = "SOT — Stash Or Trash | The Brand Barometer";
+const DEFAULT_TITLE = "SOT — Stash Or Trash | Open Brand Ledger";
 const DEFAULT_DESC =
-  "SOT (Stash Or Trash) is the Brand Barometer — a CX/UX marketing & PR tool where the community delivers a live verdict on brands. Cast yours and keep your streak alive.";
+  "SOT (Stash Or Trash) is an open brand transparency platform where people, independent systems, and external rating bodies publish live verdicts, surveys, and inspections.";
 const SITE_NAME = "SOT — Stash Or Trash";
 
 function updateMetaTag(attributeName: "name" | "property", attributeValue: string, content: string | null) {
@@ -58,7 +58,7 @@ function updateLinkTag(rel: string, href: string | null) {
 }
 
 /**
- * React Helmet component for the SOT Brand Barometer app shell & views.
+ * Metadata helper component for the SOT Brand Ledger app shell & views.
  * Dynamically updates document title, standard meta descriptions, OpenGraph,
  * Twitter card tags, and Schema.org JSON-LD structured data.
  */
@@ -76,9 +76,9 @@ export function SeoHelmet({
   structuredData,
 }: SeoHelmetProps) {
   const fullTitle = title
-    ? title.includes("SOT") || title.includes("Brand Barometer")
+    ? title.includes("SOT") || title.includes("Brand Ledger")
       ? title
-      : `${title} | SOT Brand Barometer`
+      : `${title} | SOT Brand Ledger`
     : DEFAULT_TITLE;
 
   const resolvedOgTitle = ogTitle || fullTitle;

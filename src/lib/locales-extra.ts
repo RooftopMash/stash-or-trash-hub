@@ -130,28 +130,28 @@ export const extraTranslations: Record<string, Record<string, any>> = {
     vote: { stash: "Simpan", trash: "Buang", noVotes: "Belum ada undian", signInPrompt: "Log masuk untuk memberikan keputusan anda.", stashCount: "{{count}} simpan", trashCount: "{{count}} buang" },
     auth: { signIn: "Log masuk", signUp: "Daftar", email: "E-mel", password: "Kata laluan", displayName: "Nama paparan", createAccount: "Cipta akaun", continueGoogle: "Teruskan dengan Google", welcome: "Selamat kembali!" },
     brand: { title: "Jenama", subtitle: "Jenama disahkan dan keputusan komuniti secara langsung.", verified: "Disahkan", trustScore: "Skor kepercayaan", searchPlaceholder: "Cari jenama..." },
-    awards: { title: "Anugerah SOT", tagline: "Barometer Kepercayaan Jenama", leaderboard: "Papan Pendahulu" }
+    awards: { title: "Anugerah SOT", tagline: "Indeks Kepercayaan Jenama Terbuka", leaderboard: "Papan Pendahulu" }
   },
   fil: { // Filipino
     nav: { feed: "Feed", brands: "Mga Brand", messages: "Mensahe", awards: "Mga Parangal", dashboard: "Dashboard", admin: "Admin", profile: "Profile", post: "Mag-post", signIn: "Mag-sign in", signOut: "Mag-sign out" },
     vote: { stash: "Itago", trash: "Itapon", noVotes: "Wala pang boto", signInPrompt: "Mag-sign in para magbigay ng iyong hatol.", stashCount: "{{count}} itago", trashCount: "{{count}} itapon" },
     auth: { signIn: "Mag-sign in", signUp: "Mag-sign up", email: "Email", password: "Password", displayName: "Pangalan", createAccount: "Gumawa ng account", continueGoogle: "Magpatuloy sa Google", welcome: "Maligayang pagbabalik!" },
     brand: { title: "Mga Brand", subtitle: "Mga beripikadong brand at live na hatol ng komunidad.", verified: "Beripikado", trustScore: "Marka ng tiwala", searchPlaceholder: "Maghanap ng brand..." },
-    awards: { title: "Mga Parangal ng SOT", tagline: "Ang Barometro ng Tiwala sa Brand", leaderboard: "Leaderboard" }
+    awards: { title: "Mga Parangal ng SOT", tagline: "Bukas na Talaan ng Tiwala sa Brand", leaderboard: "Leaderboard" }
   },
   ro: { // Romanian
     nav: { feed: "Flux", brands: "Branduri", messages: "Mesaje", awards: "Premii", dashboard: "Panou de control", admin: "Admin", profile: "Profil", post: "Postează", signIn: "Conectare", signOut: "Deconectare" },
     vote: { stash: "Păstrează", trash: "Aruncă", noVotes: "Fără voturi încă", signInPrompt: "Conectează-te pentru a vota.", stashCount: "{{count}} păstrează", trashCount: "{{count}} aruncă" },
     auth: { signIn: "Conectare", signUp: "Înregistrare", email: "Email", password: "Parolă", displayName: "Nume afișat", createAccount: "Creează cont", continueGoogle: "Continuă cu Google", welcome: "Bine ai revenit!" },
     brand: { title: "Branduri", subtitle: "Branduri verificate și verdictul comunității în direct.", verified: "Verificat", trustScore: "Scor de încredere", searchPlaceholder: "Caută branduri..." },
-    awards: { title: "Premiile SOT", tagline: "Barometrul Încrederii în Branduri", leaderboard: "Clasament" }
+    awards: { title: "Premiile SOT", tagline: "Registrul Deschis al Încrederii în Branduri", leaderboard: "Clasament" }
   },
   sv: { // Swedish
     nav: { feed: "Flöde", brands: "Varumärken", messages: "Meddelanden", awards: "Utmärkelser", dashboard: "Översikt", admin: "Admin", profile: "Profil", post: "Inlägg", signIn: "Logga in", signOut: "Logga ut" },
     vote: { stash: "Behåll", trash: "Kasta", noVotes: "Inga röster än", signInPrompt: "Logga in för att avge ditt omdöme.", stashCount: "{{count}} behåll", trashCount: "{{count}} kasta" },
     auth: { signIn: "Logga in", signUp: "Skapa konto", email: "E-post", password: "Lösenord", displayName: "Visningsnamn", createAccount: "Skapa konto", continueGoogle: "Fortsätt med Google", welcome: "Välkommen tillbaka!" },
     brand: { title: "Varumärken", subtitle: "Verifierade varumärken och communityns direkta omdömen.", verified: "Verifierad", trustScore: "Förtroendepoäng", searchPlaceholder: "Sök varumärken..." },
-    awards: { title: "SOT Awards", tagline: "Varumärkens Förtroendebarometer", leaderboard: "Topplista" }
+    awards: { title: "SOT Awards", tagline: "Varumärkens Öppna Förtroendeindex", leaderboard: "Topplista" }
   },
   no: { // Norwegian
     nav: { feed: "Strøm", brands: "Merkevarer", messages: "Meldinger", awards: "Priser", dashboard: "Dashbord", admin: "Admin", profile: "Profil", post: "Publiser", signIn: "Logg inn", signOut: "Logg ut" },
@@ -165,55 +165,55 @@ export const extraTranslations: Record<string, Record<string, any>> = {
     vote: { stash: "Gem", trash: "Kassér", noVotes: "Ingen stemmer endnu", signInPrompt: "Log ind for at afgive din dom.", stashCount: "{{count}} gem", trashCount: "{{count}} kassér" },
     auth: { signIn: "Log ind", signUp: "Opret konto", email: "E-mail", password: "Adgangskode", displayName: "Vist navn", createAccount: "Opret konto", continueGoogle: "Fortsæt med Google", welcome: "Velkommen tilbage!" },
     brand: { title: "Brands", subtitle: "Verificerede brands og fællesskabets live-vurdering.", verified: "Verificeret", trustScore: "Tillidsscore", searchPlaceholder: "Søg efter brands..." },
-    awards: { title: "SOT Awards", tagline: "Barometret for Brand-tillid", leaderboard: "Rangliste" }
+    awards: { title: "SOT Awards", tagline: "Åbent Indeks for Brand-tillid", leaderboard: "Rangliste" }
   },
   fi: { // Finnish
     nav: { feed: "Syöte", brands: "Brändit", messages: "Viestit", awards: "Palkinnot", dashboard: "Kojelauta", admin: "Ylläpito", profile: "Profiili", post: "Julkaise", signIn: "Kirjaudu sisään", signOut: "Kirjaudu ulos" },
     vote: { stash: "Säilytä", trash: "Hylkää", noVotes: "Ei ääniä vielä", signInPrompt: "Kirjaudu sisään antaaksesi tuomiosi.", stashCount: "{{count}} säilytä", trashCount: "{{count}} hylkää" },
     auth: { signIn: "Kirjaudu sisään", signUp: "Rekisteröidy", email: "Sähköposti", password: "Salasana", displayName: "Nimimerkki", createAccount: "Luo tili", continueGoogle: "Jatka Googlella", welcome: "Tervetuloa takaisin!" },
     brand: { title: "Brändit", subtitle: "Vahvistetut brändit ja yhteisön suora tuomio.", verified: "Vahvistettu", trustScore: "Luottamusindeksi", searchPlaceholder: "Etsi brändejä..." },
-    awards: { title: "SOT Awards", tagline: "Brändien Luottamusbarometri", leaderboard: "Kärkitaulukko" }
+    awards: { title: "SOT Awards", tagline: "Brändien Avoin Luottamusindeksi", leaderboard: "Kärkitaulukko" }
   },
   cs: { // Czech
     nav: { feed: "Příspěvky", brands: "Značky", messages: "Zprávy", awards: "Ocenění", dashboard: "Přehled", admin: "Správa", profile: "Profil", post: "Vložit", signIn: "Přihlásit se", signOut: "Odhlásit se" },
     vote: { stash: "Nechat", trash: "Zahodit", noVotes: "Zatím žádné hlasy", signInPrompt: "Přihlaste se a vyjádřete svůj verdikt.", stashCount: "{{count}} nechat", trashCount: "{{count}} zahodit" },
     auth: { signIn: "Přihlásit se", signUp: "Registrovat", email: "E-mail", password: "Heslo", displayName: "Zobrazované jméno", createAccount: "Vytvořit účet", continueGoogle: "Pokračovat přes Google", welcome: "Vítejte zpět!" },
     brand: { title: "Značky", subtitle: "Ověřené značky a živý verdikt komunity.", verified: "Ověřeno", trustScore: "Skóre důvěry", searchPlaceholder: "Hledat značky..." },
-    awards: { title: "Ceny SOT", tagline: "Barometr důvěry ve značky", leaderboard: "Žebříček" }
+    awards: { title: "Ceny SOT", tagline: "Otevřený registr důvěry ve značky", leaderboard: "Žebříček" }
   },
   sk: { // Slovak
     nav: { feed: "Príspevky", brands: "Značky", messages: "Správy", awards: "Ocenenia", dashboard: "Prehľad", admin: "Správca", profile: "Profil", post: "Pridať", signIn: "Prihlásiť sa", signOut: "Odhlásiť sa" },
     vote: { stash: "Nechať", trash: "Zahodiť", noVotes: "Zatiaľ žiadne hlasy", signInPrompt: "Prihláste sa a vyjadrite svoj verdikt.", stashCount: "{{count}} nechať", trashCount: "{{count}} zahodiť" },
     auth: { signIn: "Prihlásiť sa", signUp: "Registrovať sa", email: "E-mail", password: "Heslo", displayName: "Zobrazované meno", createAccount: "Vytvoriť účet", continueGoogle: "Pokračovať cez Google", welcome: "Vitajte späť!" },
     brand: { title: "Značky", subtitle: "Overené značky a živý verdikt komunity.", verified: "Overené", trustScore: "Skóre dôvery", searchPlaceholder: "Hľadať značky..." },
-    awards: { title: "Ceny SOT", tagline: "Barometer dôvery v značky", leaderboard: "Rebríček" }
+    awards: { title: "Ceny SOT", tagline: "Otvorený register dôvery v značky", leaderboard: "Rebríček" }
   },
   hu: { // Hungarian
     nav: { feed: "Hírcsatorna", brands: "Márkák", messages: "Üzenetek", awards: "Díjak", dashboard: "Irányítópult", admin: "Admin", profile: "Profil", post: "Közzététel", signIn: "Bejelentkezés", signOut: "Kijelentkezés" },
     vote: { stash: "Megtartás", trash: "Kuka", noVotes: "Még nincs szavazat", signInPrompt: "Jelentkezz be a véleményed leadásához.", stashCount: "{{count}} megtartás", trashCount: "{{count}} kuka" },
     auth: { signIn: "Bejelentkezés", signUp: "Regisztráció", email: "E-mail", password: "Jelszó", displayName: "Megjelenített név", createAccount: "Fiók létrehozása", continueGoogle: "Folytatás Google-lal", welcome: "Üdv újra itt!" },
     brand: { title: "Márkák", subtitle: "Hitelesített márkák és a közösség élő ítélete.", verified: "Hitelesített", trustScore: "Bizalmi pontszám", searchPlaceholder: "Márkák keresése..." },
-    awards: { title: "SOT Díjak", tagline: "A Márkabizalom Barométere", leaderboard: "Rangsor" }
+    awards: { title: "SOT Díjak", tagline: "Nyitott Márkabizalmi Index", leaderboard: "Rangsor" }
   },
   el: { // Greek
     nav: { feed: "Ροή", brands: "Μάρκες", messages: "Μηνύματα", awards: "Βραβεία", dashboard: "Πίνακας Ελέγχου", admin: "Διαχείριση", profile: "Προφίλ", post: "Δημοσίευση", signIn: "Σύνδεση", signOut: "Αποσύνδεση" },
     vote: { stash: "Κράτα", trash: "Πέτα", noVotes: "Δεν υπάρχουν ψήφοι ακόμη", signInPrompt: "Συνδεθείτε για να ψηφίσετε.", stashCount: "{{count}} κράτα", trashCount: "{{count}} πέτα" },
     auth: { signIn: "Σύνδεση", signUp: "Εγγραφή", email: "Email", password: "Κωδικός", displayName: "Όνομα εμφάνισης", createAccount: "Δημιουργία λογαριασμού", continueGoogle: "Συνέχεια με Google", welcome: "Καλώς ήρθατε πίσω!" },
     brand: { title: "Μάρκες", subtitle: "Επαληθευμένες μάρκες και ζωντανή ετυμηγορία της κοινότητας.", verified: "Επαληθευμένο", trustScore: "Δείκτης εμπιστοσύνης", searchPlaceholder: "Αναζήτηση μαρκών..." },
-    awards: { title: "Βραβεία SOT", tagline: "Το Βαρόμετρο Εμπιστοσύνης στις Μάρκες", leaderboard: "Πίνακας Κατάταξης" }
+    awards: { title: "Βραβεία SOT", tagline: "Ανοιχτός Δείκτης Εμπιστοσύνης στις Μάρκες", leaderboard: "Πίνακας Κατάταξης" }
   },
   uk: { // Ukrainian
     nav: { feed: "Стрічка", brands: "Бренди", messages: "Повідомлення", awards: "Нагороди", dashboard: "Панель", admin: "Адмін", profile: "Профіль", post: "Опублікувати", signIn: "Увійти", signOut: "Вийти" },
     vote: { stash: "Залишити", trash: "Викинути", noVotes: "Ще немає голосів", signInPrompt: "Увійдіть, щоб винести свій вердикт.", stashCount: "{{count}} залишити", trashCount: "{{count}} викинути" },
     auth: { signIn: "Увійти", signUp: "Зареєструватися", email: "Ел. пошта", password: "Пароль", displayName: "Ім'я", createAccount: "Створити обліковий запис", continueGoogle: "Продовжити через Google", welcome: "З поверненням!" },
     brand: { title: "Бренди", subtitle: "Перевірені бренди та живий вердикт спільноти.", verified: "Перевірено", trustScore: "Рейтинг довіри", searchPlaceholder: "Пошук брендів..." },
-    awards: { title: "Премії SOT", tagline: "Барометр Довіри до Брендів", leaderboard: "Таблиця лідерів" }
+    awards: { title: "Премії SOT", tagline: "Відкритий реєстр довіри до брендів", leaderboard: "Таблиця лідерів" }
   },
   bg: { // Bulgarian
     nav: { feed: "Поток", brands: "Брандове", messages: "Съобщения", awards: "Награди", dashboard: "Табло", admin: "Администратор", profile: "Профил", post: "Публикувай", signIn: "Вход", signOut: "Изход" },
     vote: { stash: "Запази", trash: "Изхвърли", noVotes: "Все още няма гласове", signInPrompt: "Влезте, за да дадете своята присъда.", stashCount: "{{count}} запази", trashCount: "{{count}} изхвърли" },
     auth: { signIn: "Вход", signUp: "Регистрация", email: "Имейл", password: "Парола", displayName: "Име", createAccount: "Създаване на профил", continueGoogle: "Продължи с Google", welcome: "Добре дошли отново!" },
     brand: { title: "Брандове", subtitle: "Проверени брандове и присъдата на общността в реално време.", verified: "Проверен", trustScore: "Оценка на доверие", searchPlaceholder: "Търсене на брандове..." },
-    awards: { title: "Награди SOT", tagline: "Барометър на Доверието в Брандовете", leaderboard: "Класация" }
+    awards: { title: "Награди SOT", tagline: "Отворен индекс на доверие в брандовете", leaderboard: "Класация" }
   }
 };

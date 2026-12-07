@@ -452,11 +452,11 @@ export const Route = (createFileRoute("/api/ai-scan") as any)({
           }
 
           const prompt = `
-Analyze this consumer product submission for Stash Or Trash (The Universal Brand Barometer & Anti-Counterfeit Verifier).
+Analyze this consumer product submission for Stash Or Trash (Open Brand Ledger & Anti-Counterfeit Verifier).
 User Inspection Mode: ${body?.inspectionMode || "general"}
 Requested Industry Focus: ${body?.industrySector || "auto_detect_all_industries"}
 
-Perform an institutional, Moody's-level multi-industry forensic evaluation covering ALL global product categories (Groceries & FMCG, Electrical Appliances, Automotive OEM Parts & VINs, Athletic Footwear/Apparel, and Luxury Watches e.g. Rolex/Omega):
+Perform an institutional-grade multi-industry forensic evaluation covering ALL global product categories (Groceries & FMCG, Electrical Appliances, Automotive OEM Parts & VINs, Athletic Footwear/Apparel, and Luxury Watches e.g. Rolex/Omega):
 
 1. BRAND & CORPORATE OWNER IDENTIFICATION:
    - Identify the consumer brand name and exact CORPORATE BRAND OWNER / PARENT COMPANY (e.g., Coca-Cola/Sprite -> The Coca-Cola Company; Rolex -> Rolex SA / Hans Wilsdorf Foundation; Toyota/Lexus -> Toyota Motor Corporation; Nike/Jordan -> Nike, Inc.; Gucci/Balenciaga -> Kering; Louis Vuitton/Dior -> LVMH; Apple -> Apple Inc.; Bosch -> Robert Bosch GmbH).

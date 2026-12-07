@@ -70,17 +70,17 @@ export const Route = createFileRoute("/awards")({
   },
   head: () => ({
     meta: [
-      { title: "The SOT Awards & Verified Voting | Stash Or Trash — The Brand Barometer" },
+      { title: "The SOT Awards & Verified Voting | Stash Or Trash — Open Brand Ledger" },
       {
         name: "description",
         content:
-          "The annual SOT Awards, Rating Agency Watchdog, and Verified Institutional Voting Infrastructure — powering consumer brand verdicts, national elections transparency, sports parity, awards integrity, and trade union ballots.",
+          "The annual SOT Awards, External Rating Submissions, and Verified Institutional Voting Infrastructure — powering transparent public verdicts, surveys, sports parity, awards integrity, and trade union ballots.",
       },
-      { property: "og:title", content: "The SOT Awards & Verified Voting — The People's Verdict, Made Official" },
+      { property: "og:title", content: "The SOT Awards & Verified Voting — Public Verdicts, Made Official" },
       {
         property: "og:description",
         content:
-          "Audit Moody's & S&P, vote in verified national elections/awards/sports chambers, and explore the official consumer brand leaderboard.",
+          "Review external rating agency submissions, vote in verified national elections/awards/sports chambers, and explore the community brand ledger.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -147,7 +147,7 @@ const INITIAL_INSTITUTIONAL_BALLOTS: InstitutionalBallot[] = [
     title: "Most Accountable Consumer Ombudsman & Regulatory Partner of the Year",
     description:
       "Public & industry recognition celebrating regulatory bodies and consumer protection frameworks that empower citizens and protect genuine brands from counterfeit goods.",
-    verificationStandard: "Verified Citizen Trust Barometer + Anti-Bot Proof",
+    verificationStandard: "Verified Citizen Trust Ledger + Anti-Bot Proof",
     closingDate: "Live Ceremony Snapshot Active",
     totalVerifiedVotes: 28490,
     options: [
@@ -459,7 +459,7 @@ function AwardsPage() {
       organization: newBallotOrg.trim(),
       title: newBallotTitle.trim(),
       description:
-        "Custom high-trust institutional ballot hosted on the Stash or Trash SHA-256 Verified Trust Barometer infrastructure.",
+        "Custom high-trust institutional ballot hosted on the Stash or Trash SHA-256 Verified Public Ledger infrastructure.",
       verificationStandard: "1-Person-1-Vote Verified Identity + Web Crypto SHA-256 Receipt",
       closingDate: "Closes in 7 days",
       totalVerifiedVotes: 1,
@@ -621,7 +621,7 @@ function AwardsPage() {
           <Trophy className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-[#d6a928] drop-shadow-sm" />
           <h1 className="mt-3 sm:mt-4 font-display text-3xl font-extrabold sm:text-5xl text-slate-950 dark:text-white">{t("awards.title") || "The SOT Awards"}</h1>
           <p className="mt-2 font-display text-base sm:text-lg font-bold text-amber-800 dark:text-[#f5d061]">
-            {t("awards.tagline") || "The Brand Barometer — The People's Verdict, Made Official"}
+            {t("awards.tagline") || "SOrT Open Brand Ledger — Public Verdicts & Agency Submissions, Made Official"}
           </p>
           <div className="mt-3 flex justify-center">
             <PeopleTrustFactorLink />
@@ -1009,7 +1009,7 @@ function AwardsPage() {
                   <div className="space-y-2 max-w-2xl">
                     <div className="inline-flex items-center gap-2 rounded-full border border-[#d6a928]/40 bg-[#d6a928]/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#f5d061]">
                       <Lock className="h-3.5 w-3.5" />
-                      Strategy C · Verified Trust Barometer Infrastructure
+                      Strategy C · Verified Public Trust Ledger Infrastructure
                     </div>
                     <h3 className="font-display text-2xl font-extrabold text-white">
                       High-Trust Institutional Voting & Ballot Chambers
@@ -1264,7 +1264,7 @@ function AwardsPage() {
             </div>
           )}
 
-          {/* VIEW 5: RATING AGENCY WATCHDOG (MOODY'S, S&P, FITCH AUDIT) */}
+          {/* VIEW 5: EXTERNAL RATING AGENCIES & INDEPENDENT SUBMISSIONS */}
           {viewMode === "agencies" && (
             <div className="mt-6">
               <RatingAgencyWatchdogPanel />

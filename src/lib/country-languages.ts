@@ -215,7 +215,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
       signOut: "Meld af",
     },
     hero: {
-      badge: "Die Handelsmerk-Barometer",
+      badge: "Oop Handelsmerk-Register",
       headlineBlack: "Hou wat jou dien.",
       headlineGold: "Daag uit wat nie werk nie.",
       subtitle: "Stem Bêre (Stash) of Weggooi (Trash) oor jou ware handelsmerk-ervarings — die CX- & PR-sein wat tel.",
@@ -254,7 +254,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
     feed: {
       pulse: "Gemeenskapspols",
       title: "Stash Or Trash",
-      subtitle: "Die Handelsmerk-Barometer. Plaas enigiets oor 'n handelsmerk en laat die gemeenskap intyds besluit.",
+      subtitle: "Die Oop Handelsmerk-Register. Plaas enigiets oor 'n handelsmerk en laat die gemeenskap intyds besluit.",
       hook: "Elke uitspraak bring handelsmerke nader aan hul mense.",
       searchPlaceholder: "Soek plasings of handelsmerke",
       allVerdicts: "Alle uitsprake",
@@ -518,7 +518,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
       signOut: "خروج",
     },
     hero: {
-      badge: "مقياس ثقة العلامات التجارية",
+      badge: "سجل ثقة العلامات التجارية المفتوح",
       headlineBlack: "احتفظ بما يخدمك.",
       headlineGold: "تحدَّ ما لا يخدمك.",
       subtitle: "صوّت بـ احتفاظ (Stash) أو استبعاد (Trash) بناءً على تجربتك الحقيقية مع العلامات التجارية.",
@@ -552,7 +552,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
       signOut: "साइन आउट",
     },
     hero: {
-      badge: "ब्रांड विश्वास बैरोमीटर",
+      badge: "ब्रांड विश्वास ओपन लेजर",
       headlineBlack: "जो आपके काम आए उसे रखें।",
       headlineGold: "जो सही न हो उसे चुनौती दें।",
       subtitle: "अपने वास्तविक ब्रांड अनुभवों पर रखें (Stash) या हटाएं (Trash) में वोट करें।",
@@ -586,7 +586,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
       signOut: "退出",
     },
     hero: {
-      badge: "全球品牌信任晴雨表",
+      badge: "全球品牌透明账本",
       headlineBlack: "保留值得信赖的好物。",
       headlineGold: "曝光名不副实的槽点。",
       subtitle: "根据您的真实消费体验投出 珍藏 (Stash) 或 吐槽 (Trash) — 最真实的客户体验信号。",
@@ -620,7 +620,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
       signOut: "ログアウト",
     },
     hero: {
-      badge: "ブランド信頼バロメーター",
+      badge: "オープンブランド台帳",
       headlineBlack: "価値あるものを残し、",
       headlineGold: "不誠実なものに声を上げよう。",
       subtitle: "実際のブランド体験に基づいて「キープ (Stash)」か「トラッシュ (Trash)」を投票しましょう。",
@@ -654,7 +654,7 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
       signOut: "로그아웃",
     },
     hero: {
-      badge: "브랜드 신뢰도 바로미터",
+      badge: "오픈 브랜드 원장",
       headlineBlack: "가치 있는 브랜드는 간직하고,",
       headlineGold: "실망스러운 경험에는 목소리를 내세요.",
       subtitle: "실제 브랜드 경험을 바탕으로 보관(Stash) 또는 폐기(Trash)에 투표하세요.",

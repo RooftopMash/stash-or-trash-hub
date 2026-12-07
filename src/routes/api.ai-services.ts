@@ -143,7 +143,7 @@ export const Route = (createFileRoute("/api/ai-services") as any)({
             }
 
             const prompt = `
-You are the Chief Forensic Auditor for SOT (Stash Or Trash — The Moody's of Brand CX).
+You are the Chief Forensic Document Verifier for SOT (Stash Or Trash — Open Brand Transparency Ledger).
 Analyze this uploaded receipt, invoice, till slip, order confirmation, or warranty document.
 Target Brand claimed by user: "${targetBrand || "Unknown"}"
 
@@ -200,7 +200,7 @@ Extract and inspect truthfully based only on what is visible in the document:
           }
 
           // -------------------------------------------------------------
-          // 2. AI BRAND BAROMETER & MOODY'S-STYLE INTELLIGENCE
+          // 2. AI BRAND LEDGER & MULTI-SOURCE SYNTHESIS
           // -------------------------------------------------------------
           if (action === "brand-barometer") {
             const { brandName, stashPct = 50, totalVerdicts = 0, sampleVerdicts = [] } = body;
@@ -211,7 +211,7 @@ Extract and inspect truthfully based only on what is visible in the document:
               return Response.json(
                 {
                   error:
-                    "AI Brand Barometer briefing requires GEMINI_API_KEY to be configured on the server.",
+                    "AI Brand Ledger briefing requires GEMINI_API_KEY to be configured on the server.",
                   code: "GEMINI_UNAVAILABLE",
                 },
                 { status: 503 },
@@ -219,8 +219,8 @@ Extract and inspect truthfully based only on what is visible in the document:
             }
 
             const prompt = `
-You are the Chief Credit & CX Rating Analyst at SOT (Stash Or Trash).
-Generate a Moody's / S&P grade rating report for "${brandName}" grounded strictly in the telemetry below:
+You are a neutral transparency analyst summarizing community and survey submissions on SOT (Stash Or Trash).
+Generate a structured transparency summary report for "${brandName}" grounded strictly in the telemetry below (SOT does not issue proprietary brand ratings itself—summarize the submitted signals):
 - Community Stash Ratio: ${stashPct}%
 - Total Consumer Verdicts Logged: ${totalVerdicts}
 - Actual Consumer Review Titles: ${JSON.stringify(sampleVerdicts.slice(0, 15))}

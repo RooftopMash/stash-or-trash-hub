@@ -1,6 +1,6 @@
 {
   "name": "SOT — Stash Or Trash",
-  "description": "SOT (Stash Or Trash) is the Brand Barometer — a CX/UX marketing & PR tool where the community delivers a live verdict on brands.",
+  "description": "SOT (Stash Or Trash) is a real-time, multilingual brand transparency platform where consumers, systems, and external rating bodies publish verified verdicts, surveys, and inspections.",
   "requestFramePermissions": ["camera", "microphone", "geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

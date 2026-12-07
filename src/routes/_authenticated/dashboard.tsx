@@ -949,7 +949,7 @@ function DashboardPage() {
             <div className="mt-5 flex overflow-x-auto no-scrollbar items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-xs md:flex-wrap">
               {(
                 [
-                  ["command", `📊 ${activeBrand.name} Intelligence & Barometer`],
+                  ["command", `📊 ${activeBrand.name} Intelligence & Ledger`],
                   ["oem_registry", `🛡️ OEM Batches & Dealers`],
                   ["launch_studio", `🚀 ${activeBrand.name} Launch & Broadcast Studio`],
                   ["ecosystem", `🤝 Releases, Innovations & Collabs`],
@@ -982,7 +982,7 @@ function DashboardPage() {
             </div>
 
             {/* =====================================================================
-                TAB 1: DEDICATED SINGLE-BRAND INTELLIGENCE & BAROMETER
+                TAB 1: DEDICATED SINGLE-BRAND INTELLIGENCE & LEDGER
                ===================================================================== */}
             {activeTab === "command" && (
               <div className="mt-6 space-y-6">

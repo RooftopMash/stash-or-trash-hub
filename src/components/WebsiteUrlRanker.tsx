@@ -195,7 +195,7 @@ export function WebsiteUrlRanker({
             Paste Any Link to Rate &amp; Rank Websites, Social Media, Search &amp; AI
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-            Paste any web address and SOrT crawls it live, adds it if missing, and ranks it globally and in your country — replacing legacy Alexa.com ranks with real citizen trust.
+            Paste any web address and SOrT indexes it live, adds it if missing, and aggregates citizen and independent system trust signals globally and in your country.
           </p>
         </div>
 
@@ -428,7 +428,7 @@ export function WebsiteUrlRanker({
         </div>
       )}
 
-      {/* Expandable Alexa Replacement Leaderboard */}
+      {/* Expandable Web Authority Leaderboard */}
       {showLeaderboard && (
         <div className="pt-1">
           <WebAuthorityLeaderboard brands={brands} limitRows={compact ? 6 : 14} />

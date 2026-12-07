@@ -384,16 +384,16 @@ function Feed() {
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 dark:bg-[#d6a928] px-3 py-1 text-[11px] sm:text-xs font-black uppercase tracking-wider text-white dark:text-slate-950 shadow-xs">
                     <Coins className="h-3.5 w-3.5 text-[#d6a928] dark:text-slate-950" />
-                    The Brand Barometer · Community Pulse
+                    SOrT Public Ledger · Community Pulse
                   </span>
                 </div>
                 <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-                  Live Brand Barometer &amp; Public Verdicts
+                  Live Brand Ledger &amp; Public Verdicts
                 </h1>
                 <p className="mt-1.5 max-w-3xl text-xs sm:text-base font-semibold leading-relaxed text-slate-700 dark:text-slate-300">
                   {t("feed.subtitle", {
                     defaultValue:
-                      "The Brand Barometer. Post anything about a brand and let the community deliver its verdict in real time — the CX & PR signal that matters.",
+                      "Post anything about a brand and let people, systems, and independent observers publish verifiable feedback in real time.",
                   })}
                 </p>
               </div>

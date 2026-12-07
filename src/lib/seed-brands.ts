@@ -100,10 +100,6 @@ const digitalPlatformEntries: Array<
   ["Reddit", "Community-moderated forums & discussions", "Social Media & Messaging", "US", "https://reddit.com", 80],
   ["Discord", "Voice, video & community chat servers", "Social Media & Messaging", "US", "https://discord.com", 82],
   ["Telegram", "Fast cloud messaging & broadcast channels", "Social Media & Messaging", "AE", "https://telegram.org", 80],
-  // Traditional Credit & Sovereign Rating Agencies (Auditable on SOrT)
-  ["Moody's Investors Service", "Global sovereign & corporate credit rating agency (NYSE: MCO) — audited on SOrT for source transparency & neutrality", "Business & Professional Services", "US", "https://moodys.com", 46],
-  ["S&P Global Ratings", "Credit ratings, market indices & sovereign assessments (NYSE: SPGI) — audited on SOrT for methodology fairness", "Business & Professional Services", "US", "https://spglobal.com", 44],
-  ["Fitch Ratings", "International sovereign & corporate credit rating agency — audited on SOrT for bias & source openness", "Business & Professional Services", "GB", "https://fitchratings.com", 49],
   // Men's & Women's Sports Teams & Parity Leagues
   ["Springboks (SA Men Rugby)", "South Africa national men's rugby union team — four-time World Cup champions", "Sports & Recreation", "ZA", "https://springboks.rugby", 92],
   ["Springbok Women (SA Rugby)", "South Africa national women's rugby union team — competing globally for women's rugby excellence", "Sports & Recreation", "ZA", "https://springboks.rugby", 86],

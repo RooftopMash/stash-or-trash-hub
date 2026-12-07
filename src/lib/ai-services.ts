@@ -43,7 +43,7 @@ export async function authenticateReceipt(
 }
 
 /**
- * Generates a Moody's / S&P grade Brand Barometer report for any brand.
+ * Generates an Open Brand Ledger report summarizing public sentiment for any brand.
  */
 export async function fetchBrandBarometer(
   brandName: string,
@@ -65,7 +65,7 @@ export async function fetchBrandBarometer(
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Failed to generate brand barometer");
+    throw new Error(err.error || "Failed to generate brand ledger report");
   }
 
   const json = await res.json();

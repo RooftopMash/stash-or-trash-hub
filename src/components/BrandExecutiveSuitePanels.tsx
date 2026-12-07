@@ -440,7 +440,7 @@ export function BrandCxDataAndAwardsMatrix({
       `• Post-Call Client Rating:         ${op.clientCallRating} / 5.0 Stars`,
       `• Live Launch Broadcasts Hosted:   ${op.liveBroadcastsHosted}`,
       "",
-      `Issued Date: ${new Date().toLocaleDateString()} · Verified by SOrT Brand Barometer`,
+      `Issued Date: ${new Date().toLocaleDateString()} · Verified by SOrT Open Brand Ledger`,
       "====================================================================",
     ].join("\n");
 

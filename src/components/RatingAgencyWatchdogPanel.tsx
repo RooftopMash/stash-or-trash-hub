@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 export function RatingAgencyWatchdogPanel() {
   const { user } = useAuth();
   const [audit, setAudit] = useState<AgencyAuditVoteRecord>(() => readAgencyAuditState());
-  const [selectedAgency, setSelectedAgency] = useState<string>("moodys");
+  const [selectedAgency, setSelectedAgency] = useState<string>("sovereign-credit-channel");
   const [selectedCountry, setSelectedCountry] = useState<string>("ZA");
   const [challengeNote, setChallengeNote] = useState("");
   const [evidenceUrl, setEvidenceUrl] = useState("");
@@ -172,25 +172,20 @@ export function RatingAgencyWatchdogPanel() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[#b88914] dark:text-[#f5d061]">
-              Rating the Raters · Evidence-Backed Sovereign Neutrality &amp; Source Audit
+              Open Submission Infrastructure · Surveys, Inspections &amp; External Ratings
             </p>
             <h2 className="mt-1 font-display text-2xl font-black text-slate-950 dark:text-white sm:text-3xl">
-              Audit Traditional Credit Rating Agencies (Moody&apos;s, S&amp;P &amp; Fitch)
+              External Rating Agencies &amp; Independent Audit Submissions
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Who rates the rating agencies? On SOrT, citizens, economists, and brands evaluate whether legacy agencies apply neutral standards across developing and developed nations — with citation links, Passport-Verified voter distinction, and public Right-of-Reply.
+              SOrT does not rate brands itself. Citizens, automated systems, survey bodies, and external rating agencies publish their own ratings, inspections, and source evidence here for transparent comparison and public Right-of-Reply.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2 shrink-0">
             <Button asChild size="sm" variant="outline" className="min-h-[38px] text-xs font-bold">
-              <Link to="/brands/$slug" params={{ slug: "moody-s-investors-service" }}>
-                Open Moody&apos;s Dossier →
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline" className="min-h-[38px] text-xs font-bold">
-              <Link to="/brands/$slug" params={{ slug: "s-p-global-ratings" }}>
-                Open S&amp;P Global Dossier →
+              <Link to="/brands">
+                Browse Open Brand Directory →
               </Link>
             </Button>
           </div>
@@ -318,7 +313,7 @@ export function RatingAgencyWatchdogPanel() {
               Country Sovereign Ratings vs. Local Economic &amp; Source Audit
             </h3>
             <p className="text-xs text-muted-foreground">
-              Compare how Moody&apos;s, S&amp;P, and Fitch grade countries side-by-side and cast your public neutrality challenge.
+              Compare external rating agency filings, field survey outcomes, and quality inspection reports side-by-side by country.
             </p>
           </div>
         </div>
@@ -342,9 +337,9 @@ export function RatingAgencyWatchdogPanel() {
                       {row.countryName}
                     </h4>
                     <span className="font-mono text-xs text-muted-foreground">
-                      Moody&apos;s: <strong className="text-foreground">{row.moodysGrade}</strong> · S&amp;P:{" "}
-                      <strong className="text-foreground">{row.spGrade}</strong> · Fitch:{" "}
-                      <strong className="text-foreground">{row.fitchGrade}</strong>
+                      Agencies: <strong className="text-foreground">{row.agencyBenchmarkGrade}</strong> · Surveys:{" "}
+                      <strong className="text-foreground">{row.surveyBodyGrade}</strong> · Inspections:{" "}
+                      <strong className="text-foreground">{row.inspectionGrade}</strong>
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">

@@ -773,7 +773,7 @@ Legitimacy Score: ${c?.authenticityScore ?? scanResult.authenticity.score}%
 Counterfeit Risk: ${c?.counterfeitRiskScore ?? 0}%
 Logo Inspection: ${c?.logoInspection || "Verified typography"}
 Barcode / Tags: ${b.qrOrBarcodeDecoded || detectedCode?.rawValue || "Standard compliant"}
-Verified on Stash Or Trash Brand Barometer`;
+Verified on Stash Or Trash Open Brand Ledger`;
 
     navigator.clipboard.writeText(reportText);
     toast.success("Authenticity audit certificate copied to clipboard!");
@@ -2381,7 +2381,7 @@ Verified on Stash Or Trash Brand Barometer`;
                     onClick={handleApplyPost}
                     className="min-h-[42px] gap-2 text-xs font-semibold shadow-md"
                   >
-                    <FileCheck className="h-3.5 w-3.5" /> {t("scanner.postToBarometer", { defaultValue: "Post to Brand Barometer" })}
+                    <FileCheck className="h-3.5 w-3.5" /> {t("scanner.postToBarometer", { defaultValue: "Post to Brand Ledger" })}
                   </Button>
                 )}
               </div>

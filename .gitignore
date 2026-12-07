@@ -21,6 +21,13 @@ dist-ssr
 !.env.example
 .aistudio/
 
+# Generated Capacitor sync artifacts (regenerated via npm run sync:android / sync:ios)
+android/app/src/main/assets/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/Pods/
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

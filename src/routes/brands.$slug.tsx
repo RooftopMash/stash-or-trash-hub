@@ -361,7 +361,7 @@ function BrandPage() {
         ) : (
           <>
             <SeoHelmet
-              title={`${brand.name} — SOT Brand Barometer`}
+              title={`${brand.name} — SOT Open Brand Ledger`}
               description={`Explore ${brand.name} on SOT (Stash Or Trash) — community trust score (${brand.trust_score}%), consumer verdicts, counterfeit verifier, and verified proof.`}
               ogImage={brand.signedLogoUrl || brand.logo_url || "/apple-touch-icon.png"}
               ogType="product"
@@ -892,12 +892,12 @@ function BrandPage() {
                 <div className="p-4 space-y-4">
                   <div>
                     <h3 className="font-display font-extrabold text-lg flex items-center gap-1.5 text-foreground">
-                      <BarChart3 className="h-5 w-5 text-blue-500" /> SOT Standard Grade Analysis
+                      <BarChart3 className="h-5 w-5 text-blue-500" /> SOT Multi-Source Evidence Analysis
                     </h3>
-                    <p className="text-xs text-muted-foreground">The People's Standard of consumer ratings, scaling credibility via decentralized rater feedback.</p>
+                    <p className="text-xs text-muted-foreground">Aggregating public verdicts, independent system inspections, and external rating submissions in one open record.</p>
                   </div>
 
-                  {/* Moody's Grade AI Barometer Card */}
+                  {/* SOrT Multi-Source Ledger Summary Card */}
                   <BrandMoodyRatingCard
                     brandName={brand.name}
                     brandSlug={brand.slug}

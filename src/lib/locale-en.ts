@@ -19,7 +19,7 @@ export const en = {
   },
   home: {
     subtitle:
-      "The Brand Barometer. Post anything about a brand and let the community deliver its verdict in real time — the CX & PR signal that matters.",
+      "Post anything about a brand and let consumers, systems, and independent observers publish verifiable feedback in real time.",
     hook: "Every verdict brings brands closer to the people they serve. Cast yours. 🔥",
     emptyTitle: "Nothing to judge yet",
     emptyBodyUser: "Be the first — hit Post something.",
@@ -294,7 +294,7 @@ export const en = {
     crisisDismissFailed: "Could not update the alert.",
   },
   hero: {
-    badge: "The Brand Barometer",
+    badge: "Open Brand Ledger",
     headlineBlack: "Keep what serves you.",
     headlineGold: "Challenge what does not.",
     subtitle: "Vote Stash or Trash on your real brand experiences — the CX & PR signal that matters.",
@@ -333,7 +333,7 @@ export const en = {
   feed: {
     pulse: "Community pulse",
     title: "Stash Or Trash",
-    subtitle: "The Brand Barometer. Post anything about a brand and let the community deliver its verdict in real time — the CX & PR signal that matters.",
+    subtitle: "Post anything about a brand and let people, systems, and independent observers publish verifiable feedback in real time.",
     hook: "Every verdict brings brands closer to the people they serve. Cast yours.",
     searchPlaceholder: "Search posts or brands",
     allVerdicts: "All verdicts",
@@ -348,7 +348,7 @@ export const en = {
     emptyBody: "Try another country, category, or search term.",
   },
   scanner: {
-    badge: "AI Product & Authenticity Barometer",
+    badge: "AI Product & Authenticity Verifier",
     title: "Scan Product Barcodes & Logos to Verify Authenticity",
     subtitle: "Point your camera at any product packaging, barcode, luxury logo, or care tag. Instantly trace corporate brand owner and verify whether the product is genuine or a fake replica.",
     fashionTitle: "Fashion & Retail Anti-Counterfeit Verification",
@@ -414,7 +414,7 @@ export const en = {
     printCert: "Print PR Audit Certificate",
     printCertTitle: "Print Brand PR & Client Verification Certificate",
     copyCert: "Copy Certificate",
-    postToBarometer: "Post to Brand Barometer",
+    postToBarometer: "Post to Brand Ledger",
   },
   common: {
     cancel: "Cancel",

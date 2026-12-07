@@ -231,16 +231,16 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
       <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-black uppercase tracking-wider text-[#b88914] dark:text-[#f5d061]">
-            Rate the Raters · Elections, Sports &amp; Sovereign Neutrality
+            External Rating Agencies · Surveys, Inspections &amp; Institutional Ballots
           </p>
           <p className="text-xs text-muted-foreground">
-            Audit Moody&apos;s, S&amp;P &amp; Fitch on sovereign fairness, or vote in Men&apos;s/Women&apos;s Sports, International Awards &amp; Election Chambers.
+            Publish and compare external rating agency submissions, independent audits, or vote in Men&apos;s/Women&apos;s Sports, International Awards &amp; Election Chambers.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button asChild size="sm" variant="outline" className="min-h-[36px] text-xs font-bold">
             <Link to="/awards" search={{ view: "agencies" }}>
-              Rating Agency Watchdog →
+              External Agency Ledger →
             </Link>
           </Button>
           <Button asChild size="sm" className="min-h-[36px] bg-slate-950 text-[#f5d061] hover:bg-slate-900 dark:bg-[#d6a928] dark:text-slate-950 text-xs font-bold">
@@ -543,7 +543,7 @@ export function BrandDirectory({ brands, user }: { brands: Brand[]; user: unknow
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-between border-t border-border/50 pt-2 text-xs">
-                    <span className="text-muted-foreground font-medium">Barometer:</span>
+                    <span className="text-muted-foreground font-medium">Ledger:</span>
                     <span className="font-bold text-foreground">{brand.trust_score ?? 0}% Trust</span>
                   </div>
 

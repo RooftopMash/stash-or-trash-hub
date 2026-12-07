@@ -351,7 +351,7 @@ export const B2B_BRAND_PLANS: BrandSubscriptionPlan[] = [
       "Official Claimed Brand Profile & Verified Public Voice Badge",
       "Public Right of Reply: Text public responses on community Trash & Stash posts",
       "Public Brand Wall & Community Engagement Desk",
-      "Live Public Stash vs Trash Sentiment Barometer & People's Grade",
+      "Live Public Stash vs Trash Sentiment Ledger & Community Score",
       "100% Free Forever — Freedom & Fairness (Zero Credit Card Required)",
       "🔒 Private CX Data Extraction & CSV Reports (Requires Paid Tier)",
       "🔒 Zero-Number Private Calling & Live Video Studios (Requires Paid Tier)",
@@ -368,7 +368,7 @@ export const B2B_BRAND_PLANS: BrandSubscriptionPlan[] = [
     operatorSeatsLabel: "Up to 2 Active Desk Operators",
     dataExtractionFeatures: [
       "Official Claimed Brand Profile & Verified Trust Seal",
-      "Live Stash vs Trash Barometer & People's SOT Grade",
+      "Live Stash vs Trash Ledger & Community SOT Index",
       "Switch Active Operator (2 Staff Shift Seats)",
       "15-Minute Product Showcase Broadcasts",
     ],

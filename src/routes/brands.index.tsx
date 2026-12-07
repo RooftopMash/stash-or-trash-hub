@@ -12,7 +12,7 @@ export const Route = createFileRoute("/brands/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Brands Directory — SOT Brand Barometer" },
+      { title: "Brands Directory — SOT Open Brand Ledger" },
       { name: "description", content: "Browse a verified multilingual global directory of brands with authentic customer verdicts and trust ratings." },
     ],
   }),
@@ -31,10 +31,10 @@ function BrandsPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 dark:border-blue-400/40 bg-blue-50 dark:bg-blue-950/75 px-3 py-1 text-xs font-black uppercase tracking-wider text-blue-700 dark:text-blue-200 shadow-xs dark:shadow-[0_0_16px_rgba(59,130,246,0.22)] mb-3">
             <Building2 className="h-3.5 w-3.5 text-[#2563eb] dark:text-blue-300" />
-            <span>The Brand Barometer · Trust &amp; CX Directory</span>
+            <span>SOrT Open Brand Ledger · Trust &amp; CX Directory</span>
           </div>
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl text-slate-950 dark:text-white dark:drop-shadow-[0_0_16px_rgba(255,255,255,0.25)]">
-            {t("brand.title", { defaultValue: "Brand Barometer Directory" })}
+            {t("brand.title", { defaultValue: "Open Brand Directory" })}
           </h1>
           <p
             data-sot-brand-description="true"

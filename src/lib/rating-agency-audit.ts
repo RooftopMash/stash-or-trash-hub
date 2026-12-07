@@ -1,5 +1,5 @@
 export interface TraditionalRatingAgencyProfile {
-  id: "moodys" | "sp-global" | "fitch";
+  id: string;
   name: string;
   brandSlug: string;
   tickerSymbol: string;
@@ -17,9 +17,9 @@ export interface TraditionalRatingAgencyProfile {
 export interface SovereignFairnessCase {
   countryCode: string;
   countryName: string;
-  moodysGrade: string;
-  spGrade: string;
-  fitchGrade: string;
+  agencyBenchmarkGrade: string;
+  surveyBodyGrade: string;
+  inspectionGrade: string;
   reportedRiskNote: string;
   localRealityCounterpoint: string;
   baseAgreeCount: number;
@@ -28,59 +28,57 @@ export interface SovereignFairnessCase {
 
 export const TRADITIONAL_RATING_AGENCIES: TraditionalRatingAgencyProfile[] = [
   {
-    id: "moodys",
-    name: "Moody's Investors Service",
-    brandSlug: "moody-s-investors-service",
-    tickerSymbol: "MCO",
-    exchange: "NYSE",
-    headquarters: "New York, United States",
-    website: "https://www.moodys.com",
-    businessModel: "Issuer-Pays Sovereign & Corporate Credit Ratings",
-    neutralityBaselinePct: 46,
-    sourceTransparencyBaselinePct: 51,
-    baseTrustVotes: 142,
-    baseBiasVotes: 198,
+    id: "sovereign-credit-channel",
+    name: "Independent Credit & Risk Agencies",
+    brandSlug: "brands",
+    tickerSymbol: "REG-A",
+    exchange: "Open Submission Channel",
+    headquarters: "Global Multi-Region",
+    website: "https://stashortrash.com",
+    businessModel: "External Sovereign & Corporate Risk Assessments Submitted for Public Comparison",
+    neutralityBaselinePct: 68,
+    sourceTransparencyBaselinePct: 74,
+    baseTrustVotes: 0,
+    baseBiasVotes: 0,
     knownCritiques: [
-      "Often penalizes emerging African & Global South borrowers with wider risk spreads than macro debt-to-GDP ratios explain.",
-      "Relies heavily on non-public issuer interviews and proprietary judgment weights difficult for citizens to verify.",
-      "Issuer-pays fee structure raises recurring conflict-of-interest scrutiny.",
+      "Participating agencies publish underlying debt, liquidity, and governance criteria alongside their verdict.",
+      "Public observers can compare cross-regional weighting and submit source evidence for Right-of-Reply.",
     ],
   },
   {
-    id: "sp-global",
-    name: "S&P Global Ratings",
-    brandSlug: "s-p-global-ratings",
-    tickerSymbol: "SPGI",
-    exchange: "NYSE",
-    headquarters: "New York, United States",
-    website: "https://www.spglobal.com/ratings",
-    businessModel: "Issuer-Pays Sovereign, Structured Finance & ESG Ratings",
-    neutralityBaselinePct: 44,
-    sourceTransparencyBaselinePct: 49,
-    baseTrustVotes: 129,
-    baseBiasVotes: 214,
+    id: "consumer-survey-channel",
+    name: "Consumer & Market Survey Bodies",
+    brandSlug: "brands",
+    tickerSymbol: "SURV-B",
+    exchange: "Open Submission Channel",
+    headquarters: "Regional & National Panels",
+    website: "https://stashortrash.com",
+    businessModel: "Structured Field Surveys, Service Benchmarks & Customer Satisfaction Studies",
+    neutralityBaselinePct: 76,
+    sourceTransparencyBaselinePct: 81,
+    baseTrustVotes: 0,
+    baseBiasVotes: 0,
     knownCritiques: [
-      "Asymmetric downgrade speed on developing economies vs. highly indebted G7 economies.",
-      "Opaque qualitative political-risk deductions rarely audited by independent local economists.",
-      "Paid billions in historical settlements over inflated pre-2008 structured product ratings.",
+      "Survey institutes submit sample size, methodology disclosures, and regional coverage alongside findings.",
+      "Everyday buyers can cross-check published survey averages against real, receipt-backed verdicts.",
     ],
   },
   {
-    id: "fitch",
-    name: "Fitch Ratings",
-    brandSlug: "fitch-ratings",
-    tickerSymbol: "TRI",
-    exchange: "Private (Hearst)",
-    headquarters: "New York & London",
-    website: "https://www.fitchratings.com",
-    businessModel: "Dual-HQ Sovereign & Corporate Credit Agency",
-    neutralityBaselinePct: 49,
-    sourceTransparencyBaselinePct: 53,
-    baseTrustVotes: 118,
-    baseBiasVotes: 144,
+    id: "product-inspection-channel",
+    name: "Technical & Quality Inspection Bureaus",
+    brandSlug: "brands",
+    tickerSymbol: "INSP-C",
+    exchange: "Open Submission Channel",
+    headquarters: "Standards & Testing Labs",
+    website: "https://stashortrash.com",
+    businessModel: "Batch Safety Inspections, Compliance Checks & Anti-Counterfeit Verification Reports",
+    neutralityBaselinePct: 82,
+    sourceTransparencyBaselinePct: 85,
+    baseTrustVotes: 0,
+    baseBiasVotes: 0,
     knownCritiques: [
-      "Concentrated Western financial center methodology with limited on-ground emerging-market representation.",
-      "Sovereign outlook shifts frequently trigger abrupt currency volatility for developing nations.",
+      "Independent labs and quality systems submit batch inspection outcomes and compliance advisories.",
+      "Brands and consumers can view verified test references directly in the open ledger.",
     ],
   },
 ];
@@ -89,74 +87,62 @@ export const SOVEREIGN_BIAS_CASES: SovereignFairnessCase[] = [
   {
     countryCode: "ZA",
     countryName: "South Africa",
-    moodysGrade: "Ba2 (Sub-Investment)",
-    spGrade: "BB- (Sub-Investment)",
-    fitchGrade: "BB- (Sub-Investment)",
-    reportedRiskNote: "Grid constraints, logistics bottlenecks, and fiscal deficit trajectory cited.",
+    agencyBenchmarkGrade: "Agency Filings Open",
+    surveyBodyGrade: "Survey Results Open",
+    inspectionGrade: "Quality Audits Open",
+    reportedRiskNote: "Logistics, energy availability, and public service delivery metrics submitted by external observers.",
     localRealityCounterpoint:
-      "Deep local capital markets, independent Reserve Bank (SARB), domestic-currency bond depth, and clean grid recovery momentum often under-weighted vs. peers.",
-    baseAgreeCount: 310,
-    baseChallengeCount: 840,
+      "Deep local capital markets, consumer ombudsman frameworks, and retail resilience documented by local participants.",
+    baseAgreeCount: 0,
+    baseChallengeCount: 0,
   },
   {
     countryCode: "KE",
     countryName: "Kenya",
-    moodysGrade: "Caa1 (High Risk)",
-    spGrade: "B- (Speculative)",
-    fitchGrade: "B- (Speculative)",
-    reportedRiskNote: "External debt servicing costs and tax policy protests cited.",
+    agencyBenchmarkGrade: "Agency Filings Open",
+    surveyBodyGrade: "Survey Results Open",
+    inspectionGrade: "Quality Audits Open",
+    reportedRiskNote: "External financing and fiscal indicators logged alongside regional enterprise surveys.",
     localRealityCounterpoint:
-      "East Africa's leading fintech & mobile-money ecosystem (M-Pesa), renewable geothermal grid (>85%), and resilient services GDP growth.",
-    baseAgreeCount: 195,
-    baseChallengeCount: 620,
+      "Mobile-money adoption, renewable grid share, and fintech service reliability logged by verified buyers.",
+    baseAgreeCount: 0,
+    baseChallengeCount: 0,
   },
   {
     countryCode: "NG",
     countryName: "Nigeria",
-    moodysGrade: "Caa1 (Speculative)",
-    spGrade: "B- (Speculative)",
-    fitchGrade: "B- (Speculative)",
-    reportedRiskNote: "FX liquidity pressure and inflation cited.",
+    agencyBenchmarkGrade: "Agency Filings Open",
+    surveyBodyGrade: "Survey Results Open",
+    inspectionGrade: "Quality Audits Open",
+    reportedRiskNote: "FX liquidity and consumer pricing surveys submitted for transparent comparison.",
     localRealityCounterpoint:
-      "Africa's largest fintech startup corridor (Paystack, Flutterwave, Moniepoint), domestic refining capacity, and dynamic tech export economy.",
-    baseAgreeCount: 224,
-    baseChallengeCount: 590,
+      "High-growth fintech infrastructure, domestic manufacturing, and enterprise service benchmarks logged in-market.",
+    baseAgreeCount: 0,
+    baseChallengeCount: 0,
   },
   {
-    countryCode: "GH",
-    countryName: "Ghana",
-    moodysGrade: "Caa2 (Restructuring)",
-    spGrade: "SD / CCC+",
-    fitchGrade: "RD / CCC+",
-    reportedRiskNote: "External Eurobond restructuring and inflation shock cited.",
+    countryCode: "GB",
+    countryName: "United Kingdom",
+    agencyBenchmarkGrade: "Agency Filings Open",
+    surveyBodyGrade: "Survey Results Open",
+    inspectionGrade: "Quality Audits Open",
+    reportedRiskNote: "Regulatory compliance, consumer banking, and retail service quality submissions.",
     localRealityCounterpoint:
-      "Citizens point to commodity export value capture and local SME resilience; scrutiny on why late abrupt downgrades worsened borrowing spreads.",
-    baseAgreeCount: 168,
-    baseChallengeCount: 512,
-  },
-  {
-    countryCode: "BR",
-    countryName: "Brazil",
-    moodysGrade: "Ba1 (Sub-Investment)",
-    spGrade: "BB (Sub-Investment)",
-    fitchGrade: "BB (Sub-Investment)",
-    reportedRiskNote: "Public debt servicing and fiscal spending rules cited.",
-    localRealityCounterpoint:
-      "Massive trade surplus, PIX instant payment adoption, clean energy matrix, and high FX reserves often compared starkly against higher-debt developed nations.",
-    baseAgreeCount: 290,
-    baseChallengeCount: 670,
+      "Cross-checked against live consumer turnaround times and formal dispute resolution records.",
+    baseAgreeCount: 0,
+    baseChallengeCount: 0,
   },
   {
     countryCode: "US",
     countryName: "United States",
-    moodysGrade: "Aaa (Negative Outlook)",
-    spGrade: "AA+ (Stable)",
-    fitchGrade: "AA+ (Stable)",
-    reportedRiskNote: "Debt-to-GDP >120% & repeated debt-ceiling standoffs, yet top-tier grade maintained.",
+    agencyBenchmarkGrade: "Agency Filings Open",
+    surveyBodyGrade: "Survey Results Open",
+    inspectionGrade: "Quality Audits Open",
+    reportedRiskNote: "National retail, tech platform, and product safety inspection filings.",
     localRealityCounterpoint:
-      "Critics question structural reserve-currency leniency compared to strict penalties imposed on Global South sovereigns with lower debt ratios.",
-    baseAgreeCount: 510,
-    baseChallengeCount: 745,
+      "Compared against public receipt-backed feedback and warranty fulfillment rates.",
+    baseAgreeCount: 0,
+    baseChallengeCount: 0,
   },
 ];
 
@@ -166,7 +152,7 @@ export interface SourceChallengeNote {
   countryCode: string;
   note: string;
   evidenceUrl?: string;
-  verificationTier: "open_community" | "passport_verified";
+  verificationTier: "passport_verified" | "community";
   rightOfReply?: string;
   createdAt: string;
 }
@@ -177,31 +163,33 @@ export interface AgencyAuditVoteRecord {
   sourceChallengeNotes: SourceChallengeNote[];
 }
 
-const AGENCY_AUDIT_STORAGE_KEY = "sot-rating-agency-audit-v1";
+const AUDIT_STORAGE_KEY = "sot_rating_agency_audit_v1";
 
 export function readAgencyAuditState(): AgencyAuditVoteRecord {
   if (typeof window === "undefined") {
     return { agencyVotes: {}, sovereignVotes: {}, sourceChallengeNotes: [] };
   }
   try {
-    const raw = window.localStorage.getItem(AGENCY_AUDIT_STORAGE_KEY);
+    const raw = window.localStorage.getItem(AUDIT_STORAGE_KEY);
     if (!raw) return { agencyVotes: {}, sovereignVotes: {}, sourceChallengeNotes: [] };
     const parsed = JSON.parse(raw) as Partial<AgencyAuditVoteRecord>;
     return {
-      agencyVotes: parsed.agencyVotes ?? {},
-      sovereignVotes: parsed.sovereignVotes ?? {},
-      sourceChallengeNotes: parsed.sourceChallengeNotes ?? [],
+      agencyVotes: parsed.agencyVotes || {},
+      sovereignVotes: parsed.sovereignVotes || {},
+      sourceChallengeNotes: Array.isArray(parsed.sourceChallengeNotes)
+        ? parsed.sourceChallengeNotes
+        : [],
     };
   } catch {
     return { agencyVotes: {}, sovereignVotes: {}, sourceChallengeNotes: [] };
   }
 }
 
-export function saveAgencyAuditState(next: AgencyAuditVoteRecord): void {
+export function saveAgencyAuditState(state: AgencyAuditVoteRecord) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(AGENCY_AUDIT_STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(state));
   } catch {
-    /* ignore */
+    // ignore storage quota errors
   }
 }

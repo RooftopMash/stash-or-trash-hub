@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AssetCandidatesRouteImport } from './routes/asset-candidates'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AwardsRouteImport } from './routes/awards'
+import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RobotsRouteImport } from './routes/robots'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -24,6 +27,14 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as ApiAgoraTokenRouteImport } from './routes/api.agora-token'
 import { Route as ApiAiScanRouteImport } from './routes/api.ai-scan'
+import { Route as ApiAiServicesRouteImport } from './routes/api.ai-services'
+import { Route as ApiB2bCheckoutRouteImport } from './routes/api.b2b-checkout'
+import { Route as ApiPassportAttestRouteImport } from './routes/api.passport-attest'
+import { Route as ApiPublicAuditRouteImport } from './routes/api.public-audit'
+import { Route as ApiRtcSignalRouteImport } from './routes/api.rtc-signal'
+import { Route as ApiSiteInspectRouteImport } from './routes/api.site-inspect'
+import { Route as ApiStockQuoteRouteImport } from './routes/api.stock-quote'
+import { Route as ApiVerifyDomainDnsRouteImport } from './routes/api.verify-domain-dns'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as BrandsIndexRouteImport } from './routes/brands.index'
 import { Route as BrandsSlugRouteImport } from './routes/brands.$slug'
@@ -41,6 +52,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssetCandidatesRoute = AssetCandidatesRouteImport.update({
+  id: '/asset-candidates',
+  path: '/asset-candidates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -51,6 +67,11 @@ const AwardsRoute = AwardsRouteImport.update({
   path: '/awards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
@@ -59,6 +80,11 @@ const FeedRoute = FeedRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsRoute = RobotsRouteImport.update({
+  id: '/robots',
+  path: '/robots',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScanRoute = ScanRouteImport.update({
@@ -107,6 +133,46 @@ const ApiAiScanRoute = ApiAiScanRouteImport.update({
   path: '/api/ai-scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiServicesRoute = ApiAiServicesRouteImport.update({
+  id: '/api/ai-services',
+  path: '/api/ai-services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiB2bCheckoutRoute = ApiB2bCheckoutRouteImport.update({
+  id: '/api/b2b-checkout',
+  path: '/api/b2b-checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPassportAttestRoute = ApiPassportAttestRouteImport.update({
+  id: '/api/passport-attest',
+  path: '/api/passport-attest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuditRoute = ApiPublicAuditRouteImport.update({
+  id: '/api/public-audit',
+  path: '/api/public-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRtcSignalRoute = ApiRtcSignalRouteImport.update({
+  id: '/api/rtc-signal',
+  path: '/api/rtc-signal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteInspectRoute = ApiSiteInspectRouteImport.update({
+  id: '/api/site-inspect',
+  path: '/api/site-inspect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStockQuoteRoute = ApiStockQuoteRouteImport.update({
+  id: '/api/stock-quote',
+  path: '/api/stock-quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVerifyDomainDnsRoute = ApiVerifyDomainDnsRouteImport.update({
+  id: '/api/verify-domain-dns',
+  path: '/api/verify-domain-dns',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth_/callback',
   path: '/auth/callback',
@@ -145,10 +211,13 @@ const AuthenticatedBrandsNewRoute = AuthenticatedBrandsNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/asset-candidates': typeof AssetCandidatesRoute
   '/auth': typeof AuthRoute
   '/awards': typeof AwardsRoute
+  '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/privacy': typeof PrivacyRoute
+  '/robots': typeof RobotsRoute
   '/scan': typeof ScanRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -158,6 +227,14 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/api/agora-token': typeof ApiAgoraTokenRoute
   '/api/ai-scan': typeof ApiAiScanRoute
+  '/api/ai-services': typeof ApiAiServicesRoute
+  '/api/b2b-checkout': typeof ApiB2bCheckoutRoute
+  '/api/passport-attest': typeof ApiPassportAttestRoute
+  '/api/public-audit': typeof ApiPublicAuditRoute
+  '/api/rtc-signal': typeof ApiRtcSignalRoute
+  '/api/site-inspect': typeof ApiSiteInspectRoute
+  '/api/stock-quote': typeof ApiStockQuoteRoute
+  '/api/verify-domain-dns': typeof ApiVerifyDomainDnsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/hashtags/$tag': typeof HashtagsTagRoute
@@ -168,10 +245,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/asset-candidates': typeof AssetCandidatesRoute
   '/auth': typeof AuthRoute
   '/awards': typeof AwardsRoute
+  '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/privacy': typeof PrivacyRoute
+  '/robots': typeof RobotsRoute
   '/scan': typeof ScanRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -181,6 +261,14 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/api/agora-token': typeof ApiAgoraTokenRoute
   '/api/ai-scan': typeof ApiAiScanRoute
+  '/api/ai-services': typeof ApiAiServicesRoute
+  '/api/b2b-checkout': typeof ApiB2bCheckoutRoute
+  '/api/passport-attest': typeof ApiPassportAttestRoute
+  '/api/public-audit': typeof ApiPublicAuditRoute
+  '/api/rtc-signal': typeof ApiRtcSignalRoute
+  '/api/site-inspect': typeof ApiSiteInspectRoute
+  '/api/stock-quote': typeof ApiStockQuoteRoute
+  '/api/verify-domain-dns': typeof ApiVerifyDomainDnsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/hashtags/$tag': typeof HashtagsTagRoute
@@ -193,10 +281,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/asset-candidates': typeof AssetCandidatesRoute
   '/auth': typeof AuthRoute
   '/awards': typeof AwardsRoute
+  '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/privacy': typeof PrivacyRoute
+  '/robots': typeof RobotsRoute
   '/scan': typeof ScanRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -206,6 +297,14 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/api/agora-token': typeof ApiAgoraTokenRoute
   '/api/ai-scan': typeof ApiAiScanRoute
+  '/api/ai-services': typeof ApiAiServicesRoute
+  '/api/b2b-checkout': typeof ApiB2bCheckoutRoute
+  '/api/passport-attest': typeof ApiPassportAttestRoute
+  '/api/public-audit': typeof ApiPublicAuditRoute
+  '/api/rtc-signal': typeof ApiRtcSignalRoute
+  '/api/site-inspect': typeof ApiSiteInspectRoute
+  '/api/stock-quote': typeof ApiStockQuoteRoute
+  '/api/verify-domain-dns': typeof ApiVerifyDomainDnsRoute
   '/auth_/callback': typeof AuthCallbackRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/hashtags/$tag': typeof HashtagsTagRoute
@@ -218,10 +317,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/asset-candidates'
     | '/auth'
     | '/awards'
+    | '/discover'
     | '/feed'
     | '/privacy'
+    | '/robots'
     | '/scan'
     | '/terms'
     | '/admin'
@@ -231,6 +333,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/api/agora-token'
     | '/api/ai-scan'
+    | '/api/ai-services'
+    | '/api/b2b-checkout'
+    | '/api/passport-attest'
+    | '/api/public-audit'
+    | '/api/rtc-signal'
+    | '/api/site-inspect'
+    | '/api/stock-quote'
+    | '/api/verify-domain-dns'
     | '/auth/callback'
     | '/brands/$slug'
     | '/hashtags/$tag'
@@ -241,10 +351,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/asset-candidates'
     | '/auth'
     | '/awards'
+    | '/discover'
     | '/feed'
     | '/privacy'
+    | '/robots'
     | '/scan'
     | '/terms'
     | '/admin'
@@ -254,6 +367,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/api/agora-token'
     | '/api/ai-scan'
+    | '/api/ai-services'
+    | '/api/b2b-checkout'
+    | '/api/passport-attest'
+    | '/api/public-audit'
+    | '/api/rtc-signal'
+    | '/api/site-inspect'
+    | '/api/stock-quote'
+    | '/api/verify-domain-dns'
     | '/auth/callback'
     | '/brands/$slug'
     | '/hashtags/$tag'
@@ -265,10 +386,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/asset-candidates'
     | '/auth'
     | '/awards'
+    | '/discover'
     | '/feed'
     | '/privacy'
+    | '/robots'
     | '/scan'
     | '/terms'
     | '/_authenticated/admin'
@@ -278,6 +402,14 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/api/agora-token'
     | '/api/ai-scan'
+    | '/api/ai-services'
+    | '/api/b2b-checkout'
+    | '/api/passport-attest'
+    | '/api/public-audit'
+    | '/api/rtc-signal'
+    | '/api/site-inspect'
+    | '/api/stock-quote'
+    | '/api/verify-domain-dns'
     | '/auth_/callback'
     | '/brands/$slug'
     | '/hashtags/$tag'
@@ -290,14 +422,25 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AssetCandidatesRoute: typeof AssetCandidatesRoute
   AuthRoute: typeof AuthRoute
   AwardsRoute: typeof AwardsRoute
+  DiscoverRoute: typeof DiscoverRoute
   FeedRoute: typeof FeedRoute
   PrivacyRoute: typeof PrivacyRoute
+  RobotsRoute: typeof RobotsRoute
   ScanRoute: typeof ScanRoute
   TermsRoute: typeof TermsRoute
   ApiAgoraTokenRoute: typeof ApiAgoraTokenRoute
   ApiAiScanRoute: typeof ApiAiScanRoute
+  ApiAiServicesRoute: typeof ApiAiServicesRoute
+  ApiB2bCheckoutRoute: typeof ApiB2bCheckoutRoute
+  ApiPassportAttestRoute: typeof ApiPassportAttestRoute
+  ApiPublicAuditRoute: typeof ApiPublicAuditRoute
+  ApiRtcSignalRoute: typeof ApiRtcSignalRoute
+  ApiSiteInspectRoute: typeof ApiSiteInspectRoute
+  ApiStockQuoteRoute: typeof ApiStockQuoteRoute
+  ApiVerifyDomainDnsRoute: typeof ApiVerifyDomainDnsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   BrandsSlugRoute: typeof BrandsSlugRoute
   HashtagsTagRoute: typeof HashtagsTagRoute
@@ -322,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/asset-candidates': {
+      id: '/asset-candidates'
+      path: '/asset-candidates'
+      fullPath: '/asset-candidates'
+      preLoaderRoute: typeof AssetCandidatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -336,6 +486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AwardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feed': {
       id: '/feed'
       path: '/feed'
@@ -348,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots': {
+      id: '/robots'
+      path: '/robots'
+      fullPath: '/robots'
+      preLoaderRoute: typeof RobotsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scan': {
@@ -411,6 +575,62 @@ declare module '@tanstack/react-router' {
       path: '/api/ai-scan'
       fullPath: '/api/ai-scan'
       preLoaderRoute: typeof ApiAiScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai-services': {
+      id: '/api/ai-services'
+      path: '/api/ai-services'
+      fullPath: '/api/ai-services'
+      preLoaderRoute: typeof ApiAiServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/b2b-checkout': {
+      id: '/api/b2b-checkout'
+      path: '/api/b2b-checkout'
+      fullPath: '/api/b2b-checkout'
+      preLoaderRoute: typeof ApiB2bCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/passport-attest': {
+      id: '/api/passport-attest'
+      path: '/api/passport-attest'
+      fullPath: '/api/passport-attest'
+      preLoaderRoute: typeof ApiPassportAttestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public-audit': {
+      id: '/api/public-audit'
+      path: '/api/public-audit'
+      fullPath: '/api/public-audit'
+      preLoaderRoute: typeof ApiPublicAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rtc-signal': {
+      id: '/api/rtc-signal'
+      path: '/api/rtc-signal'
+      fullPath: '/api/rtc-signal'
+      preLoaderRoute: typeof ApiRtcSignalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site-inspect': {
+      id: '/api/site-inspect'
+      path: '/api/site-inspect'
+      fullPath: '/api/site-inspect'
+      preLoaderRoute: typeof ApiSiteInspectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stock-quote': {
+      id: '/api/stock-quote'
+      path: '/api/stock-quote'
+      fullPath: '/api/stock-quote'
+      preLoaderRoute: typeof ApiStockQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/verify-domain-dns': {
+      id: '/api/verify-domain-dns'
+      path: '/api/verify-domain-dns'
+      fullPath: '/api/verify-domain-dns'
+      preLoaderRoute: typeof ApiVerifyDomainDnsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth_/callback': {
@@ -489,14 +709,25 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AssetCandidatesRoute: AssetCandidatesRoute,
   AuthRoute: AuthRoute,
   AwardsRoute: AwardsRoute,
+  DiscoverRoute: DiscoverRoute,
   FeedRoute: FeedRoute,
   PrivacyRoute: PrivacyRoute,
+  RobotsRoute: RobotsRoute,
   ScanRoute: ScanRoute,
   TermsRoute: TermsRoute,
   ApiAgoraTokenRoute: ApiAgoraTokenRoute,
   ApiAiScanRoute: ApiAiScanRoute,
+  ApiAiServicesRoute: ApiAiServicesRoute,
+  ApiB2bCheckoutRoute: ApiB2bCheckoutRoute,
+  ApiPassportAttestRoute: ApiPassportAttestRoute,
+  ApiPublicAuditRoute: ApiPublicAuditRoute,
+  ApiRtcSignalRoute: ApiRtcSignalRoute,
+  ApiSiteInspectRoute: ApiSiteInspectRoute,
+  ApiStockQuoteRoute: ApiStockQuoteRoute,
+  ApiVerifyDomainDnsRoute: ApiVerifyDomainDnsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   BrandsSlugRoute: BrandsSlugRoute,
   HashtagsTagRoute: HashtagsTagRoute,

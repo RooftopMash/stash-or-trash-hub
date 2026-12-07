@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Stash Or Trash",
   "short_name": "SOrT",
-  "description": "SOT (Stash Or Trash) is the Brand Barometer — authentic consumer verdicts, brand trust scores, and anti-counterfeit scanning.",
+  "description": "SOT (Stash Or Trash) is an open brand transparency platform for citizen verdicts, independent audits, and anti-counterfeit verification.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -96,14 +96,14 @@
       "sizes": "180x180",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "SOrT Brand Barometer Mobile"
+      "label": "SOrT Mobile Index"
     },
     {
       "src": "/icons/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "SOrT Brand Barometer Desktop"
+      "label": "SOrT Desktop Index"
     }
   ]
 }

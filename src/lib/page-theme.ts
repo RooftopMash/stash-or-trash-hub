@@ -135,7 +135,7 @@ export function usePageTheme(): PageTheme {
     return {
       key: "brands",
       isHome: false,
-      name: "Brands Barometer",
+      name: "Open Brand Ledger",
       logoLetter: "T",
       accentColor: "#2563eb",
       topBarGlow: "bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 shadow-[0_1px_12px_rgba(37,99,235,0.4)]",

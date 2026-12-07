@@ -242,6 +242,6 @@ export function buildShareableRankCardCopy(input: {
     `SOrT Web Authority Verdict: ${input.siteName} (${input.domain})`,
     `Verdict: ${verdictLabel} (${input.trustScore}% Citizen Trust${input.authorityScore ? ` · ${input.authorityScore}/100 SOrT Authority` : ""})`,
     `Rankings: #${input.globalRank} Global · #${input.localRank} in ${input.countryLabel} (${input.platformType})`,
-    `Verify or challenge this score on SOrT — The People's Brand Barometer.`,
+    `Verify or challenge this score on SOrT — Open Brand Transparency Ledger.`,
   ].join("\n");
 }
