@@ -307,96 +307,146 @@ export function HeroInteractiveStage({
                 )}
                 style={{
                   animation: coinBurst
-                    ? "sot-pouch-catch-loop 0.75s cubic-bezier(0.34,1.56,0.64,1) infinite"
+                    ? "sot-pouch-catch-loop 0.85s cubic-bezier(0.34,1.56,0.64,1) infinite"
                     : "sot-pouch-catch-loop 3.6s ease-in-out infinite",
                 }}
               >
-                {/* LAYER 1 (z-10): Back Leather Ruffled Collar & Trailing Beaded Drawstrings */}
+                {/* LAYER 1A (z-10): Left Side Drawstring + Toggle Bead (pulls outward as pouch closes) */}
                 <svg
                   viewBox="0 0 260 240"
                   fill="none"
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none"
+                  style={{
+                    transformOrigin: "36% 42%",
+                    animation: coinBurst
+                      ? "sot-pouch-cord-left-fast 0.85s ease-in-out infinite"
+                      : "sot-pouch-cord-left 3.6s ease-in-out infinite",
+                  }}
+                >
+                  <defs>
+                    <linearGradient id="sotCordLeftGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#d89c62" />
+                      <stop offset="100%" stopColor="#8b5126" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M126 104 C82 108 32 138 34 182"
+                    stroke="#2b170b"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M126 104 C82 108 32 138 34 182"
+                    stroke="url(#sotCordLeftGrad)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M126 104 C88 118 48 148 48 186"
+                    stroke="#2b170b"
+                    strokeWidth="7.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M126 104 C88 118 48 148 48 186"
+                    stroke="url(#sotCordLeftGrad)"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx="40"
+                    cy="188"
+                    r="9.5"
+                    fill="#b86b2b"
+                    stroke="#2b170b"
+                    strokeWidth="3"
+                  />
+                  <circle cx="37.5" cy="185" r="3" fill="#eab37a" opacity="0.85" />
+                </svg>
+
+                {/* LAYER 1B (z-10): Right Side Drawstring + Toggle Bead (pulls outward as pouch closes) */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none"
+                  style={{
+                    transformOrigin: "64% 42%",
+                    animation: coinBurst
+                      ? "sot-pouch-cord-right-fast 0.85s ease-in-out infinite"
+                      : "sot-pouch-cord-right 3.6s ease-in-out infinite",
+                  }}
+                >
+                  <defs>
+                    <linearGradient id="sotCordRightGrad" x1="1" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#d89c62" />
+                      <stop offset="100%" stopColor="#8b5126" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M134 104 C178 108 228 138 226 182"
+                    stroke="#2b170b"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M134 104 C178 108 228 138 226 182"
+                    stroke="url(#sotCordRightGrad)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M134 104 C172 118 212 148 212 186"
+                    stroke="#2b170b"
+                    strokeWidth="7.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M134 104 C172 118 212 148 212 186"
+                    stroke="url(#sotCordRightGrad)"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx="220"
+                    cy="188"
+                    r="9.5"
+                    fill="#b86b2b"
+                    stroke="#2b170b"
+                    strokeWidth="3"
+                  />
+                  <circle cx="217.5" cy="187" r="3" fill="#eab37a" opacity="0.85" />
+                </svg>
+
+                {/* LAYER 1C (z-10): Back Leather Ruffled Collar & Dark Interior Opening (cinches closed after drop) */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none"
+                  style={{
+                    transformOrigin: "50% 43%",
+                    animation: coinBurst
+                      ? "sot-pouch-collar-close-fast 0.85s ease-in-out infinite"
+                      : "sot-pouch-collar-close 3.6s ease-in-out infinite",
+                  }}
                 >
                   <defs>
                     <linearGradient id="sotPouchInside" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#3c1d0d" />
                       <stop offset="100%" stopColor="#1e0d05" />
                     </linearGradient>
-                    <linearGradient id="sotCordGrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#d89c62" />
-                      <stop offset="100%" stopColor="#8b5126" />
-                    </linearGradient>
                   </defs>
 
-                  {/* Trailing Left Drawstring & Toggle Bead (behind pouch body) */}
                   <path
-                    d="M78 96 C54 112 34 150 40 190"
-                    stroke="#2b170b"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M78 96 C54 112 34 150 40 190"
-                    stroke="url(#sotCordGrad)"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M78 96 C62 126 50 158 52 192"
-                    stroke="#2b170b"
-                    strokeWidth="7.5"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M78 96 C62 126 50 158 52 192"
-                    stroke="url(#sotCordGrad)"
-                    strokeWidth="3.8"
-                    strokeLinecap="round"
-                  />
-                  {/* Left Wooden Toggle Bead */}
-                  <circle
-                    cx="44"
-                    cy="194"
-                    r="9.5"
-                    fill="#b86b2b"
-                    stroke="#2b170b"
-                    strokeWidth="3"
-                  />
-                  <circle cx="41.5" cy="191" r="3" fill="#eab37a" opacity="0.8" />
-
-                  {/* Trailing Right Drawstring Loop */}
-                  <path
-                    d="M182 96 C206 112 224 152 214 190"
-                    stroke="#2b170b"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M182 96 C206 112 224 152 214 190"
-                    stroke="url(#sotCordGrad)"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <circle
-                    cx="213"
-                    cy="192"
-                    r="8"
-                    fill="#b86b2b"
-                    stroke="#2b170b"
-                    strokeWidth="3"
-                  />
-                  <circle cx="211" cy="189.5" r="2.4" fill="#eab37a" opacity="0.8" />
-
-                  {/* Back Scalloped Leather Mouth & Dark Interior Cavity */}
-                  <path
-                    d="M75 84 Q92 64 110 73 Q130 58 150 73 Q168 64 185 84 L190 120 L70 120 Z"
+                    d="M72 80 Q90 60 110 70 Q130 56 150 70 Q170 60 188 80 L182 114 L78 114 Z"
                     fill="#7c421d"
                     stroke="#2b170b"
                     strokeWidth="3.5"
                     strokeLinejoin="round"
                   />
-                  <ellipse cx="130" cy="86" rx="50" ry="15" fill="url(#sotPouchInside)" />
+                  <ellipse cx="130" cy="84" rx="50" ry="15" fill="url(#sotPouchInside)" />
                 </svg>
 
                 {/* LAYER 2 (z-15): Genuine SOrT 22k Gold Krugerrand Coin Dropping INTO Pouch */}
@@ -414,13 +464,13 @@ export function HeroInteractiveStage({
                     className="h-14 w-14 sm:h-20 sm:w-20 object-contain drop-shadow-[0_6px_12px_rgba(120,53,15,0.45)] select-none"
                     style={{
                       animation: coinBurst
-                        ? "sot-pouch-coin-burst 0.72s cubic-bezier(0.32,0.08,0.72,1) infinite"
+                        ? "sot-pouch-coin-burst 0.85s cubic-bezier(0.32,0.08,0.72,1) infinite"
                         : "sot-pouch-coin-loop 3.6s ease-in-out infinite",
                     }}
                   />
                 </div>
 
-                {/* LAYER 3 (z-20): Front Cel-Shaded Leather Pouch Body + Ruffled Front Rim */}
+                {/* LAYER 3A (z-20): Plump Leather Belly Body */}
                 <svg
                   viewBox="0 0 260 240"
                   fill="none"
@@ -434,15 +484,11 @@ export function HeroInteractiveStage({
                       <stop offset="52%" stopColor="#945328" />
                       <stop offset="100%" stopColor="#633214" />
                     </radialGradient>
-                    <linearGradient id="sotPouchRim" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#b87340" />
-                      <stop offset="100%" stopColor="#7f431d" />
-                    </linearGradient>
                   </defs>
 
-                  {/* Main Sculpted Plump Leather Belly with Front Ruffled Rim */}
+                  {/* Sculpted Plump Belly joining cleanly under the cinched collar */}
                   <path
-                    d="M74 84 Q92 98 110 85 Q130 100 150 85 Q168 98 186 84 C189 102 214 134 210 174 C206 208 174 222 130 222 C86 222 54 208 50 174 C46 134 71 102 74 84 Z"
+                    d="M96 102 C74 124 46 146 50 176 C54 208 86 222 130 222 C174 222 206 208 210 176 C214 146 186 124 164 102 Q130 112 96 102 Z"
                     fill="url(#sotPouchGrad)"
                     stroke="#2b170b"
                     strokeWidth="3.8"
@@ -451,7 +497,7 @@ export function HeroInteractiveStage({
 
                   {/* Cel-Shaded Left Specular Leather Highlight */}
                   <path
-                    d="M72 130 C60 154 62 186 80 202 C68 182 68 152 80 128 Z"
+                    d="M72 132 C60 156 62 186 80 202 C68 182 68 154 80 130 Z"
                     fill="#dfa470"
                     opacity="0.45"
                   />
@@ -463,32 +509,70 @@ export function HeroInteractiveStage({
                     opacity="0.38"
                   />
 
-                  {/* Leather Collar Pleat Folds */}
+                  {/* Soft Belly Leather Fold Creases */}
                   <path
-                    d="M95 104 C90 122 86 136 88 152 M116 105 C115 125 113 142 114 158 M142 105 C144 125 147 142 146 158 M165 104 C170 122 174 136 172 152"
+                    d="M94 114 C86 130 82 144 84 158 M116 116 C114 132 112 148 113 162 M144 116 C146 132 148 148 147 162 M166 114 C174 130 178 144 176 158"
                     stroke="#3b1d0d"
-                    strokeWidth="2.8"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    opacity="0.65"
+                  />
+                </svg>
+
+                {/* LAYER 3B (z-25): Front Ruffled Collar Lip + Cinched Neck Cord (gathers shut after coin drop) */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-25 h-full w-full select-none"
+                  style={{
+                    transformOrigin: "50% 43%",
+                    animation: coinBurst
+                      ? "sot-pouch-collar-close-fast 0.85s ease-in-out infinite"
+                      : "sot-pouch-collar-close 3.6s ease-in-out infinite",
+                  }}
+                >
+                  <defs>
+                    <linearGradient id="sotPouchCollarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#c5814b" />
+                      <stop offset="100%" stopColor="#894921" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Front Ruffled Collar that pinches closed neatly onto the belly neck */}
+                  <path
+                    d="M72 82 Q90 96 110 83 Q130 98 150 83 Q170 96 188 82 L180 107 Q130 119 80 107 Z"
+                    fill="url(#sotPouchCollarGrad)"
+                    stroke="#2b170b"
+                    strokeWidth="3.6"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Gathered Collar Pleats */}
+                  <path
+                    d="M96 89 L98 106 M114 86 L114 108 M130 92 L130 109 M146 86 L146 108 M164 89 L162 106"
+                    stroke="#3b170b"
+                    strokeWidth="2.4"
                     strokeLinecap="round"
                     opacity="0.72"
                   />
 
                   {/* Cinched Leather Neck Band + Eyelet Cords */}
                   <path
-                    d="M74 101 Q130 115 186 101"
+                    d="M78 103 Q130 116 182 103"
                     stroke="#2b170b"
                     strokeWidth="8.5"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M74 101 Q130 115 186 101"
+                    d="M78 103 Q130 116 182 103"
                     stroke="#d49357"
                     strokeWidth="4.2"
                     strokeLinecap="round"
                   />
-                  {/* Front Leather Keepers / Eyelets */}
                   <rect
-                    x="98"
-                    y="97"
+                    x="99"
+                    y="98"
                     width="9"
                     height="12"
                     rx="3"
@@ -497,8 +581,8 @@ export function HeroInteractiveStage({
                     strokeWidth="2.2"
                   />
                   <rect
-                    x="153"
-                    y="97"
+                    x="152"
+                    y="98"
                     width="9"
                     height="12"
                     rx="3"
@@ -506,17 +590,18 @@ export function HeroInteractiveStage({
                     stroke="#2b170b"
                     strokeWidth="2.2"
                   />
+
                   {/* Upper Rim Lip Highlight */}
                   <path
-                    d="M78 86 Q92 98 110 86 Q130 100 150 86 Q168 98 182 86"
+                    d="M76 84 Q90 96 110 84 Q130 98 150 84 Q170 96 184 84"
                     stroke="#e3ab79"
                     strokeWidth="2.2"
                     strokeLinecap="round"
-                    opacity="0.65"
+                    opacity="0.7"
                   />
                 </svg>
 
-                {/* LAYER 4 (z-30): Golden Sparkles Popping When Coin Catches Inside */}
+                {/* LAYER 4 (z-30): Golden Sparkles Popping When Coin Catches & Pouch Closes */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-[18%] top-[24%] z-30"
