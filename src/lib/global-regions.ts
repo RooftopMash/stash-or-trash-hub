@@ -1,3 +1,5 @@
+import { getEffectiveLocalityCountry, setManualCountryPreference } from "@/lib/geo";
+
 /**
  * International Multi-Region & Multi-Currency ROI Engine
  * Powers Crack #5 globally across North America, Europe, Africa, Middle East,
@@ -196,18 +198,19 @@ export function getRegionConfig(code?: string | null): GlobalRegionConfig {
   return GLOBAL_REGIONS[normalized] || GLOBAL_REGIONS.GLOBAL;
 }
 
+const EU_MEMBER_COUNTRIES = new Set([
+  "FR", "DE", "IT", "ES", "NL", "BE", "PT", "PL", "SE", "DK", "IE", "AT", "FI", "GR",
+]);
+
 export function detectDefaultRegionFromBrowser(): GlobalRegionCode {
   if (typeof window === "undefined") return "GLOBAL";
   try {
     const saved = window.localStorage.getItem("sot_active_region_code");
     if (saved && saved in GLOBAL_REGIONS) return saved as GlobalRegionCode;
-    const lang = (navigator.language || "").toUpperCase();
-    const parts = lang.split("-");
-    const cc = parts[1];
-    if (cc && cc in GLOBAL_REGIONS) return cc as GlobalRegionCode;
-    if (parts[0] === "JA") return "JP";
-    if (parts[0] === "PT" && cc === "BR") return "BR";
-    if (["FR", "DE", "IT", "ES", "NL"].includes(parts[0])) return "EU";
+
+    const country = getEffectiveLocalityCountry("ZA");
+    if (country in GLOBAL_REGIONS) return country as GlobalRegionCode;
+    if (EU_MEMBER_COUNTRIES.has(country)) return "EU";
   } catch {
     // ignore storage errors
   }
@@ -218,6 +221,9 @@ export function setActiveRegionPreference(code: GlobalRegionCode) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem("sot_active_region_code", code);
+    if (code !== "GLOBAL" && code !== "EU") {
+      setManualCountryPreference(code);
+    }
   } catch {
     // ignore
   }

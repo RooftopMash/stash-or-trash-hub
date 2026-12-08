@@ -674,3 +674,123 @@ export const COUNTRY_FLAGSHIP_APP_BUNDLES: Record<
     },
   },
 };
+
+/**
+ * Countries where English is kept as the first landing language before the user
+ * picks a local or alternative language (e.g., South Africa shows English first
+ * with a 1-tap switch to isiZulu, isiXhosa, Afrikaans, Sesotho, Setswana, Sepedi).
+ */
+const ENGLISH_FIRST_LOCALITIES = new Set([
+  "ZA",
+  "US",
+  "GB",
+  "CA",
+  "AU",
+  "NZ",
+  "IE",
+  "NG",
+  "KE",
+  "GH",
+  "ZW",
+  "ZM",
+  "NA",
+  "SG",
+]);
+
+/**
+ * Primary automatic language for non-English-first countries when no manual
+ * language override (`sot-lang`) has been saved yet.
+ */
+const COUNTRY_AUTO_LANGUAGE: Record<string, string> = {
+  FR: "fr",
+  SN: "fr",
+  CI: "fr",
+  BR: "pt",
+  PT: "pt",
+  AO: "pt",
+  MZ: "pt",
+  ES: "es",
+  MX: "es",
+  AR: "es",
+  CO: "es",
+  CL: "es",
+  DE: "de",
+  CH: "de",
+  NL: "nl",
+  BE: "nl",
+  IT: "it",
+  JP: "ja",
+  KR: "ko",
+  CN: "zh-CN",
+  TW: "zh-TW",
+  HK: "zh-TW",
+  EG: "ar",
+  AE: "ar",
+  SA: "ar",
+  QA: "ar",
+  MA: "ar",
+  TN: "ar",
+  DZ: "ar",
+  TR: "tr",
+  PL: "pl",
+  RU: "ru",
+  IN: "hi",
+  ID: "id",
+  ET: "am",
+  BW: "tn",
+  LS: "st",
+};
+
+export interface LocalityLanguagePlan {
+  countryCode: string;
+  /** Auto-selected language code when no manual override exists ("en" for ZA). */
+  autoLanguageCode: string;
+  /** Whether the user's detected locality defaults to English first while offering local options. */
+  keepsEnglishFirst: boolean;
+  /** Suggested 1-tap local languages from COUNTRY_LANGUAGE_DIRECTORY for this country. */
+  localOptions: CountryLanguageMapping["languages"];
+  /** Directory entry if matched. */
+  directoryMatch: CountryLanguageMapping | null;
+}
+
+export function getLocalityLanguagePlan(countryCode: string | null | undefined): LocalityLanguagePlan {
+  const code = (countryCode || "ZA").trim().toUpperCase();
+  const directoryMatch =
+    COUNTRY_LANGUAGE_DIRECTORY.find((entry) => entry.countryCode === code) ||
+    (code === "TZ"
+      ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "KE")
+      : code === "LS"
+        ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "BW")
+        : code === "SA" || code === "AE"
+          ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "EG")
+          : code === "SN" || code === "CI"
+            ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "FR")
+            : code === "PT" || code === "AO" || code === "MZ"
+              ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "BR")
+              : code === "MX" || code === "AR" || code === "CO" || code === "CL"
+                ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "ES")
+                : code === "CH"
+                  ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "DE")
+                  : code === "BE"
+                    ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "NL")
+                    : code === "TW" || code === "SG"
+                      ? COUNTRY_LANGUAGE_DIRECTORY.find((e) => e.countryCode === "CN")
+                      : undefined) ||
+    null;
+
+  const keepsEnglishFirst = ENGLISH_FIRST_LOCALITIES.has(code);
+  const autoLanguageCode = keepsEnglishFirst
+    ? "en"
+    : COUNTRY_AUTO_LANGUAGE[code] ||
+      directoryMatch?.languages.find((l) => l.code !== "en")?.code ||
+      "en";
+
+  return {
+    countryCode: code,
+    autoLanguageCode,
+    keepsEnglishFirst,
+    localOptions: directoryMatch?.languages ?? [],
+    directoryMatch,
+  };
+}
+

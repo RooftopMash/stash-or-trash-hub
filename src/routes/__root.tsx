@@ -22,6 +22,13 @@ import { autoSeedFirestoreIfEmpty } from "@/lib/seedFirestore";
 import { SeoHelmet } from "@/components/SeoHelmet";
 import { MobileTaskBar } from "@/components/MobileTaskBar";
 import i18n, { LANGUAGES } from "@/lib/i18n";
+import { getLocalityLanguagePlan } from "@/lib/country-languages";
+import {
+  COUNTRY_CHANGE_EVENT,
+  fetchEdgeGeoCountry,
+  getEffectiveLocalityCountry,
+  refreshPermittedGpsLocality,
+} from "@/lib/geo";
 
 const BRAND_BAROMETER_SCHEMA = {
   "@context": "https://schema.org",
@@ -341,29 +348,69 @@ function RootComponent() {
       }
     }
 
-    // Apply explicitly saved language preference ONLY AFTER initial hydration settles.
-    // Never auto-trigger Google Website Translate from navigator.language on first link open,
-    // as DOM node mutations during hydration trigger React removeChild/hydration errors on mobile.
+    // Language selection priority:
+    // 1. User's explicit manual override (`sot-lang` in localStorage) always wins.
+    // 2. Otherwise resolve locality (GPS country-only -> Edge IP Geo -> Timezone):
+    //    - South Africa (ZA) and English-first regions stay on English first while offering
+    //      the 1-tap local language bar (isiZulu, isiXhosa, Afrikaans, Sesotho, Setswana, Sepedi).
+    //    - Non-English-first localities auto-switch to their primary local language safely after hydration.
+    let countryListenerActive = true;
+    const applyTargetLanguage = (rawCode: string) => {
+      const matched = LANGUAGES.find(
+        (l) =>
+          l.code.toLowerCase() === rawCode.toLowerCase() ||
+          l.code.toLowerCase() === rawCode.split("-")[0].toLowerCase(),
+      );
+      const target = matched?.code;
+      if (!target) return;
+
+      document.documentElement.lang = target;
+      document.documentElement.dir = matched?.direction === "rtl" ? "rtl" : "ltr";
+      if ((i18n.language || "en").toLowerCase() !== target.toLowerCase()) {
+        void i18n.changeLanguage(target);
+      }
+      if (target !== "en") {
+        void import("@/lib/google-translate").then(({ applyGoogleDomTranslation }) => {
+          applyGoogleDomTranslation(target);
+        });
+      }
+    };
+
+    const syncLocalityLanguage = () => {
+      if (!countryListenerActive) return;
+      try {
+        const savedLang = window.localStorage.getItem("sot-lang");
+        if (savedLang) {
+          if (savedLang !== "en") {
+            applyTargetLanguage(savedLang);
+          }
+          return;
+        }
+        const localCountry = getEffectiveLocalityCountry("ZA");
+        const plan = getLocalityLanguagePlan(localCountry);
+        if (!plan.keepsEnglishFirst && plan.autoLanguageCode !== "en") {
+          applyTargetLanguage(plan.autoLanguageCode);
+        }
+      } catch {
+        // Ignore restricted WebView storage errors
+      }
+    };
+
     if (typeof window !== "undefined") {
       try {
         const savedLang = window.localStorage.getItem("sot-lang");
         if (savedLang) {
-          const matched = LANGUAGES.find(
-            (l) =>
-              l.code.toLowerCase() === savedLang.toLowerCase() ||
-              l.code.toLowerCase() === savedLang.split("-")[0].toLowerCase(),
-          );
-          const target = matched?.code;
-          if (target && target !== "en") {
-            langTimer = globalThis.setTimeout(() => {
-              document.documentElement.lang = target;
-              document.documentElement.dir = matched?.direction === "rtl" ? "rtl" : "ltr";
-              void i18n.changeLanguage(target);
-              void import("@/lib/google-translate").then(({ applyGoogleDomTranslation }) => {
-                applyGoogleDomTranslation(target);
-              });
-            }, 150);
+          if (savedLang !== "en") {
+            langTimer = globalThis.setTimeout(() => applyTargetLanguage(savedLang), 150);
           }
+        } else {
+          // Resolve Edge Geo & permitted GPS locality immediately after hydration settles
+          langTimer = globalThis.setTimeout(() => {
+            syncLocalityLanguage();
+            void fetchEdgeGeoCountry().then(() => syncLocalityLanguage());
+            void refreshPermittedGpsLocality().then(() => syncLocalityLanguage());
+          }, 180);
+          window.addEventListener(COUNTRY_CHANGE_EVENT, syncLocalityLanguage);
         }
       } catch {
         // Ignore restricted WebView storage errors
@@ -371,6 +418,10 @@ function RootComponent() {
     }
 
     return () => {
+      countryListenerActive = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener(COUNTRY_CHANGE_EVENT, syncLocalityLanguage);
+      }
       if (langTimer !== null) {
         globalThis.clearTimeout(langTimer);
       }

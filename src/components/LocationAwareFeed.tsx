@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { LocateFixed, MapPin, ShieldCheck } from "lucide-react";
-import { countryLabel, detectCountry, normalizeCountryCode } from "@/lib/geo";
+import {
+  countryLabel,
+  fetchEdgeGeoCountry,
+  getEffectiveLocalityCountry,
+  resolveGpsCountryOnly,
+  setManualCountryPreference,
+} from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
 type LocationAwareFeedProps = {
@@ -9,7 +15,7 @@ type LocationAwareFeedProps = {
   availableCountries: string[];
 };
 
-type LocationState = "detecting" | "gps" | "fallback" | "manual" | "unavailable";
+type LocationState = "detecting" | "gps" | "edge" | "fallback" | "manual" | "unavailable";
 
 export function LocationAwareFeed({
   selectedCountry,
@@ -18,29 +24,66 @@ export function LocationAwareFeed({
 }: LocationAwareFeedProps) {
   const [state, setState] = useState<LocationState>("detecting");
   const [requested, setRequested] = useState(false);
-  const detected = useMemo(() => normalizeCountryCode(detectCountry()), []);
 
   useEffect(() => {
-    if (requested || typeof navigator === "undefined" || !navigator.geolocation) {
-      if (!requested) setState("fallback");
-      return;
+    if (requested) return;
+    setRequested(true);
+
+    let active = true;
+    const applyDetected = (code: string | null) => {
+      if (!active || !code) return;
+      if (availableCountries.includes(code)) {
+        onCountryChange(code);
+      }
+    };
+
+    // Instant edge IP + timezone locality check before GPS resolves
+    void fetchEdgeGeoCountry().then((edgeCode) => {
+      if (!active) return;
+      if (edgeCode) {
+        setState((prev) => (prev === "gps" || prev === "manual" ? prev : "edge"));
+        applyDetected(edgeCode);
+      }
+    });
+
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      const local = getEffectiveLocalityCountry("ZA");
+      setState("fallback");
+      applyDetected(local);
+      return () => {
+        active = false;
+      };
     }
 
-    setRequested(true);
     navigator.geolocation.getCurrentPosition(
-      () => {
-        // Coordinates are deliberately discarded. Without a reverse-geocoding provider,
-        // the app keeps the privacy-safe locale fallback as the country signal.
-        setState("gps");
-        if (detected && availableCountries.includes(detected)) onCountryChange(detected);
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        // Resolve country ISO code only; coordinates are discarded immediately.
+        void resolveGpsCountryOnly(latitude, longitude).then((gpsCountry) => {
+          if (!active) return;
+          if (gpsCountry) {
+            setState("gps");
+            applyDetected(gpsCountry);
+          } else {
+            const fallback = getEffectiveLocalityCountry("ZA");
+            setState("fallback");
+            applyDetected(fallback);
+          }
+        });
       },
       () => {
-        setState(detected ? "fallback" : "unavailable");
-        if (detected && availableCountries.includes(detected)) onCountryChange(detected);
+        if (!active) return;
+        const fallback = getEffectiveLocalityCountry("ZA");
+        setState(fallback ? "fallback" : "unavailable");
+        applyDetected(fallback);
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
     );
-  }, [availableCountries, detected, onCountryChange, requested]);
+
+    return () => {
+      active = false;
+    };
+  }, [availableCountries, onCountryChange, requested]);
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border bg-background/80 p-3 sm:flex-row sm:items-center">
@@ -56,10 +99,12 @@ export function LocationAwareFeed({
           </p>
           <p className="text-[11px] text-muted-foreground">
             {state === "gps"
-              ? "Location permission granted; coordinates are not stored."
-              : state === "detecting"
-                ? "Checking your location preference…"
-                : "Using your profile, locale, or timezone country."}
+              ? "Pinpointed country via GPS (no street coordinates stored)."
+              : state === "edge"
+                ? "Detected automatically from your region."
+                : state === "detecting"
+                  ? "Checking your locality…"
+                  : "Using your profile or timezone country."}
           </p>
         </div>
         <ShieldCheck
@@ -75,6 +120,7 @@ export function LocationAwareFeed({
         value={selectedCountry}
         onChange={(event) => {
           setState("manual");
+          setManualCountryPreference(event.target.value);
           onCountryChange(event.target.value);
         }}
         className={cn(

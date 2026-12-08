@@ -8,7 +8,7 @@ import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
 import { Button } from "@/components/ui/button";
 import type { IncomingSotCallPayload } from "@/components/LiveBroadcastModal";
 import type { MessengerCallSession } from "@/components/MessengerPrivateCallModal";
-import { LanguageCornerDropdown } from "@/components/LanguageSwitcher";
+import { LanguageCornerDropdown, LocalCountryLanguageBar } from "@/components/LanguageSwitcher";
 import { ThemeModeToggle } from "@/components/ThemeModeToggle";
 import { UserProfile, getAccountPreferences } from "@/components/UserProfile";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
@@ -339,6 +339,8 @@ export function Header({ onPosted }: { onPosted?: () => void }) {
             </Button>
           </div>
         </div>
+
+        <LocalCountryLanguageBar />
 
         {/* Friendly, Inclusive Mobile Navigation & VAS Drawer */}
         {mobileMenuOpen && (

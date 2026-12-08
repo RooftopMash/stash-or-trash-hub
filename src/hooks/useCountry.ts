@@ -1,32 +1,42 @@
 import { useEffect, useState } from "react";
-import { detectCountry, normalizeCountryCode } from "@/lib/geo";
-
-const COUNTRY_STORAGE_KEY = "sot-country";
+import {
+  COUNTRY_CHANGE_EVENT,
+  fetchEdgeGeoCountry,
+  getEffectiveLocalityCountry,
+  getSavedManualCountry,
+  refreshPermittedGpsLocality,
+} from "@/lib/geo";
 
 export function useCountry(): string {
   const [country, setCountry] = useState<string>("ZA");
 
   useEffect(() => {
+    let active = true;
+
     const syncCountry = () => {
-      try {
-        const saved = normalizeCountryCode(window.localStorage.getItem(COUNTRY_STORAGE_KEY));
-        if (saved) {
-          setCountry(saved);
-          return;
-        }
-      } catch {
-        // Ignore restricted WebView storage errors
-      }
-      const detected = normalizeCountryCode(detectCountry());
-      if (detected) setCountry(detected);
+      if (!active) return;
+      setCountry(getEffectiveLocalityCountry("ZA"));
     };
 
     syncCountry();
+
+    // If user hasn't locked a manual country choice, resolve Edge Geo (`x-vercel-ip-country`)
+    // and silently refresh country-only GPS locality if geolocation permission was already granted.
+    if (!getSavedManualCountry()) {
+      void fetchEdgeGeoCountry().then((edgeCode) => {
+        if (active && edgeCode) syncCountry();
+      });
+      void refreshPermittedGpsLocality().then((gpsCode) => {
+        if (active && gpsCode) syncCountry();
+      });
+    }
+
     window.addEventListener("storage", syncCountry);
-    window.addEventListener("sot-country-change", syncCountry);
+    window.addEventListener(COUNTRY_CHANGE_EVENT, syncCountry);
     return () => {
+      active = false;
       window.removeEventListener("storage", syncCountry);
-      window.removeEventListener("sot-country-change", syncCountry);
+      window.removeEventListener(COUNTRY_CHANGE_EVENT, syncCountry);
     };
   }, []);
 
