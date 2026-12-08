@@ -1320,3 +1320,197 @@ iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
   background-color: transparent !important;
   box-shadow: none !important;
 }
+
+/* =========================================================================
+   CARTOON STASH POUCH & TRASH CAN HERO STAGE ANIMATIONS
+   - SOrT Krugerrand Gold Coin dropping cleanly into the leather pouch
+   - Crumpled cartoon papers arcing from mid-air into the open Trash Can
+   ========================================================================= */
+@keyframes sot-pouch-coin-loop {
+  0% {
+    transform: translate3d(0, -14%, 0) scale(0.9) rotateY(0deg);
+    opacity: 0;
+  }
+  14% {
+    transform: translate3d(0, -24%, 0) scale(1) rotateY(30deg);
+    opacity: 1;
+  }
+  38% {
+    transform: translate3d(0, -18%, 0) scale(1.04) rotateY(190deg);
+    opacity: 1;
+  }
+  57% {
+    transform: translate3d(0, 56%, 0) scale(0.84) rotateY(340deg);
+    opacity: 1;
+  }
+  67% {
+    transform: translate3d(0, 86%, 0) scale(0.72) rotateY(360deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 86%, 0) scale(0.72) rotateY(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sot-pouch-coin-burst {
+  0% {
+    transform: translate3d(0, -30%, 0) scale(1.05) rotateY(0deg);
+    opacity: 0;
+  }
+  16% {
+    transform: translate3d(0, -18%, 0) scale(1.02) rotateY(120deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(0, 58%, 0) scale(0.82) rotateY(340deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 90%, 0) scale(0.68) rotateY(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sot-cartoon-lid-loop {
+  0%,
+  12% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  24%,
+  72% {
+    transform: translate3d(4%, -9%, 0) rotate(24deg);
+  }
+  84% {
+    transform: translate3d(0, 2%, 0) rotate(-3deg);
+  }
+  92%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes sot-pouch-catch-loop {
+  0%,
+  48% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  58% {
+    transform: translate3d(0, 4px, 0) scale3d(1.07, 0.92, 1);
+  }
+  70% {
+    transform: translate3d(0, -3px, 0) scale3d(0.97, 1.04, 1);
+  }
+  82%,
+  100% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes sot-pouch-sparkle-loop {
+  0%,
+  50% {
+    transform: scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15) rotate(22deg);
+    opacity: 1;
+  }
+  76% {
+    transform: scale(0.85) translateY(-8px) rotate(45deg);
+    opacity: 0.7;
+  }
+  88%,
+  100% {
+    transform: scale(0.2) translateY(-14px) rotate(60deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sot-paper-throw-left {
+  0% {
+    transform: translate3d(-64px, -42px, 0) rotate(-35deg) scale(0.88);
+    opacity: 0;
+  }
+  15% {
+    transform: translate3d(-44px, -58px, 0) rotate(20deg) scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(-12px, -46px, 0) rotate(130deg) scale(0.95);
+    opacity: 1;
+  }
+  74% {
+    transform: translate3d(2px, 24px, 0) rotate(240deg) scale(0.76);
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: translate3d(4px, 44px, 0) rotate(300deg) scale(0.62);
+    opacity: 0;
+  }
+}
+
+@keyframes sot-paper-throw-right {
+  0% {
+    transform: translate3d(62px, -38px, 0) rotate(30deg) scale(0.88);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(42px, -56px, 0) rotate(-40deg) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(10px, -42px, 0) rotate(-150deg) scale(0.94);
+    opacity: 1;
+  }
+  76% {
+    transform: translate3d(-2px, 24px, 0) rotate(-250deg) scale(0.76);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translate3d(-3px, 44px, 0) rotate(-310deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes sot-paper-throw-center {
+  0% {
+    transform: translate3d(16px, -68px, 0) rotate(0deg) scale(0.82);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(6px, -62px, 0) rotate(75deg) scale(1);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(-2px, 24px, 0) rotate(240deg) scale(0.78);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translate3d(-2px, 44px, 0) rotate(310deg) scale(0.62);
+    opacity: 0;
+  }
+}
+
+@keyframes sot-cartoon-can-wobble {
+  0% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0deg);
+  }
+  20% {
+    transform: translate3d(0, -4px, 0) scale3d(0.96, 1.05, 1) rotate(-2deg);
+  }
+  45% {
+    transform: translate3d(0, 5px, 0) scale3d(1.06, 0.93, 1) rotate(2deg);
+  }
+  70% {
+    transform: translate3d(0, -2px, 0) scale3d(0.98, 1.02, 1) rotate(-1deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1) rotate(0deg);
+  }
+}
+

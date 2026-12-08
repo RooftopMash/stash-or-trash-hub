@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Coins, Recycle } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { VerdictSuccess, triggerVerdictSuccess } from "@/components/VerdictSuccess";
@@ -25,6 +25,74 @@ interface HeroInteractiveStageProps {
   onTrashClick: () => void;
 }
 
+/**
+ * Crisp 2D cel-shaded cartoon crumpled paper ball / wrapper used on the Trash Can stage.
+ */
+function CartoonCrumpledPaper({
+  fill,
+  shade,
+  size = 28,
+}: {
+  fill: string;
+  shade: string;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 40 40"
+      fill="none"
+      aria-hidden="true"
+      className="select-none drop-shadow-[0_3px_4px_rgba(15,23,42,0.22)]"
+    >
+      <path
+        d="M11 8 L20 5 L29 9 L35 17 L32 28 L24 34 L13 33 L6 24 L7 14 Z"
+        fill={fill}
+        stroke="#1e293b"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 32 L24 33 L31 27 L34 18 L27 22 L19 25 Z"
+        fill={shade}
+        opacity="0.7"
+      />
+      <path
+        d="M12 14 L18 19 L14 26 M27 12 L21 18 L26 26 M17 10 L23 14"
+        stroke="#1e293b"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Golden comic sparkle burst around the leather pouch rim when a SOrT coin lands inside.
+ */
+function CartoonGoldSparkle({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="select-none"
+    >
+      <path
+        d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z"
+        fill="#fde047"
+        stroke="#92400e"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function HeroInteractiveStage({
   activeObject,
   setActiveObject,
@@ -36,158 +104,53 @@ export function HeroInteractiveStage({
 }: HeroInteractiveStageProps) {
   const { t } = useTranslation();
 
-  // Live Barometer Split connecting Coin (Stash) & Bin (Trash)
+  // Live Barometer Split connecting Coin-in-Pouch (Stash) & Paper-in-Can (Trash)
   const totalVotes = Math.max(1, totalStashes + totalTrashes);
   const stashPct = Math.round((totalStashes / totalVotes) * 100);
   const trashPct = 100 - stashPct;
 
   // =========================================================================
-  // 1. SOrT KRUGERRAND COIN: True 3D World-Y Vertical Spin -> Euler Cone -> Flat
+  // 1. CARTOON STASH POUCH: SOrT Krugerrand Coin Dropping into Leather Pouch
   // =========================================================================
-  const COIN_SIZE = 188;
-  const COIN_RADIUS = COIN_SIZE / 2;
-  const COIN_THICKNESS = 10;
-  const halfT = COIN_THICKNESS / 2;
-  const rimSlices = useMemo(() => Array.from({ length: COIN_THICKNESS - 1 }, (_, i) => i + 1), []);
+  const [pouchHovered, setPouchHovered] = useState(false);
+  const [coinBurst, setCoinBurst] = useState(false);
+  const pouchTimerRef = useRef<number | null>(null);
 
-  const [coinPose, setCoinPose] = useState({
-    phi: 0,
-    leanDeg: 0,
-    psi: 0,
-    camPitch: 0,
-    dropY: 0,
-    glintX: -120,
-    glintOpacity: 0,
-    shadowScaleX: 0.92,
-    shadowScaleY: 0.28,
-  });
-  const [coinSpinning, setCoinSpinning] = useState(false);
-  const coinRafRef = useRef<number | null>(null);
-  const resetTimerRef = useRef<number | null>(null);
-
-  const stopCoinSpin = useCallback(() => {
-    if (coinRafRef.current !== null) {
-      cancelAnimationFrame(coinRafRef.current);
-      coinRafRef.current = null;
-    }
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
+  useEffect(() => {
+    return () => {
+      if (pouchTimerRef.current !== null) {
+        window.clearTimeout(pouchTimerRef.current);
+      }
+    };
   }, []);
 
-  useEffect(() => () => stopCoinSpin(), [stopCoinSpin]);
-
-  const runEulerSpin = useCallback(
-    (holdFlatMs: number) => {
-      stopCoinSpin();
-      setCoinSpinning(true);
-
-      const totalDuration = 2650;
-      const startTime = performance.now();
-      let lastTime = startTime;
-      let phi = 0;
-      let psi = 0;
-      let leanDeg = 0;
-      let lockedNetStart: number | null = null;
-      let lockedNetTarget = 0;
-
-      const step = (now: number) => {
-        const dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-        const progress = Math.min(1, (now - startTime) / totalDuration);
-
-        if (progress < 0.38) {
-          const u = progress / 0.38;
-          leanDeg = 4 * Math.pow(u, 4);
-          const omegaPhi = 1140 - 380 * u;
-          phi += omegaPhi * dt;
-        } else if (progress < 0.88) {
-          const u = (progress - 0.38) / 0.5;
-          leanDeg = 4 + 84.5 * Math.pow(u, 0.82);
-          const speedUp = 720 + 1380 * Math.pow(Math.min(1, u / 0.9), 1.15);
-          const tailBrake = u > 0.9 ? 1 - ((u - 0.9) / 0.1) * 0.45 : 1;
-          const dPhi = speedUp * tailBrake * dt;
-          phi += dPhi;
-          psi += Math.sin((leanDeg * Math.PI) / 180) * dPhi;
-        } else {
-          const w = (progress - 0.88) / 0.12;
-          if (lockedNetStart === null) {
-            lockedNetStart = phi - psi;
-            lockedNetTarget = Math.round(lockedNetStart / 360) * 360;
-          }
-          const remOmega = 760 * Math.pow(1 - w, 2.2);
-          phi += remOmega * dt;
-          leanDeg = Math.min(90, 88.5 + 1.5 * (1 - Math.pow(1 - w, 2)));
-          const easeNet = 1 - Math.pow(1 - w, 3);
-          const currentNet = lockedNetStart + (lockedNetTarget - lockedNetStart) * easeNet;
-          psi = phi - currentNet;
-        }
-
-        const leanRad = (leanDeg * Math.PI) / 180;
-        const flatProgress = leanDeg / 90;
-        const camPitch = -20 * Math.sin((flatProgress * Math.PI) / 2);
-        const dropY = 18 * (1 - Math.cos(leanRad)) + COIN_RADIUS * 0.08 * flatProgress;
-        const glintX = (((phi - psi) % 180) / 180) * 240 - 120;
-
-        setCoinPose({
-          phi,
-          leanDeg,
-          psi,
-          camPitch,
-          dropY,
-          glintX,
-          glintOpacity: progress < 0.92 ? 0.55 : 0,
-          shadowScaleX: 0.78 + 0.34 * flatProgress,
-          shadowScaleY: 0.22 + 0.22 * flatProgress,
-        });
-
-        if (progress < 1) {
-          coinRafRef.current = requestAnimationFrame(step);
-        } else {
-          setCoinSpinning(false);
-          setCoinPose({
-            phi: 0,
-            leanDeg: 90,
-            psi: 0,
-            camPitch: -20,
-            dropY: 22,
-            glintX: -120,
-            glintOpacity: 0,
-            shadowScaleX: 1.12,
-            shadowScaleY: 0.44,
-          });
-          if (holdFlatMs > 0) {
-            resetTimerRef.current = window.setTimeout(() => {
-              setCoinPose({
-                phi: 0,
-                leanDeg: 0,
-                psi: 0,
-                camPitch: 0,
-                dropY: 0,
-                glintX: -120,
-                glintOpacity: 0,
-                shadowScaleX: 0.92,
-                shadowScaleY: 0.28,
-              });
-              setActiveObject(null);
-            }, holdFlatMs);
-          }
-        }
-      };
-
-      coinRafRef.current = requestAnimationFrame(step);
-    },
-    [COIN_RADIUS, setActiveObject, stopCoinSpin],
-  );
+  const handlePouchTrigger = () => {
+    if (pouchTimerRef.current !== null) {
+      window.clearTimeout(pouchTimerRef.current);
+    }
+    setCoinBurst(true);
+    pouchTimerRef.current = window.setTimeout(() => {
+      setCoinBurst(false);
+    }, 2200);
+    onCoinClick();
+  };
 
   // =========================================================================
-  // 2. OPTION A VINTAGE TRASH CAN: Flush Level Lid + Simultaneous Live Fill
+  // 2. CARTOON TRASH CAN: Open Lid + Thrown Crumpled Papers + Live Volume Fill
   // =========================================================================
   const [trashWindow, setTrashWindow] = useState<HeroTrashWindow>("day");
   const [lidHovered, setLidHovered] = useState(false);
-  const [droppingParcel, setDroppingParcel] = useState(false);
+  const [trashBurst, setTrashBurst] = useState(false);
   const [binSlamming, setBinSlamming] = useState(false);
+  const trashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (trashTimerRef.current !== null) {
+        window.clearTimeout(trashTimerRef.current);
+      }
+    };
+  }, []);
 
   const liveWindowCounts = useMemo(() => {
     const nowMs = Date.now();
@@ -220,36 +183,23 @@ export function HeroInteractiveStage({
   const fillPct = Math.round((windowTrashCount / activeWindowMeta.capacity) * 100);
   const isOverflowing = fillRatio >= 1;
 
-  const pileTranslateY =
-    fillRatio <= 0 ? 22 : Math.max(-2, 18.5 - Math.min(1.05, fillRatio) * 18.5);
-  const pileScaleX = 0.9 + Math.min(1, fillRatio) * 0.1;
-
-  const lidOpenState = activeObject === "bin" || lidHovered || droppingParcel;
-  const lidLiftY = droppingParcel
-    ? -18
-    : lidOpenState
-      ? -15
-      : fillRatio <= 0.35
-        ? 0
-        : -Math.min(7.5, (fillRatio - 0.35) * 8.2);
-  const lidShiftX = lidOpenState
-    ? 3
-    : fillRatio > 0.95
-      ? (Math.min(1.2, fillRatio) - 0.95) * 3.5
-      : 0;
-  const lidTiltDeg = lidOpenState
-    ? -15
-    : fillRatio <= 0.95
-      ? 0
-      : (Math.min(1.2, fillRatio) - 0.95) * 12;
+  // Lid pops open tilted back whenever hovered, active, throwing burst, or overflowing
+  const lidOpenState = activeObject === "bin" || lidHovered || trashBurst;
+  const lidLiftY = trashBurst ? -22 : lidOpenState ? -18 : isOverflowing ? -6 : 0;
+  const lidShiftX = trashBurst ? 14 : lidOpenState ? 11 : isOverflowing ? 3 : 0;
+  const lidTiltDeg = trashBurst ? 28 : lidOpenState ? 22 : isOverflowing ? 6 : 0;
 
   const handleTrashTrigger = () => {
-    setDroppingParcel(true);
-    window.setTimeout(() => {
-      setDroppingParcel(false);
+    if (trashTimerRef.current !== null) {
+      window.clearTimeout(trashTimerRef.current);
+    }
+    setTrashBurst(true);
+    setBinSlamming(false);
+    trashTimerRef.current = window.setTimeout(() => {
+      setTrashBurst(false);
       setBinSlamming(true);
-      window.setTimeout(() => setBinSlamming(false), 320);
-    }, 480);
+      window.setTimeout(() => setBinSlamming(false), 450);
+    }, 680);
     onTrashClick();
   };
 
@@ -258,7 +208,7 @@ export function HeroInteractiveStage({
       data-testid="sot-verdict-stage"
       className="mx-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm"
     >
-      {/* Unified Barometer Scale Bridge directly linking Coin (Stash) and Bin (Trash) */}
+      {/* Unified Barometer Scale Bridge directly linking Stash Pouch and Trash Can */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold sm:text-xs">
           <div className="flex items-center gap-2 text-amber-900 dark:text-[#f5d061]">
@@ -305,12 +255,12 @@ export function HeroInteractiveStage({
         </div>
       </div>
 
-      {/* Symmetrical Split Stage: Grounded Horizon Pedestal for Coin & Bin */}
+      {/* Symmetrical Split Stage: Cartoon Coin-in-Pouch (Left) & Paper-in-Can (Right) */}
       <div className="grid grid-cols-2 items-stretch divide-x divide-slate-200/80 dark:divide-slate-800">
-        {/* LEFT HALF: SOrT 22k Gold Krugerrand Coin (STASH) */}
+        {/* LEFT HALF: Cartoon Leather Pouch Catching SOrT Krugerrand Gold Coins */}
         <div className="group relative flex flex-col justify-between bg-gradient-to-b from-[#fffdf7] via-white to-[#fdf5dc]/60 dark:from-amber-950/20 dark:via-slate-950 dark:to-amber-950/30">
           <VerdictSuccess
-            active={activeObject === "coin"}
+            active={activeObject === "coin" || coinBurst}
             inline
             label={t("hero.stashedSuccessLabel", { defaultValue: "STASHED!" })}
             sublabel={t("hero.stashedSuccessSub", {
@@ -318,133 +268,287 @@ export function HeroInteractiveStage({
             })}
           />
 
-          {/* Stage Label */}
           <div className="px-2 pt-3 text-center sm:px-6 sm:pt-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-[#f5d061] whitespace-nowrap sm:text-xs">
-              {t("hero.stashSideTitle", { defaultValue: "Stash · Gold Standard" })}
+              {t("hero.stashSideTitle", { defaultValue: "Stash · Gold Pouch" })}
             </p>
           </div>
 
-          {/* Grounded Interactive Coin Canvas */}
           <button
             type="button"
             aria-label={t("feed.stashesOfDay", { defaultValue: "Stashes of the Day" })}
-            onClick={() => {
-              runEulerSpin(0);
-              onCoinClick();
-            }}
+            onClick={handlePouchTrigger}
             onMouseEnter={() => {
-              if (!coinSpinning && activeObject !== "coin") {
+              setPouchHovered(true);
+              if (activeObject !== "coin") {
                 setActiveObject("coin");
-                runEulerSpin(950);
+              }
+            }}
+            onMouseLeave={() => {
+              setPouchHovered(false);
+              if (!coinBurst && activeObject === "coin") {
+                setActiveObject(null);
               }
             }}
             className="relative flex w-full cursor-pointer flex-col items-center justify-end px-2 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#d6a928]"
           >
-            <div className="relative flex h-36 w-full items-end justify-center pb-2.5 sm:h-60 sm:pb-4 [perspective:1050px]">
-              {/* Grounded elliptical contact shadow resting directly on the pedestal surface */}
+            <div className="relative flex h-40 w-full items-end justify-center pb-2 sm:h-60 sm:pb-3">
+              {/* Grounded elliptical shadow */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 sm:bottom-3 h-4 sm:h-5 w-24 sm:w-40 rounded-full bg-amber-950/25 blur-md transition-transform duration-100"
-                style={{
-                  transform: `scale(${coinPose.shadowScaleX}, ${coinPose.shadowScaleY})`,
-                }}
+                className="pointer-events-none absolute bottom-2 sm:bottom-3 h-4 sm:h-5 w-24 sm:w-44 rounded-full bg-amber-950/25 dark:bg-black/50 blur-md"
               />
 
-              {/* 3D Milled SOrT Krugerrand Coin */}
+              {/* Layered Cel-Shaded Cartoon Leather Pouch + Dropping SOrT Krugerrand Coin */}
               <div
                 className={cn(
-                  "origin-bottom transition-transform duration-200",
-                  !coinSpinning && "sot-coin-art group-hover:scale-105",
+                  "relative h-36 w-40 sm:h-56 sm:w-60 origin-bottom transition-transform duration-200",
+                  (pouchHovered || coinBurst) && "scale-[1.03]",
                 )}
-                style={{ transformStyle: "preserve-3d" }}
+                style={{
+                  animation: coinBurst
+                    ? "sot-pouch-catch-loop 0.75s cubic-bezier(0.34,1.56,0.64,1) infinite"
+                    : "sot-pouch-catch-loop 3.6s ease-in-out infinite",
+                }}
               >
-                <div
-                  className="origin-bottom scale-[0.58] sm:scale-100"
-                  style={{ transformStyle: "preserve-3d" }}
+                {/* LAYER 1 (z-10): Back Leather Ruffled Collar & Trailing Beaded Drawstrings */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none"
                 >
-                  <div
-                    className="relative flex items-center justify-center"
+                  <defs>
+                    <linearGradient id="sotPouchInside" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#3c1d0d" />
+                      <stop offset="100%" stopColor="#1e0d05" />
+                    </linearGradient>
+                    <linearGradient id="sotCordGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#d89c62" />
+                      <stop offset="100%" stopColor="#8b5126" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Trailing Left Drawstring & Toggle Bead (behind pouch body) */}
+                  <path
+                    d="M78 96 C54 112 34 150 40 190"
+                    stroke="#2b170b"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M78 96 C54 112 34 150 40 190"
+                    stroke="url(#sotCordGrad)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M78 96 C62 126 50 158 52 192"
+                    stroke="#2b170b"
+                    strokeWidth="7.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M78 96 C62 126 50 158 52 192"
+                    stroke="url(#sotCordGrad)"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                  />
+                  {/* Left Wooden Toggle Bead */}
+                  <circle
+                    cx="44"
+                    cy="194"
+                    r="9.5"
+                    fill="#b86b2b"
+                    stroke="#2b170b"
+                    strokeWidth="3"
+                  />
+                  <circle cx="41.5" cy="191" r="3" fill="#eab37a" opacity="0.8" />
+
+                  {/* Trailing Right Drawstring Loop */}
+                  <path
+                    d="M182 96 C206 112 224 152 214 190"
+                    stroke="#2b170b"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M182 96 C206 112 224 152 214 190"
+                    stroke="url(#sotCordGrad)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx="213"
+                    cy="192"
+                    r="8"
+                    fill="#b86b2b"
+                    stroke="#2b170b"
+                    strokeWidth="3"
+                  />
+                  <circle cx="211" cy="189.5" r="2.4" fill="#eab37a" opacity="0.8" />
+
+                  {/* Back Scalloped Leather Mouth & Dark Interior Cavity */}
+                  <path
+                    d="M75 84 Q92 64 110 73 Q130 58 150 73 Q168 64 185 84 L190 120 L70 120 Z"
+                    fill="#7c421d"
+                    stroke="#2b170b"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                  />
+                  <ellipse cx="130" cy="86" rx="50" ry="15" fill="url(#sotPouchInside)" />
+                </svg>
+
+                {/* LAYER 2 (z-15): Genuine SOrT 22k Gold Krugerrand Coin Dropping INTO Pouch */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-[2%] z-15 -translate-x-1/2"
+                >
+                  <img
+                    src={coinIcon}
+                    alt="SOrT 22k Gold Krugerrand Coin"
+                    translate="no"
+                    width={84}
+                    height={84}
+                    fetchPriority="high"
+                    className="h-14 w-14 sm:h-20 sm:w-20 object-contain drop-shadow-[0_6px_12px_rgba(120,53,15,0.45)] select-none"
                     style={{
-                      width: `${COIN_SIZE}px`,
-                      height: `${COIN_SIZE}px`,
-                      transformStyle: "preserve-3d",
-                      transform: `rotateX(${coinPose.camPitch}deg) translateY(${coinPose.dropY}px)`,
+                      animation: coinBurst
+                        ? "sot-pouch-coin-burst 0.72s cubic-bezier(0.32,0.08,0.72,1) infinite"
+                        : "sot-pouch-coin-loop 3.6s ease-in-out infinite",
                     }}
-                  >
-                    <div
-                      className="relative h-full w-full"
-                      style={{
-                        transformStyle: "preserve-3d",
-                        transform: `rotateY(${coinPose.phi}deg) rotateX(${coinPose.leanDeg}deg) rotateZ(${coinPose.psi}deg)`,
-                      }}
-                    >
-                      {rimSlices.map((idx) => {
-                        const zOffset = halfT - idx;
-                        return (
-                          <div
-                            key={idx}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-[2%] rounded-full"
-                            style={{
-                              transform: `translateZ(${zOffset}px)`,
-                              background:
-                                idx % 2 === 0
-                                  ? "linear-gradient(90deg, #5e3807 0%, #b8841c 22%, #f0c954 48%, #9b6a12 76%, #4e2d05 100%)"
-                                  : "linear-gradient(90deg, #4b2b04 0%, #996911 26%, #d9ad38 52%, #7e520a 80%, #3d2203 100%)",
-                            }}
-                          />
-                        );
-                      })}
+                  />
+                </div>
 
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-[2%] overflow-hidden rounded-full border-2 border-[#b4831a]"
-                        style={{
-                          transform: `translateZ(${-halfT}px) rotateY(180deg)`,
-                          backfaceVisibility: "hidden",
-                          background:
-                            "radial-gradient(circle at 35% 32%, #f8db7a 0%, #d4a12a 48%, #9b6910 85%, #6d4607 100%)",
-                        }}
-                      >
-                        <img
-                          src={coinIcon}
-                          alt=""
-                          className="h-full w-full object-contain opacity-85 mix-blend-multiply select-none"
-                        />
-                      </div>
+                {/* LAYER 3 (z-20): Front Cel-Shaded Leather Pouch Body + Ruffled Front Rim */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  role="img"
+                  aria-label="Cartoon SOrT leather gold pouch"
+                  className="pointer-events-none relative z-20 h-full w-full select-none drop-shadow-[0_10px_16px_rgba(68,32,4,0.22)]"
+                >
+                  <defs>
+                    <radialGradient id="sotPouchGrad" cx="38%" cy="38%" r="68%">
+                      <stop offset="0%" stopColor="#c5814b" />
+                      <stop offset="52%" stopColor="#945328" />
+                      <stop offset="100%" stopColor="#633214" />
+                    </radialGradient>
+                    <linearGradient id="sotPouchRim" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#b87340" />
+                      <stop offset="100%" stopColor="#7f431d" />
+                    </linearGradient>
+                  </defs>
 
-                      {coinPose.glintOpacity > 0 ? (
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-[2%] z-20 overflow-hidden rounded-full"
-                          style={{ transform: `translateZ(${halfT + 0.5}px)` }}
-                        >
-                          <div
-                            className="h-full w-14 -skew-x-12 bg-gradient-to-r from-transparent via-amber-100/65 to-transparent"
-                            style={{
-                              transform: `translateX(${coinPose.glintX}px)`,
-                              opacity: coinPose.glintOpacity,
-                            }}
-                          />
-                        </div>
-                      ) : null}
+                  {/* Main Sculpted Plump Leather Belly with Front Ruffled Rim */}
+                  <path
+                    d="M74 84 Q92 98 110 85 Q130 100 150 85 Q168 98 186 84 C189 102 214 134 210 174 C206 208 174 222 130 222 C86 222 54 208 50 174 C46 134 71 102 74 84 Z"
+                    fill="url(#sotPouchGrad)"
+                    stroke="#2b170b"
+                    strokeWidth="3.8"
+                    strokeLinejoin="round"
+                  />
 
-                      <img
-                        src={coinIcon}
-                        alt="SOrT 22k Gold Krugerrand Coin"
-                        translate="no"
-                        width={220}
-                        height={220}
-                        fetchPriority="high"
-                        style={{
-                          transform: `translateZ(${halfT}px)`,
-                          backfaceVisibility: "hidden",
-                        }}
-                        className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(68,32,4,0.22)] select-none"
-                      />
-                    </div>
-                  </div>
+                  {/* Cel-Shaded Left Specular Leather Highlight */}
+                  <path
+                    d="M72 130 C60 154 62 186 80 202 C68 182 68 152 80 128 Z"
+                    fill="#dfa470"
+                    opacity="0.45"
+                  />
+
+                  {/* Cel-Shaded Right/Bottom Shadow Crescent */}
+                  <path
+                    d="M196 140 C206 168 198 198 166 213 C142 220 112 219 92 213 C128 216 178 206 196 140 Z"
+                    fill="#48210b"
+                    opacity="0.38"
+                  />
+
+                  {/* Leather Collar Pleat Folds */}
+                  <path
+                    d="M95 104 C90 122 86 136 88 152 M116 105 C115 125 113 142 114 158 M142 105 C144 125 147 142 146 158 M165 104 C170 122 174 136 172 152"
+                    stroke="#3b1d0d"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    opacity="0.72"
+                  />
+
+                  {/* Cinched Leather Neck Band + Eyelet Cords */}
+                  <path
+                    d="M74 101 Q130 115 186 101"
+                    stroke="#2b170b"
+                    strokeWidth="8.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M74 101 Q130 115 186 101"
+                    stroke="#d49357"
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                  />
+                  {/* Front Leather Keepers / Eyelets */}
+                  <rect
+                    x="98"
+                    y="97"
+                    width="9"
+                    height="12"
+                    rx="3"
+                    fill="#7c421d"
+                    stroke="#2b170b"
+                    strokeWidth="2.2"
+                  />
+                  <rect
+                    x="153"
+                    y="97"
+                    width="9"
+                    height="12"
+                    rx="3"
+                    fill="#7c421d"
+                    stroke="#2b170b"
+                    strokeWidth="2.2"
+                  />
+                  {/* Upper Rim Lip Highlight */}
+                  <path
+                    d="M78 86 Q92 98 110 86 Q130 100 150 86 Q168 98 182 86"
+                    stroke="#e3ab79"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    opacity="0.65"
+                  />
+                </svg>
+
+                {/* LAYER 4 (z-30): Golden Sparkles Popping When Coin Catches Inside */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[18%] top-[24%] z-30"
+                  style={{
+                    animation: coinBurst
+                      ? "sot-pouch-sparkle-loop 0.75s ease-out infinite"
+                      : "sot-pouch-sparkle-loop 3.6s ease-out infinite",
+                  }}
+                >
+                  <CartoonGoldSparkle size={16} />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-[16%] top-[20%] z-30"
+                  style={{
+                    animation: coinBurst
+                      ? "sot-pouch-sparkle-loop 0.75s ease-out 0.14s infinite"
+                      : "sot-pouch-sparkle-loop 3.6s ease-out 0.12s infinite",
+                  }}
+                >
+                  <CartoonGoldSparkle size={19} />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[46%] top-[14%] z-30"
+                  style={{
+                    animation: coinBurst
+                      ? "sot-pouch-sparkle-loop 0.75s ease-out 0.08s infinite"
+                      : "sot-pouch-sparkle-loop 3.6s ease-out 0.06s infinite",
+                  }}
+                >
+                  <CartoonGoldSparkle size={13} />
                 </div>
               </div>
             </div>
@@ -453,11 +557,10 @@ export function HeroInteractiveStage({
             </span>
           </button>
 
-          {/* Architectural Horizon Pedestal Shelf + Baseline-Aligned CTA */}
           <div className="border-t border-amber-200/80 dark:border-amber-500/20 bg-gradient-to-b from-amber-50/75 to-white dark:from-amber-950/20 dark:to-slate-950 px-2 py-2.5 sm:px-6 sm:py-4">
             <div className="flex min-h-[28px] items-center justify-center text-center">
               <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400 sm:text-xs">
-                {t("hero.tapCoin", { defaultValue: "Tap coin to spin & view Stashes" })}
+                {t("hero.tapCoin", { defaultValue: "Tap pouch to stash SOrT coins" })}
               </p>
             </div>
             <div className="mt-2">
@@ -484,124 +587,298 @@ export function HeroInteractiveStage({
           </div>
         </div>
 
-        {/* RIGHT HALF: Option A Vintage Galvanized Trash Can (TRASH) */}
+        {/* RIGHT HALF: Cartoon Steel Trash Can Catching Thrown Crumpled Papers */}
         <div className="group relative flex flex-col justify-between bg-gradient-to-b from-slate-50/50 via-white to-slate-100/75 dark:from-slate-900/50 dark:via-slate-950 dark:to-slate-900/80">
-          {/* Stage Label */}
           <div className="px-2 pt-3 text-center sm:px-6 sm:pt-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 whitespace-nowrap sm:text-xs">
               {t("hero.trashSideTitle", { defaultValue: "Trash · Callout Bin" })}
             </p>
           </div>
 
-          {/* Grounded Interactive Galvanized Bin Canvas */}
           <button
             type="button"
             aria-label={t("hero.slamTrashAria", {
-              defaultValue: "Slam trash can for Trashes of the Day",
+              defaultValue: "Throw trash into bin for Trashes of the Day",
             })}
             onClick={handleTrashTrigger}
             onMouseEnter={() => {
               setLidHovered(true);
               if (activeObject !== "bin") {
                 setActiveObject("bin");
-                window.setTimeout(() => setActiveObject(null), 1250);
               }
             }}
-            onMouseLeave={() => setLidHovered(false)}
+            onMouseLeave={() => {
+              setLidHovered(false);
+              if (!trashBurst && activeObject === "bin") {
+                setActiveObject(null);
+              }
+            }}
             className="relative flex w-full cursor-pointer flex-col items-center justify-end px-2 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900"
           >
-            <div
-              className={cn(
-                "relative flex h-36 w-full items-end justify-center pb-2.5 sm:h-60 sm:pb-4 transition-transform duration-150",
-                binSlamming && "translate-y-1 scale-x-[1.03] scale-y-[0.97]",
-              )}
-            >
-              {/* Grounded elliptical contact shadow resting on matching pedestal horizon */}
+            <div className="relative flex h-40 w-full items-end justify-center pb-2 sm:h-60 sm:pb-3">
+              {/* Grounded elliptical shadow */}
               <div
                 aria-hidden="true"
                 className={cn(
-                  "sot-bin-shadow pointer-events-none absolute bottom-2 sm:bottom-3 h-4 sm:h-5 w-24 sm:w-40 rounded-full bg-slate-950/30 blur-md transition-transform duration-200",
-                  (activeObject === "bin" || binSlamming) && "scale-x-110 opacity-45",
+                  "pointer-events-none absolute bottom-2 sm:bottom-3 h-4 sm:h-5 w-24 sm:w-44 rounded-full bg-slate-950/30 dark:bg-black/55 blur-md transition-transform duration-200",
+                  (lidOpenState || binSlamming) && "scale-x-110 opacity-45",
                 )}
               />
 
-              {/* Layered Progressive Option A Vintage Galvanized Can */}
-              <div className="relative h-32 w-32 sm:h-52 sm:w-52">
-                {/* Crumpled trash dropping inside on click */}
+              {/* Layered Cel-Shaded Cartoon Ribbed Trash Can + Thrown Papers */}
+              <div
+                className="relative h-36 w-40 sm:h-56 sm:w-60 origin-bottom"
+                style={{
+                  animation: trashBurst
+                    ? "sot-cartoon-can-wobble 0.65s ease-in-out infinite"
+                    : binSlamming
+                      ? "sot-cartoon-can-wobble 0.45s ease-out 1"
+                      : undefined,
+                }}
+              >
+                {/* LAYER 1 (z-10): Back Barrel Rim & Deep Charcoal Interior + Live Trash Mound */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none"
+                >
+                  <defs>
+                    <linearGradient id="sotCanInsideGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0f172a" />
+                      <stop offset="100%" stopColor="#1e293b" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Back curved steel lip & hollow dark opening */}
+                  <ellipse
+                    cx="130"
+                    cy="76"
+                    rx="58"
+                    ry="14"
+                    fill="url(#sotCanInsideGrad)"
+                    stroke="#1e293b"
+                    strokeWidth="3.8"
+                  />
+
+                  {/* Subtle inner trash mound scaling with Hour / Day / Week volume */}
+                  {windowTrashCount > 0 && (
+                    <g
+                      style={{
+                        opacity: Math.min(1, 0.45 + fillRatio * 0.55),
+                        transform: `translateY(${Math.max(-4, 8 - fillRatio * 10)}px)`,
+                      }}
+                    >
+                      <path
+                        d="M92 78 L104 68 L118 72 L130 64 L144 70 L160 67 L170 78 Z"
+                        fill="#e2e8f0"
+                        stroke="#1e293b"
+                        strokeWidth="2.4"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="116" cy="74" r="5" fill="#fbbf24" stroke="#1e293b" strokeWidth="1.8" />
+                      <circle cx="144" cy="74" r="5.5" fill="#f87171" stroke="#1e293b" strokeWidth="1.8" />
+                    </g>
+                  )}
+                </svg>
+
+                {/* LAYER 2 (z-15): Thrown Cartoon Crumpled Papers Arcing Directly Into the Can */}
                 <div
                   aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute left-1/2 top-4 z-15 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full border border-slate-400 bg-amber-50 text-xs shadow-sm transition-all duration-400",
-                    droppingParcel
-                      ? "translate-y-12 scale-75 opacity-100 rotate-45"
-                      : "-translate-y-4 scale-50 opacity-0",
-                  )}
+                  className="pointer-events-none absolute left-1/2 top-[15%] z-15 -translate-x-1/2"
+                  style={{
+                    animation: trashBurst
+                      ? "sot-paper-throw-left 0.65s cubic-bezier(0.25,0.46,0.45,0.94) infinite"
+                      : "sot-paper-throw-left 2.9s cubic-bezier(0.25,0.46,0.45,0.94) infinite",
+                  }}
                 >
-                  🗞️
+                  <CartoonCrumpledPaper fill="#f8fafc" shade="#cbd5e1" size={26} />
                 </div>
 
-                {/* Layer 1: Open barrel */}
-                <img
-                  src="/assets/candidates/trash_can_a_open.webp"
-                  alt="SOrT Option A Vintage Galvanized Trash Can"
-                  translate="no"
-                  width={208}
-                  height={208}
-                  decoding="async"
-                  fetchPriority="high"
-                  className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.22)] select-none"
-                />
-
-                {/* Layer 2: Rising inner trash pile synced to timeframe */}
-                <img
-                  src="/assets/candidates/trash_can_a_pile.webp"
-                  alt=""
+                <div
                   aria-hidden="true"
-                  width={208}
-                  height={208}
-                  decoding="async"
-                  className="pointer-events-none absolute inset-0 z-15 h-full w-full object-contain select-none transition-all duration-500 ease-out"
+                  className="pointer-events-none absolute left-1/2 top-[16%] z-15 -translate-x-1/2"
                   style={{
-                    opacity: windowTrashCount <= 0 ? 0 : Math.min(1, 0.35 + fillRatio * 0.8),
-                    transform: `translateY(${pileTranslateY}%) scaleX(${pileScaleX})`,
+                    animation: trashBurst
+                      ? "sot-paper-throw-right 0.65s cubic-bezier(0.25,0.46,0.45,0.94) 0.18s infinite"
+                      : "sot-paper-throw-right 2.9s cubic-bezier(0.25,0.46,0.45,0.94) 1.05s infinite",
                   }}
-                />
+                >
+                  <CartoonCrumpledPaper fill="#fde68a" shade="#f59e0b" size={24} />
+                </div>
 
-                {/* Layer 3: Front curved rim lip */}
-                <img
-                  src="/assets/candidates/trash_can_a_front_lip.webp"
-                  alt=""
+                <div
                   aria-hidden="true"
-                  width={208}
-                  height={208}
-                  decoding="async"
-                  className="pointer-events-none absolute inset-0 z-20 h-full w-full object-contain select-none"
-                />
-
-                {/* Layer 4: Domed galvanized steel lid seated squarely & lifting straight */}
-                <img
-                  src="/assets/candidates/trash_can_a_lid.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width={208}
-                  height={208}
-                  decoding="async"
-                  fetchPriority="high"
-                  className="pointer-events-none absolute inset-0 z-30 h-full w-full object-contain select-none transition-all duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)]"
+                  className="pointer-events-none absolute left-1/2 top-[14%] z-15 -translate-x-1/2"
                   style={{
-                    transform: `translateY(${lidLiftY}%) translateX(${lidShiftX}%) rotate(${lidTiltDeg}deg)`,
+                    animation: trashBurst
+                      ? "sot-paper-throw-center 0.65s cubic-bezier(0.25,0.46,0.45,0.94) 0.34s infinite"
+                      : "sot-paper-throw-center 2.9s cubic-bezier(0.25,0.46,0.45,0.94) 1.95s infinite",
                   }}
-                />
+                >
+                  <CartoonCrumpledPaper fill="#fecaca" shade="#f87171" size={23} />
+                </div>
+
+                {/* LAYER 3 (z-20): Front Cel-Shaded Ribbed Steel Can Body & Flared Rim */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  role="img"
+                  aria-label="Cartoon SOrT galvanized steel trash can"
+                  className="pointer-events-none relative z-20 h-full w-full select-none drop-shadow-[0_10px_16px_rgba(15,23,42,0.24)]"
+                >
+                  <defs>
+                    <linearGradient id="sotCanBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#94a3b8" />
+                      <stop offset="28%" stopColor="#e2e8f0" />
+                      <stop offset="56%" stopColor="#cbd5e1" />
+                      <stop offset="86%" stopColor="#64748b" />
+                      <stop offset="100%" stopColor="#475569" />
+                    </linearGradient>
+                    <linearGradient id="sotCanRimGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#94a3b8" />
+                      <stop offset="32%" stopColor="#f1f5f9" />
+                      <stop offset="72%" stopColor="#94a3b8" />
+                      <stop offset="100%" stopColor="#475569" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Left & Right Steel Side Handles */}
+                  <path
+                    d="M72 114 C56 114 54 134 74 134"
+                    stroke="#1e293b"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M72 114 C56 114 54 134 74 134"
+                    stroke="#cbd5e1"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M188 114 C204 114 206 134 186 134"
+                    stroke="#1e293b"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M188 114 C204 114 206 134 186 134"
+                    stroke="#94a3b8"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Tapered Ribbed Steel Body (front lip curve dips down so thrown papers vanish inside) */}
+                  <path
+                    d="M70 78 Q130 94 190 78 L176 206 Q130 222 84 206 Z"
+                    fill="url(#sotCanBodyGrad)"
+                    stroke="#1e293b"
+                    strokeWidth="3.8"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Comic Steel Fluted Ribs */}
+                  <path
+                    d="M90 95 L98 198 M108 98 L113 203 M130 99 L130 205 M152 98 L147 203 M170 95 L162 198"
+                    stroke="#1e293b"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    opacity="0.72"
+                  />
+                  {/* Bright Comic Highlight Streaks */}
+                  <path
+                    d="M95 97 L102 195 M114 100 L118 200"
+                    stroke="#ffffff"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    opacity="0.65"
+                  />
+
+                  {/* Flared Front Rolled Rim Collar */}
+                  <path
+                    d="M66 76 Q130 93 194 76 L192 86 Q130 103 68 86 Z"
+                    fill="url(#sotCanRimGrad)"
+                    stroke="#1e293b"
+                    strokeWidth="3.4"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
+                {/* LAYER 4 (z-30): Hinged Domed Cartoon Steel Lid Popping Open to Catch Papers */}
+                <svg
+                  viewBox="0 0 260 240"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 h-full w-full select-none transition-all duration-300 ease-[cubic-bezier(0.34,1.45,0.64,1)]"
+                  style={{
+                    transformOrigin: "74.6% 30.8%",
+                    ...(lidOpenState
+                      ? {
+                          transform: `translate3d(${lidShiftX}px, ${lidLiftY}px, 0) rotate(${lidTiltDeg}deg)`,
+                        }
+                      : {
+                          animation: "sot-cartoon-lid-loop 2.9s ease-in-out infinite",
+                        }),
+                  }}
+                >
+                  <defs>
+                    <linearGradient id="sotCanLidGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#94a3b8" />
+                      <stop offset="34%" stopColor="#f1f5f9" />
+                      <stop offset="70%" stopColor="#cbd5e1" />
+                      <stop offset="100%" stopColor="#64748b" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Top Steel Lid U-Handle */}
+                  <path
+                    d="M113 51 C113 36 147 36 147 51"
+                    stroke="#1e293b"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M113 51 C113 36 147 36 147 51"
+                    stroke="#e2e8f0"
+                    strokeWidth="3.6"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Domed Cartoon Steel Lid */}
+                  <path
+                    d="M64 73 C68 52 96 46 130 46 C164 46 192 52 196 73 Q130 88 64 73 Z"
+                    fill="url(#sotCanLidGrad)"
+                    stroke="#1e293b"
+                    strokeWidth="3.8"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Lid Rib Accents */}
+                  <path
+                    d="M98 52 Q94 64 90 74 M130 48 L130 78 M162 52 Q166 64 170 74"
+                    stroke="#1e293b"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    opacity="0.65"
+                  />
+                  {/* Rim Edge Shadow Band */}
+                  <path
+                    d="M65 73 Q130 87 195 73"
+                    stroke="#475569"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </div>
             </div>
             <span className="sr-only">
               {t("hero.slamTrashAria", {
-                defaultValue: "Slam trash can for Trashes of the Day",
+                defaultValue: "Throw trash into bin for Trashes of the Day",
               })}
             </span>
           </button>
 
-          {/* Architectural Horizon Pedestal Shelf + Baseline-Aligned CTA */}
           <div className="border-t border-slate-200 dark:border-slate-800 bg-gradient-to-b from-slate-100/80 to-white dark:from-slate-900/90 dark:to-slate-950 px-2 py-2.5 sm:px-6 sm:py-4">
             <div className="flex min-h-[28px] flex-wrap items-center justify-center gap-1.5">
               <div
